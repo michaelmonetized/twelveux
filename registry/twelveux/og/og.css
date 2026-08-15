@@ -93,8 +93,15 @@
 .og-switch {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
   gap: 10px;
   font-size: 12px;
+}
+
+.og-switch a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .og-switch a {
@@ -872,4 +879,49 @@
 .theme-glass .og-tabbar [data-active="true"] {
   background: rgba(255, 255, 255, 0.16);
   color: #fff;
+}
+
+@media (max-width: 840px) {
+  .og-wrap {
+    width: 100%;
+    padding: 14px 0 48px;
+  }
+
+  .og-header {
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: 8px 16px 18px;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.62), transparent);
+  }
+
+  .og-nav {
+    display: none;
+  }
+
+  .og-hero {
+    padding: 0 16px;
+  }
+
+  .og-hero img {
+    height: 140px;
+  }
+
+  .og-arrow {
+    display: none;
+  }
+
+  .og-sheet {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 16px 24px;
+  }
+
+  .og-sheet > * {
+    min-width: 980px;
+  }
+
+  .og-copy {
+    padding: 0 16px;
+  }
 }
