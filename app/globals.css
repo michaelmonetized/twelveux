@@ -1,0 +1,30 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../registry/twelveux/max.css";
+@import "../registry/twelveux/theme.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "max", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, monospace;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    background: var(--background);
+    font-family: max, ui-sans-serif, system-ui, sans-serif;
+    font-size: var(--text-core);
+    line-height: var(--line-height);
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    min-height: 100dvh;
+    font-family: max, ui-sans-serif, system-ui, sans-serif;
+  }
+}
