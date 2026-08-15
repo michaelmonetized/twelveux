@@ -46,6 +46,7 @@ export function TwelveMock({ variant }: { variant: "og" | "glass" }) {
   const [page, setPage] = React.useState(1)
   const [tab, setTab] = React.useState("Tab 01")
   const [acc, setAcc] = React.useState("Vertical")
+  const [hAcc, setHAcc] = React.useState("Horizontal")
   const [day, setDay] = React.useState(13)
   const [openCal, setOpenCal] = React.useState(true)
   const glass = variant === "glass"
@@ -269,11 +270,15 @@ export function TwelveMock({ variant }: { variant: "og" | "glass" }) {
               </div>
             ) : null}
             <div className="og-price" {...face(glass)}>
-              <span className="og-flag">blue</span>
-              <div className="og-price-grid">
+              <span className="og-ribbon-wrap">
+                <span className="og-ribbon">blue</span>
+                <i className="og-ribbon-fold" aria-hidden />
+              </span>
+              <div className="og-price-lead">
                 <span>no</span>
                 <span>unlimited</span>
-                <span />
+              </div>
+              <div className="og-price-grid">
                 <span>tracker</span>
                 <span>+ live chat</span>
                 <span>+ 24/7 phone</span>
@@ -333,10 +338,26 @@ export function TwelveMock({ variant }: { variant: "og" | "glass" }) {
           </div>
           <div className="og-acc-stack">
             <div className="og-acc og-acc-h" {...face(glass)}>
-              <div className="og-side-label">HORIZONTAL</div>
-              <p>This is a really cool addition to the user experience.</p>
-              <div className="og-side-label">ACCORDIAN</div>
-              <div className="og-side-label">MENU</div>
+              {[
+                { id: "Horizontal", body: "This is a really cool addition to the user experience." },
+                { id: "Accordian", body: "Another really cool addition to the user experience." },
+                { id: "Menu", body: "Menus belong in here too. Click the spine." },
+              ].map((panel) => {
+                const open = hAcc === panel.id
+                return (
+                  <div key={panel.id} className="og-hacc-pane" data-open={open}>
+                    <button
+                      type="button"
+                      className="og-side-label"
+                      data-active={open}
+                      onClick={() => setHAcc(panel.id)}
+                    >
+                      {panel.id.toUpperCase()}
+                    </button>
+                    {open ? <p>{panel.body}</p> : null}
+                  </div>
+                )
+              })}
             </div>
             <div className="og-acc" {...face(glass)}>
               {["Vertical", "Accordian", "Menu"].map((item) => (

@@ -208,8 +208,8 @@
 
 .og-cal-price {
   position: relative;
-  width: 260px;
-  flex: 0 0 260px;
+  width: 320px;
+  flex: 0 0 320px;
 }
 
 .og-cal {
@@ -222,9 +222,10 @@
 .og-price {
   position: relative;
   z-index: 1;
-  width: 252px;
+  width: 280px;
   margin-top: -80px;
-  margin-left: 48px;
+  margin-left: 40px;
+  overflow: visible;
 }
 
 .og-pager-row {
@@ -492,11 +493,15 @@
 
 .og-plans,
 .og-cal,
-.og-price,
 .og-tabs,
 .og-acc {
   border-radius: 6px;
   overflow: hidden;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.og-price {
+  border-radius: 6px;
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
 }
 
@@ -610,25 +615,66 @@
 }
 
 .og-cal td.mark {
-  box-shadow: inset 4px 0 0 #9ad320;
+  position: relative;
+}
+
+.og-cal td.mark::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1px;
+  bottom: 1px;
+  width: 5px;
+  background: linear-gradient(#c6ef4a, #8bc21a);
+  box-shadow: 1px 0 0 rgba(0, 0, 0, 0.12);
 }
 
 .og-price {
   position: relative;
   background: linear-gradient(#ffffff, #ececec);
   color: #777;
-  padding: 78px 12px 12px;
+  padding: 74px 16px 14px;
   min-width: 210px;
 }
 
-.og-flag {
+.og-ribbon-wrap {
   position: absolute;
-  top: 10px;
-  right: -1px;
-  background: var(--og-cyan);
+  top: 4px;
+  right: 10px;
+  z-index: 5;
+}
+
+.og-ribbon {
+  display: block;
+  padding: 8px 18px 11px 16px;
+  background: linear-gradient(#4ad4f2, #14b7e6 58%, #0ea5d4);
   color: #fff;
-  padding: 5px 12px 5px 10px;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 8px 100%, 0 70%);
+  font-size: 15px;
+  font-style: italic;
+  letter-spacing: 0.01em;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%, 0 66%);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.28);
+}
+
+.og-ribbon-fold {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 11px 11px 0;
+  border-color: transparent #08566c transparent transparent;
+  pointer-events: none;
+}
+
+.og-price-lead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  margin: 0 2px 12px;
+  font-size: 12px;
 }
 
 .og-price-grid {
@@ -637,6 +683,10 @@
   gap: 10px 8px;
   font-size: 12px;
   align-items: center;
+}
+
+.og-price-grid > span {
+  white-space: nowrap;
 }
 
 .og-pill {
@@ -650,6 +700,11 @@
 .og-pill[data-tone="free"] {
   background: #fff;
   box-shadow: 0 0 0 1px #ccc;
+}
+
+.og-pill[data-tone="mid"] {
+  background: linear-gradient(#f4f4f4, #dcdcdc);
+  box-shadow: 0 1px 0 #fff inset, 0 1px 1px rgba(0, 0, 0, 0.2);
 }
 
 .og-pill[data-tone="pro"] {
@@ -711,23 +766,52 @@
 
 .og-acc-h {
   display: flex;
-  min-height: 92px;
+  min-height: 120px;
+}
+
+.og-hacc-pane {
+  display: flex;
+  flex: 0 0 28px;
+  min-width: 28px;
+  overflow: hidden;
+}
+
+.og-hacc-pane[data-open="true"] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.og-hacc-pane + .og-hacc-pane {
+  box-shadow: inset 1px 0 0 #d5d5d5;
 }
 
 .og-acc-h p {
   margin: 0;
-  padding: 14px 16px;
+  padding: 16px 18px;
   flex: 1;
+  min-width: 0;
 }
 
 .og-side-label {
+  appearance: none;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
-  background: #f3f3f3;
+  flex: 0 0 28px;
+  width: 28px;
+  border: 0;
+  background: linear-gradient(#f7f7f7, #e8e8e8);
   color: #888;
+  font: inherit;
   letter-spacing: 0.14em;
   font-size: 10px;
   padding: 10px 5px;
+  cursor: pointer;
+}
+
+.og-side-label:hover,
+.og-side-label[data-active="true"] {
+  color: #555;
+  background: linear-gradient(#ffffff, #f0f0f0);
 }
 
 .og-acc-item {
@@ -866,10 +950,28 @@
 
 .theme-glass .og-cal .sel,
 .theme-glass .og-cal .sel button,
-.theme-glass .og-pill[data-tone="pro"],
-.theme-glass .og-flag {
+.theme-glass .og-pill[data-tone="pro"] {
   background: rgba(20, 183, 230, 0.85);
   color: #fff;
+}
+
+.theme-glass .og-ribbon {
+  background: linear-gradient(
+    180deg,
+    rgba(90, 214, 245, 0.95),
+    rgba(20, 183, 230, 0.88)
+  );
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.theme-glass .og-ribbon-fold {
+  border-color: transparent #053d4d transparent transparent;
+}
+
+.theme-glass .og-side-label {
+  background: transparent;
+  color: #f2f2f2;
 }
 
 .theme-glass .og-tabbar {
