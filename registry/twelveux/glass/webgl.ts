@@ -37,10 +37,11 @@ function setTextureParams(gl: WebGLRenderingContext, mag: number) {
 }
 
 export function createGlassRenderer(canvas: HTMLCanvasElement) {
-  const gl =
+  const context =
     canvas.getContext("webgl2", { premultipliedAlpha: true, alpha: true }) ??
     canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true })
-  if (!gl) throw new Error("WebGL is required for Glass")
+  if (!context) throw new Error("WebGL is required for Glass")
+  const gl: WebGLRenderingContext = context
 
   const isWebGL2 = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext
   if (!isWebGL2) {

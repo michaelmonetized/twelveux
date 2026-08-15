@@ -21,9 +21,9 @@ export function useGlassRuntime(
   writeSdfRef.current = writeSdf
 
   React.useEffect(() => {
-    const root = rootRef.current
-    const canvas = canvasRef.current
-    if (!root || !canvas) return
+    if (!rootRef.current || !canvasRef.current) return
+    const root: HTMLElement = rootRef.current
+    const canvas: HTMLCanvasElement = canvasRef.current
 
     let renderer: ReturnType<typeof createGlassRenderer>
     try {
