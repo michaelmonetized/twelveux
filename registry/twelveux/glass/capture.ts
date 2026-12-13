@@ -1,4 +1,9 @@
-export function cropBackdropFromScene(el: HTMLElement, outWidth: number, outHeight: number) {
+export function cropBackdropFromScene(
+  el: HTMLElement,
+  outWidth: number,
+  outHeight: number,
+  scratchCanvas?: HTMLCanvasElement
+) {
   const host = el.closest("[data-glass-over-scene]")
   if (!host) return null
   const scene =
@@ -10,30 +15,40 @@ export function cropBackdropFromScene(el: HTMLElement, outWidth: number, outHeig
   if (elRect.width < 1 || elRect.height < 1) return null
 
   const sceneRect = scene.getBoundingClientRect()
-  const scale = Math.max(sceneRect.width / scene.naturalWidth, sceneRect.height / scene.naturalHeight)
+  const scale = Math.max(
+    sceneRect.width / scene.naturalWidth,
+    sceneRect.height / scene.naturalHeight
+  )
   const drawnW = scene.naturalWidth * scale
   const drawnH = scene.naturalHeight * scale
   const originX = sceneRect.left + (sceneRect.width - drawnW) / 2
   const originY = sceneRect.top + (sceneRect.height - drawnH) / 2
 
-  const crop = document.createElement("canvas")
-  crop.width = Math.max(1, outWidth)
-  crop.height = Math.max(1, outHeight)
+  const crop = scratchCanvas ?? document.createElement("canvas")
+  const targetWidth = Math.max(1, outWidth)
+  const targetHeight = Math.max(1, outHeight)
+  if (crop.width !== targetWidth) crop.width = targetWidth
+  if (crop.height !== targetHeight) crop.height = targetHeight
   const ctx = crop.getContext("2d")
   if (!ctx) return null
 
-  ctx.drawImage(
-    scene,
-    (elRect.left - originX) / scale,
-    (elRect.top - originY) / scale,
-    elRect.width / scale,
-    elRect.height / scale,
-    0,
-    0,
-    crop.width,
-    crop.height
-  )
-  return crop
+  try {
+    ctx.clearRect(0, 0, crop.width, crop.height)
+    ctx.drawImage(
+      scene,
+      (elRect.left - originX) / scale,
+      (elRect.top - originY) / scale,
+      elRect.width / scale,
+      elRect.height / scale,
+      0,
+      0,
+      crop.width,
+      crop.height
+    )
+    return crop
+  } catch {
+    return null
+  }
 }
 
 export async function captureBackdrop(el: HTMLElement) {
@@ -65,16 +80,20 @@ export async function captureBackdrop(el: HTMLElement) {
   const ctx = crop.getContext("2d")
   if (!ctx) return null
 
-  ctx.drawImage(
-    full,
-    Math.round((rect.left - parentRect.left) * dpr),
-    Math.round((rect.top - parentRect.top) * dpr),
-    width,
-    height,
-    0,
-    0,
-    width,
-    height
-  )
-  return crop
+  try {
+    ctx.drawImage(
+      full,
+      Math.round((rect.left - parentRect.left) * dpr),
+      Math.round((rect.top - parentRect.top) * dpr),
+      width,
+      height,
+      0,
+      0,
+      width,
+      height
+    )
+    return crop
+  } catch {
+    return null
+  }
 }

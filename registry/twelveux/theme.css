@@ -24,7 +24,7 @@
   --text-7x: clamp(77px, calc(var(--text-md) * pow(var(--snx), 9)), 84px);
   --text-8x: clamp(84px, calc(var(--text-md) * pow(var(--snx), 10)), 91px);
   --text-9x: clamp(91px, calc(var(--text-md) * pow(var(--snx), 11)), 98px);
-  --line-height: clamp(1, var(--gnx), var(--gwx));
+  --line-height: clamp(1.35, calc(1 + var(--gnx)), var(--phi));
 
   --spacing-base: clamp(4px, calc(1rem * var(--gnx) / var(--swx)), 6px);
   --spacing-sm: clamp(2px, calc(var(--spacing-base) / var(--swx)), 4px);

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 
 import { GLASS_TEXT_DEFAULTS, type GlassSettings } from "./defaults"
 import { writeTextSdf } from "./text-sdf"
-import { useGlassRuntime } from "./use-glass"
+import { useGlassRuntime, useGlassVisibility } from "./use-glass"
 
 export type GlassTextProps = Omit<React.ComponentProps<"div">, "children"> &
   Partial<GlassSettings> & {
@@ -30,6 +30,9 @@ export function GlassText({
 }: GlassTextProps) {
   const rootRef = React.useRef<HTMLDivElement>(null)
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
+  const active = useGlassVisibility(rootRef)
+  const [fallback, setFallback] = React.useState(false)
+
   const settings = {
     ior,
     chromatic,
@@ -43,7 +46,10 @@ export function GlassText({
     falloff,
   }
 
-  useGlassRuntime(rootRef, canvasRef, settings, writeTextSdf)
+  useGlassRuntime(rootRef, canvasRef, settings, writeTextSdf, {
+    enabled: active,
+    onFallback: setFallback,
+  })
 
   const text = flattenText(children)
 
@@ -52,18 +58,28 @@ export function GlassText({
       ref={rootRef}
       data-slot="glass"
       data-glass-text=""
+      data-glass-fallback={fallback ? "true" : undefined}
       className={cn("relative isolate", className)}
       {...props}
     >
-      <span data-glass-measure className="invisible block whitespace-pre-wrap" aria-hidden>
+      <span
+        data-glass-measure
+        className={cn(
+          "block whitespace-pre-wrap",
+          fallback ? "text-white/90 drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]" : "invisible"
+        )}
+        aria-hidden={fallback ? undefined : true}
+      >
         {text}
       </span>
-      <canvas
-        ref={canvasRef}
-        aria-hidden
-        className="pointer-events-none absolute inset-0 block size-full"
-      />
-      <span className="sr-only">{text}</span>
+      {active && !fallback ? (
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 block size-full"
+        />
+      ) : null}
+      {fallback ? null : <span className="sr-only">{text}</span>}
     </div>
   )
 }

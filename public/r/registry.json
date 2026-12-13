@@ -1,98 +1,19 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "twelveux",
-  "homepage": "https://twelveux.com",
+  "homepage": "https://twelveux.vercel.app",
   "items": [
     {
       "name": "max",
       "type": "registry:style",
       "title": "Max",
-      "description": "The Max typeface. Local faces, weights 100–900, roman and italic.",
+      "description": "The Max typeface. Hosted WOFF faces across 8 weights (100–700 and 900), roman and italic.",
+      "docs": "Import styles/max.css at the top of your global stylesheet right after @import \"tailwindcss\"; — e.g. @import \"../styles/max.css\"; in app/globals.css.",
       "files": [
         {
           "path": "registry/twelveux/max.css",
           "type": "registry:file",
           "target": "styles/max.css"
-        },
-        {
-          "path": "public/max/max15.woff",
-          "type": "registry:file",
-          "target": "public/max/max15.woff"
-        },
-        {
-          "path": "public/max/max16.woff",
-          "type": "registry:file",
-          "target": "public/max/max16.woff"
-        },
-        {
-          "path": "public/max/max25.woff",
-          "type": "registry:file",
-          "target": "public/max/max25.woff"
-        },
-        {
-          "path": "public/max/max26.woff",
-          "type": "registry:file",
-          "target": "public/max/max26.woff"
-        },
-        {
-          "path": "public/max/max35.woff",
-          "type": "registry:file",
-          "target": "public/max/max35.woff"
-        },
-        {
-          "path": "public/max/max36.woff",
-          "type": "registry:file",
-          "target": "public/max/max36.woff"
-        },
-        {
-          "path": "public/max/max45.woff",
-          "type": "registry:file",
-          "target": "public/max/max45.woff"
-        },
-        {
-          "path": "public/max/max46.woff",
-          "type": "registry:file",
-          "target": "public/max/max46.woff"
-        },
-        {
-          "path": "public/max/max55.woff",
-          "type": "registry:file",
-          "target": "public/max/max55.woff"
-        },
-        {
-          "path": "public/max/max56.woff",
-          "type": "registry:file",
-          "target": "public/max/max56.woff"
-        },
-        {
-          "path": "public/max/max65.woff",
-          "type": "registry:file",
-          "target": "public/max/max65.woff"
-        },
-        {
-          "path": "public/max/max66.woff",
-          "type": "registry:file",
-          "target": "public/max/max66.woff"
-        },
-        {
-          "path": "public/max/max75.woff",
-          "type": "registry:file",
-          "target": "public/max/max75.woff"
-        },
-        {
-          "path": "public/max/max76.woff",
-          "type": "registry:file",
-          "target": "public/max/max76.woff"
-        },
-        {
-          "path": "public/max/max95.woff",
-          "type": "registry:file",
-          "target": "public/max/max95.woff"
-        },
-        {
-          "path": "public/max/max96.woff",
-          "type": "registry:file",
-          "target": "public/max/max96.woff"
         }
       ]
     },
@@ -100,8 +21,11 @@
       "name": "theme",
       "type": "registry:theme",
       "title": "twelveux theme",
-      "description": "Phi type and spacing, Catppuccin surfaces, Max as sans. Same system as uncap.us and hms.",
-      "registryDependencies": ["max"],
+      "description": "Phi type and spacing, Catppuccin Latte & Mocha surfaces, and Max as sans. Built for Tailwind CSS v4.",
+      "registryDependencies": [
+        "https://twelveux.vercel.app/r/max.json"
+      ],
+      "docs": "Import styles/twelveux-theme.css at the top of app/globals.css right after @import \"tailwindcss\"; (e.g. @import \"../styles/twelveux-theme.css\";). Requires Tailwind CSS v4.",
       "files": [
         {
           "path": "registry/twelveux/theme.css",
@@ -157,13 +81,21 @@
       "name": "glass",
       "type": "registry:ui",
       "title": "Glass",
-      "description": "pen.dev liquid glass as a wrapper. Exact glass.glsl. Defaults from the glass circle.",
-      "dependencies": ["html-to-image"],
+      "description": "pen.dev liquid glass as a wrapper. Exact glass.glsl with Glass, GlassText, and shared GlassStage.",
+      "dependencies": [
+        "html-to-image"
+      ],
+      "docs": "Import { Glass } from \"@/components/ui/glass/glass\", { GlassText } from \"@/components/ui/glass/glass-text\", or { GlassStage } from \"@/components/ui/glass/glass-stage\". Wrap parents with data-glass-capture for DOM backdrop capture or data-glass-over-scene + img[data-glass-scene] for fast image cropping.",
       "files": [
         {
           "path": "registry/twelveux/glass/glass.tsx",
           "type": "registry:ui",
           "target": "components/ui/glass/glass.tsx"
+        },
+        {
+          "path": "registry/twelveux/glass/glass-stage.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/glass/glass-stage.tsx"
         },
         {
           "path": "registry/twelveux/glass/defaults.ts",
@@ -214,6 +146,28 @@
           "path": "registry/twelveux/glass/glass.glsl",
           "type": "registry:file",
           "target": "components/ui/glass/glass.glsl"
+        }
+      ]
+    },
+    {
+      "name": "og",
+      "type": "registry:block",
+      "title": "OG",
+      "description": "The 2009–2012 twelve.ux chrome and Glass Kit showcase with toggleable classic and liquid glass skins.",
+      "registryDependencies": [
+        "https://twelveux.vercel.app/r/glass.json"
+      ],
+      "docs": "Import { OgMock, GlassKitMock } from \"@/components/ui/og/mock\". Imports its stylesheet directly (App Router / Vite); in Next.js Pages Router, import og.css from _app.tsx.",
+      "files": [
+        {
+          "path": "registry/twelveux/og/og.css",
+          "type": "registry:file",
+          "target": "components/ui/og/og.css"
+        },
+        {
+          "path": "registry/twelveux/og/mock.tsx",
+          "type": "registry:component",
+          "target": "components/ui/og/mock.tsx"
         }
       ]
     }

@@ -24,8 +24,8 @@ export function writeTextSdf(
   ctx.clearRect(0, 0, width, height)
   ctx.fillStyle = "#ffffff"
   ctx.font = `${style.fontStyle} ${style.fontWeight} ${fontSize}px ${style.fontFamily}`
-  if (Number.isFinite(letter)) {
-    ctx.letterSpacing = `${letter * dpr}px`
+  if (Number.isFinite(letter) && "letterSpacing" in ctx) {
+    ;(ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${letter * dpr}px`
   }
 
   const align = style.textAlign

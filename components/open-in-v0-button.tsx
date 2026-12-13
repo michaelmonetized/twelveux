@@ -1,13 +1,17 @@
 import { Button } from "@/registry/new-york/ui/button"
 import { cn } from "@/lib/utils"
+import { SITE_URL } from "@/lib/registry-meta"
 
 export function OpenInV0Button({
   name,
   className,
 }: { name: string } & React.ComponentProps<typeof Button>) {
+  const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || SITE_URL).replace(/\/+$/, "")
+  const registryItemUrl = `${baseUrl}/r/${encodeURIComponent(name)}.json`
+
   return (
     <Button
-      aria-label="Open in v0"
+      aria-label={`Open ${name} in v0`}
       size="sm"
       className={cn(
         "shadow-none bg-black text-white hover:bg-black hover:text-white dark:bg-white dark:text-black",
@@ -16,12 +20,13 @@ export function OpenInV0Button({
       asChild
     >
       <a
-        href={`https://v0.dev/chat/api/open?url=${process.env.NEXT_PUBLIC_BASE_URL}/r/${name}.json`}
+        href={`https://v0.dev/chat/api/open?url=${encodeURIComponent(registryItemUrl)}`}
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
       >
         Open in{" "}
         <svg
+          aria-hidden="true"
           viewBox="0 0 40 20"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"

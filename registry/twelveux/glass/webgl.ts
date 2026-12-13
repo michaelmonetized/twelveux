@@ -42,9 +42,13 @@ export function createGlassRenderer(canvas: HTMLCanvasElement) {
     canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true })
   if (!context) throw new Error("WebGL is required for Glass")
   const gl: WebGLRenderingContext = context
+  if (gl.isContextLost()) throw new Error("WebGL context is lost")
 
-  const isWebGL2 = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext
-  if (!isWebGL2) {
+  const isWebGL2 =
+    typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext
+  if (isWebGL2) {
+    ;(gl as WebGL2RenderingContext).getExtension("EXT_color_buffer_float")
+  } else {
     gl.getExtension("OES_texture_float")
     gl.getExtension("OES_texture_float_linear")
     gl.getExtension("OES_texture_half_float")
@@ -53,11 +57,19 @@ export function createGlassRenderer(canvas: HTMLCanvasElement) {
 
   const program = gl.createProgram()
   if (!program) throw new Error("Could not create program")
-  gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX_SHADER))
-  gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, wrapFragment(GLASS_FRAGMENT_SHADER)))
+  const vertShader = compile(gl, gl.VERTEX_SHADER, VERTEX_SHADER)
+  const fragShader = compile(gl, gl.FRAGMENT_SHADER, wrapFragment(GLASS_FRAGMENT_SHADER))
+  gl.attachShader(program, vertShader)
+  gl.attachShader(program, fragShader)
   gl.linkProgram(program)
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    throw new Error(gl.getProgramInfoLog(program) ?? "program link failed")
+    const log = gl.getProgramInfoLog(program) ?? "program link failed"
+    gl.detachShader(program, vertShader)
+    gl.detachShader(program, fragShader)
+    gl.deleteShader(vertShader)
+    gl.deleteShader(fragShader)
+    gl.deleteProgram(program)
+    throw new Error(log)
   }
   gl.useProgram(program)
 
@@ -94,11 +106,11 @@ export function createGlassRenderer(canvas: HTMLCanvasElement) {
   }
 
   function uploadSdf(width: number, height: number, data: Float32Array) {
+    if (gl.isContextLost()) return
     gl.bindTexture(gl.TEXTURE_2D, sdfTex)
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 0)
     if (isWebGL2) {
       const gl2 = gl as WebGL2RenderingContext
-      gl2.getExtension("EXT_color_buffer_float")
       gl2.texImage2D(gl2.TEXTURE_2D, 0, gl2.RGBA16F, width, height, 0, gl2.RGBA, gl2.FLOAT, data)
     } else {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.FLOAT, data)
@@ -117,6 +129,7 @@ export function createGlassRenderer(canvas: HTMLCanvasElement) {
   }
 
   function setBackdrop(source: TexImageSource) {
+    if (gl.isContextLost()) return
     gl.bindTexture(gl.TEXTURE_2D, backdropTex)
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
@@ -128,6 +141,7 @@ export function createGlassRenderer(canvas: HTMLCanvasElement) {
     mouse: { x: number; y: number },
     region?: { x: number; y: number; width: number; height: number }
   ) {
+    if (gl.isContextLost()) return
     const uniforms = glassUniforms(settings)
     if (region) {
       gl.viewport(region.x, region.y, region.width, region.height)
@@ -166,16 +180,30 @@ export function createGlassRenderer(canvas: HTMLCanvasElement) {
   }
 
   function clear() {
+    if (gl.isContextLost()) return
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.clearColor(0, 0, 0, 0)
     gl.clear(gl.COLOR_BUFFER_BIT)
   }
 
   function destroy() {
-    gl.deleteTexture(backdropTex)
-    gl.deleteTexture(sdfTex)
-    gl.deleteBuffer(buffer)
-    gl.deleteProgram(program)
+    if (!gl.isContextLost()) {
+      gl.deleteTexture(backdropTex)
+      gl.deleteTexture(sdfTex)
+      gl.deleteBuffer(buffer)
+      gl.detachShader(program, vertShader)
+      gl.detachShader(program, fragShader)
+      gl.deleteShader(vertShader)
+      gl.deleteShader(fragShader)
+      gl.deleteProgram(program)
+    }
+    // Release the WebGL context slot only if the <canvas> node was actually detached from the DOM
+    // (safe under React StrictMode double-effect where the <canvas> remains connected).
+    queueMicrotask(() => {
+      if (!canvas.isConnected && !gl.isContextLost()) {
+        gl.getExtension("WEBGL_lose_context")?.loseContext()
+      }
+    })
   }
 
   return { setSdf, setSdfData, setBackdrop, draw, clear, destroy }

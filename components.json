@@ -19,8 +19,6 @@
   },
   "iconLibrary": "lucide",
   "registries": {
-    "twelveux": {
-      "url": "/r/{name}.json"
-    }
+    "@twelveux": "https://twelveux.vercel.app/r/{name}.json"
   }
 }

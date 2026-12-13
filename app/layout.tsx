@@ -1,10 +1,31 @@
 import type { Metadata, Viewport } from "next"
 
+import { SITE_URL } from "@/lib/registry-meta"
+
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "twelveux",
-  description: "A shadcn/ui registry. First component: Glass.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "twelveux — Free shadcn/ui Registry (Glass, Max, Theme, OG)",
+    template: "%s | twelveux",
+  },
+  description:
+    "Hosted shadcn/ui registry featuring pen.dev WebGL liquid Glass, Max typeface, Catppuccin phi theme, and OG / Glass Kit controls.",
+  openGraph: {
+    type: "website",
+    siteName: "twelveux",
+    title: "twelveux — Free shadcn/ui Registry",
+    description:
+      "Install WebGL liquid Glass, Max typeface, Catppuccin phi theme, and OG / Glass Kit directly with shadcn add.",
+    url: SITE_URL,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "twelveux — Free shadcn/ui Registry",
+    description:
+      "Install WebGL liquid Glass, Max typeface, Catppuccin phi theme, and OG / Glass Kit directly with shadcn add.",
+  },
 }
 
 export const viewport: Viewport = {
@@ -20,7 +41,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body>{children}</body>
+      <body>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:font-sans focus:text-[13px] focus:font-semibold focus:text-primary-foreground"
+        >
+          Skip to main content
+        </a>
+        {children}
+      </body>
     </html>
   )
 }
