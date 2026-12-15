@@ -2,11 +2,12 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowUpRight, Moon, Sun } from "lucide-react"
+import { ArrowUpRight, Moon, Sun, X } from "lucide-react"
 
 import { CopyCommand } from "@/components/copy-command"
 import {
   ALL_PRIMITIVES_INSTALL_CMD,
+  GLASS_PRIMITIVE_ITEMS,
   MAX_WEIGHTS,
   REGISTRY_ITEMS,
 } from "@/lib/registry-meta"
@@ -41,11 +42,15 @@ export function RegistryShowcase() {
   const glassCardItem = REGISTRY_ITEMS.find((item) => item.name === "glass-card")!
   const glassNavItem = REGISTRY_ITEMS.find((item) => item.name === "glass-nav")!
   const glassButtonItem = REGISTRY_ITEMS.find((item) => item.name === "glass-button")!
+  const glassDialogItem = REGISTRY_ITEMS.find((item) => item.name === "glass-dialog")!
+  const glassTabsItem = REGISTRY_ITEMS.find((item) => item.name === "glass-tabs")!
+  const glassBadgeItem = REGISTRY_ITEMS.find((item) => item.name === "glass-badge")!
   const glassItem = REGISTRY_ITEMS.find((item) => item.name === "glass")!
   const maxItem = REGISTRY_ITEMS.find((item) => item.name === "max")!
   const themeItem = REGISTRY_ITEMS.find((item) => item.name === "theme")!
   const ogItem = REGISTRY_ITEMS.find((item) => item.name === "og")!
 
+  const primitiveCount = GLASS_PRIMITIVE_ITEMS.length
   const tokens = themeMode === "light" ? LATTE_TOKENS : MOCHA_TOKENS
 
   return (
@@ -77,12 +82,12 @@ export function RegistryShowcase() {
         </div>
       </div>
 
-      {/* Band 1: Drop-in Free Glass Primitives (3-col balanced grid, zero extra WebGL contexts) */}
+      {/* Band 1: Drop-in Free Glass Primitives (2x3 balanced grid, zero extra WebGL contexts) */}
       <div className="grid gap-4">
         <div className="flex flex-col gap-3 rounded-2xl border border-primary/20 bg-background/60 p-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2.5">
             <h3 className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-foreground">
-              Free Glass Primitives
+              Free Glass Primitives ({primitiveCount})
             </h3>
             <span className="rounded-full border border-[#a6e3a1]/30 bg-[#a6e3a1]/15 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#a6e3a1]">
               Auto-installs glass
@@ -97,13 +102,13 @@ export function RegistryShowcase() {
           <CopyCommand
             command={ALL_PRIMITIVES_INSTALL_CMD}
             compact
-            label="Copy install command for all 3 free glass primitives"
+            label={`Copy install command for all ${primitiveCount} free glass primitives`}
             className="w-full lg:max-w-[540px]"
           />
         </div>
 
         <div className="grid gap-5 lg:grid-cols-3">
-          {/* GlassCard */}
+          {/* 1. GlassCard */}
           <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-2">
@@ -158,7 +163,7 @@ export function RegistryShowcase() {
             />
           </article>
 
-          {/* GlassNav */}
+          {/* 2. GlassNav */}
           <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-2">
@@ -215,7 +220,7 @@ export function RegistryShowcase() {
             />
           </article>
 
-          {/* GlassButton */}
+          {/* 3. GlassButton */}
           <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-2">
@@ -270,6 +275,177 @@ export function RegistryShowcase() {
             <CopyCommand
               command={glassButtonItem.installCommand}
               label="Copy Glass Button install command"
+            />
+          </article>
+
+          {/* 4. GlassDialog */}
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-sans text-[19px] font-semibold text-foreground">
+                      {glassDialogItem.title}
+                    </h4>
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      {glassDialogItem.type}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
+                    {glassDialogItem.summary}
+                  </p>
+                </div>
+                <Link
+                  href="/docs#item-glass-dialog"
+                  className="inline-flex shrink-0 items-center gap-1 font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  <span>Docs</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-[#231942] via-[#13293d] to-[#1e1036] p-4">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -left-5 -bottom-5 size-24 rounded-full bg-[#ff3d8b]/50 blur-sm"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-4 -top-4 size-24 rounded-full bg-[#89b4fa]/45 blur-sm"
+                />
+                <div className="relative rounded-2xl border border-white/25 bg-black/65 p-3.5 text-white shadow-xl backdrop-blur-md">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-sans text-[13px] font-semibold">Refractive Modal</span>
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex size-5 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/80"
+                    >
+                      <X className="size-3" />
+                    </span>
+                  </div>
+                  <p className="mt-1 font-sans text-[11px] leading-snug text-white/85">
+                    0 WebGL contexts closed · focus trap · Escape
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <CopyCommand
+              command={glassDialogItem.installCommand}
+              label="Copy Glass Dialog install command"
+            />
+          </article>
+
+          {/* 5. GlassTabs */}
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-sans text-[19px] font-semibold text-foreground">
+                      {glassTabsItem.title}
+                    </h4>
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      {glassTabsItem.type}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
+                    {glassTabsItem.summary}
+                  </p>
+                </div>
+                <Link
+                  href="/docs#item-glass-tabs"
+                  className="inline-flex shrink-0 items-center gap-1 font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  <span>Docs</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-r from-[#13293d] via-[#2b1a44] to-[#0f383a] p-4">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-4 top-0 size-24 rounded-full bg-[#2ad4c9]/50 blur-sm"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-6 left-4 size-24 rounded-full bg-[#ffb020]/45 blur-sm"
+                />
+                <div className="relative inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/60 p-1 text-[11px] shadow-lg backdrop-blur-md">
+                  <span className="rounded-full bg-white px-2.5 py-1 font-sans font-semibold text-slate-950">
+                    Optics
+                  </span>
+                  <span className="px-2.5 py-1 font-sans text-white/85">Tokens</span>
+                  <span className="px-2.5 py-1 font-sans text-white/85">Motion</span>
+                </div>
+                <p className="relative mt-2.5 font-mono text-[10px] text-white/80">
+                  1 WebGL bar · roving tabindex · vertical mode
+                </p>
+              </div>
+            </div>
+
+            <CopyCommand
+              command={glassTabsItem.installCommand}
+              label="Copy Glass Tabs install command"
+            />
+          </article>
+
+          {/* 6. GlassBadge */}
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-sans text-[19px] font-semibold text-foreground">
+                      {glassBadgeItem.title}
+                    </h4>
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      {glassBadgeItem.type}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
+                    {glassBadgeItem.summary}
+                  </p>
+                </div>
+                <Link
+                  href="/docs#item-glass-badge"
+                  className="inline-flex shrink-0 items-center gap-1 font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  <span>Docs</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-tr from-[#141e30] via-[#2b1742] to-[#123524] p-4">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-4 -top-5 size-24 rounded-full bg-[#a6e3a1]/40 blur-sm"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-6 right-4 size-24 rounded-full bg-[#ff3d8b]/45 blur-sm"
+                />
+                <div className="relative flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/45 bg-emerald-950/85 px-2.5 py-1 font-sans text-[11px] font-medium text-emerald-50 shadow backdrop-blur-md">
+                    <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-300" />
+                    Live
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-white/30 bg-primary/95 px-2.5 py-1 font-sans text-[11px] font-medium text-primary-foreground shadow backdrop-blur-md">
+                    Tailwind v4
+                  </span>
+                  <span className="inline-flex items-center rounded-full border border-amber-300/50 bg-amber-950/90 px-2.5 py-1 font-sans text-[11px] font-medium text-amber-50 shadow backdrop-blur-md">
+                    Staged
+                  </span>
+                </div>
+                <p className="relative mt-2.5 font-mono text-[10px] text-white/80">
+                  6 AA variants · pulse dot · dismiss · staged
+                </p>
+              </div>
+            </div>
+
+            <CopyCommand
+              command={glassBadgeItem.installCommand}
+              label="Copy Glass Badge install command"
             />
           </article>
         </div>

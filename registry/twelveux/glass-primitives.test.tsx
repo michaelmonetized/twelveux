@@ -18,25 +18,29 @@ const mockRenderer = {
 
 const createGlassRendererMock = vi.fn(() => mockRenderer)
 const captureBackdropMock = vi.fn(async () => null)
-const toCanvasMock = vi.fn(async () => {
-  const c = document.createElement("canvas")
-  c.width = 200
-  c.height = 100
-  return c
-})
+const toCanvasMock = vi.fn(
+  async (
+    _el: HTMLElement,
+    _options?: { pixelRatio?: number; filter?: (node: Node) => boolean }
+  ) => {
+    const c = document.createElement("canvas")
+    c.width = 200
+    c.height = 100
+    return c
+  }
+)
 
 vi.mock("./glass/webgl", () => ({
   createGlassRenderer: (...args: unknown[]) => createGlassRendererMock(...(args as [])),
 }))
 
 vi.mock("html-to-image", () => ({
-  toCanvas: (...args: unknown[]) => toCanvasMock(...(args as [])),
+  toCanvas: (...args: unknown[]) =>
+    toCanvasMock(...(args as [HTMLElement, { pixelRatio?: number; filter?: (node: Node) => boolean }?])),
 }))
 
-import {
-  GLASS_BUTTON_DEFAULTS,
-  GlassButton,
-} from "./glass-button"
+import { GLASS_BADGE_DEFAULTS, GlassBadge } from "./glass-badge"
+import { GLASS_BUTTON_DEFAULTS, GlassButton } from "./glass-button"
 import {
   GLASS_CARD_DEFAULTS,
   GlassCard,
@@ -48,6 +52,17 @@ import {
   GlassCardTitle,
 } from "./glass-card"
 import {
+  GLASS_DIALOG_DEFAULTS,
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogHeader,
+  GlassDialogTitle,
+  GlassDialogTrigger,
+} from "./glass-dialog"
+import {
   GLASS_NAV_DEFAULTS,
   GlassNav,
   GlassNavActions,
@@ -55,11 +70,33 @@ import {
   GlassNavLink,
   GlassNavLinks,
 } from "./glass-nav"
+import {
+  GLASS_TABS_DEFAULTS,
+  GlassTabs,
+  GlassTabsContent,
+  GlassTabsList,
+  GlassTabsTrigger,
+} from "./glass-tabs"
 import * as captureModule from "./glass/capture"
-import type { GlassSettings } from "./glass/defaults"
+import { glassUniforms, mergeGlassSettings, type GlassSettings } from "./glass/defaults"
 import { Glass } from "./glass/glass"
+import { GlassStage } from "./glass/glass-stage"
 
 const DIR = dirname(fileURLToPath(import.meta.url))
+
+function makeRect(left: number, top: number, width: number, height: number): DOMRect {
+  return {
+    left,
+    top,
+    width,
+    height,
+    right: left + width,
+    bottom: top + height,
+    x: left,
+    y: top,
+    toJSON: () => ({}),
+  }
+}
 
 function parseShaderRanges(): Record<keyof GlassSettings, [number, number]> {
   const glsl = readFileSync(join(DIR, "glass/glass.glsl"), "utf8")
@@ -88,12 +125,15 @@ afterEach(() => {
 })
 
 describe("glass primitive optical presets", () => {
-  it("keeps all preset defaults within the exact @range bounds declared in glass.glsl", () => {
+  it("keeps all 6 preset defaults within the exact @range bounds declared in glass.glsl", () => {
     const ranges = parseShaderRanges()
     const presets: Array<[string, GlassSettings]> = [
       ["GLASS_CARD_DEFAULTS", GLASS_CARD_DEFAULTS],
       ["GLASS_NAV_DEFAULTS", GLASS_NAV_DEFAULTS],
       ["GLASS_BUTTON_DEFAULTS", GLASS_BUTTON_DEFAULTS],
+      ["GLASS_DIALOG_DEFAULTS", GLASS_DIALOG_DEFAULTS],
+      ["GLASS_TABS_DEFAULTS", GLASS_TABS_DEFAULTS],
+      ["GLASS_BADGE_DEFAULTS", GLASS_BADGE_DEFAULTS],
     ]
 
     expect(Object.keys(ranges).length).toBe(10)
@@ -110,6 +150,19 @@ describe("glass primitive optical presets", () => {
           `${name}.${key} (${preset[key]}) must be within [${min}, ${max}]`
         ).toBeLessThanOrEqual(max)
       }
+    }
+
+    expect(mergeGlassSettings(GLASS_BADGE_DEFAULTS, { blur: 2.5, ior: 1.5 })).toEqual({
+      ...GLASS_BADGE_DEFAULTS,
+      blur: 2.5,
+      ior: 1.5,
+    })
+
+    // Omitted/undefined overrides must never produce undefined or NaN WebGL uniforms
+    const uniforms = glassUniforms({ ior: undefined, blur: undefined, edgeWidth: 42 })
+    expect(uniforms.u_edgeWidth).toBe(42)
+    for (const [k, v] of Object.entries(uniforms)) {
+      expect(Number.isFinite(v), `${k} should be finite`).toBe(true)
     }
   })
 })
@@ -260,6 +313,386 @@ describe("GlassButton", () => {
   })
 })
 
+describe("GlassDialog", () => {
+  it("mounts 0 WebGL contexts while closed, opens with ARIA semantics, closes via Escape/button, and destroys WebGL on close", async () => {
+    render(
+      <GlassDialog>
+        <GlassDialogTrigger asChild>
+          <button type="button">Open modal</button>
+        </GlassDialogTrigger>
+        <GlassDialogContent tone="dark" backdrop="scene">
+          <GlassDialogHeader>
+            <GlassDialogTitle>Liquid Modal</GlassDialogTitle>
+            <GlassDialogDescription>Refractive modal dialog.</GlassDialogDescription>
+          </GlassDialogHeader>
+          <GlassDialogFooter>
+            <GlassDialogClose asChild>
+              <button type="button">Cancel</button>
+            </GlassDialogClose>
+          </GlassDialogFooter>
+        </GlassDialogContent>
+      </GlassDialog>
+    )
+
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(createGlassRendererMock).not.toHaveBeenCalled()
+
+    const trigger = screen.getByRole("button", { name: "Open modal" })
+    trigger.focus()
+    fireEvent.click(trigger)
+
+    const dialog = screen.getByRole("dialog", { name: "Liquid Modal" })
+    expect(dialog.getAttribute("aria-describedby")).toBeTruthy()
+    expect(dialog.getAttribute("data-glass-ignore")).toBe("")
+    expect(dialog.getAttribute("data-glass-over-scene")).toBe("")
+    expect(document.querySelector("[data-slot='glass-dialog-overlay']")?.getAttribute("data-glass-ignore")).toBe("")
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(1)
+
+    // Close via Escape and verify WebGL cleanup + focus restoration
+    fireEvent.keyDown(dialog, { key: "Escape" })
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(mockRenderer.destroy).toHaveBeenCalledTimes(1)
+    expect(document.activeElement).toBe(trigger)
+
+    // Re-open and close via close button
+    fireEvent.click(trigger)
+    expect(screen.getByRole("dialog", { name: "Liquid Modal" })).toBeTruthy()
+    fireEvent.click(screen.getByRole("button", { name: "Close dialog" }))
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(mockRenderer.destroy).toHaveBeenCalledTimes(2)
+  })
+
+  it("supports controlled open state, custom portal container, backdrop='auto' scene detection, and WebGL fallback", async () => {
+    createGlassRendererMock.mockImplementation(() => {
+      throw new Error("WebGL unavailable")
+    })
+
+    const portalHost = document.createElement("div")
+    document.body.appendChild(portalHost)
+
+    const sceneImg = document.createElement("img")
+    sceneImg.setAttribute("data-glass-scene", "")
+    vi.spyOn(sceneImg, "getBoundingClientRect").mockReturnValue(makeRect(0, 0, 1200, 800))
+    document.body.appendChild(sceneImg)
+
+    const onOpenChange = vi.fn()
+    const { rerender } = render(
+      <GlassDialog open onOpenChange={onOpenChange}>
+        <GlassDialogContent container={portalHost} tone="light" backdrop="auto">
+          <GlassDialogHeader>
+            <GlassDialogTitle>Controlled Modal</GlassDialogTitle>
+            <GlassDialogDescription>Custom portal mount.</GlassDialogDescription>
+          </GlassDialogHeader>
+        </GlassDialogContent>
+      </GlassDialog>
+    )
+
+    const dialog = portalHost.querySelector("[role='dialog']")
+    expect(dialog).not.toBeNull()
+    expect(dialog?.getAttribute("data-glass-over-scene")).toBe("")
+    const glassRoot = portalHost.querySelector("[data-glass-primitive='dialog']")
+    expect(glassRoot?.getAttribute("data-glass-fallback")).toBe("true")
+
+    // Flush Radix DismissableLayer mount timer, then verify overlay click triggers onOpenChange(false)
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    const overlay = portalHost.querySelector("[data-slot='glass-dialog-overlay']")!
+    fireEvent.pointerDown(overlay, { button: 0 })
+    fireEvent.click(overlay)
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+
+    // Explicit backdrop="capture" removes data-glass-over-scene
+    rerender(
+      <GlassDialog open onOpenChange={onOpenChange}>
+        <GlassDialogContent container={portalHost} tone="surface" backdrop="capture">
+          <GlassDialogHeader>
+            <GlassDialogTitle>Controlled Modal</GlassDialogTitle>
+            <GlassDialogDescription>DOM capture mode.</GlassDialogDescription>
+          </GlassDialogHeader>
+        </GlassDialogContent>
+      </GlassDialog>
+    )
+    expect(portalHost.querySelector("[role='dialog']")?.getAttribute("data-glass-over-scene")).toBeNull()
+
+    sceneImg.remove()
+    portalHost.remove()
+  })
+
+  it("re-evaluates backdrop='auto' freshly on every open rather than caching while closed", () => {
+    const portalHost = document.createElement("div")
+    document.body.appendChild(portalHost)
+
+    const { rerender } = render(
+      <GlassDialog open={false}>
+        <GlassDialogContent container={portalHost} backdrop="auto">
+          <GlassDialogHeader>
+            <GlassDialogTitle>Dynamic Scene Modal</GlassDialogTitle>
+            <GlassDialogDescription>Checks scene on open.</GlassDialogDescription>
+          </GlassDialogHeader>
+        </GlassDialogContent>
+      </GlassDialog>
+    )
+
+    // Mount a visible scene image AFTER the closed dialog already mounted
+    const sceneImg = document.createElement("img")
+    sceneImg.setAttribute("data-glass-scene", "")
+    vi.spyOn(sceneImg, "getBoundingClientRect").mockReturnValue(makeRect(0, 0, 1200, 800))
+    document.body.appendChild(sceneImg)
+
+    rerender(
+      <GlassDialog open>
+        <GlassDialogContent container={portalHost} backdrop="auto">
+          <GlassDialogHeader>
+            <GlassDialogTitle>Dynamic Scene Modal</GlassDialogTitle>
+            <GlassDialogDescription>Checks scene on open.</GlassDialogDescription>
+          </GlassDialogHeader>
+        </GlassDialogContent>
+      </GlassDialog>
+    )
+    expect(portalHost.querySelector("[role='dialog']")?.getAttribute("data-glass-over-scene")).toBe("")
+
+    // Close, scroll scene image offscreen, and re-open -> autoScene switches off
+    rerender(
+      <GlassDialog open={false}>
+        <GlassDialogContent container={portalHost} backdrop="auto">
+          <GlassDialogHeader>
+            <GlassDialogTitle>Dynamic Scene Modal</GlassDialogTitle>
+            <GlassDialogDescription>Checks scene on open.</GlassDialogDescription>
+          </GlassDialogHeader>
+        </GlassDialogContent>
+      </GlassDialog>
+    )
+    vi.spyOn(sceneImg, "getBoundingClientRect").mockReturnValue(makeRect(0, -1200, 1200, 800))
+    rerender(
+      <GlassDialog open>
+        <GlassDialogContent container={portalHost} backdrop="auto">
+          <GlassDialogHeader>
+            <GlassDialogTitle>Dynamic Scene Modal</GlassDialogTitle>
+            <GlassDialogDescription>Checks scene on open.</GlassDialogDescription>
+          </GlassDialogHeader>
+        </GlassDialogContent>
+      </GlassDialog>
+    )
+    expect(portalHost.querySelector("[role='dialog']")?.getAttribute("data-glass-over-scene")).toBeNull()
+
+    sceneImg.remove()
+    portalHost.remove()
+  })
+})
+
+describe("GlassTabs", () => {
+  it("supports ARIA linkage, roving keyboard navigation (Arrow/Home/End/disabled), and 1 shared WebGL context for plain panels", async () => {
+    const onValueChange = vi.fn()
+    render(
+      <GlassTabs defaultValue="optics" onValueChange={onValueChange} tone="dark">
+        <GlassTabsList aria-label="Surface controls">
+          <GlassTabsTrigger value="optics">Optics</GlassTabsTrigger>
+          <GlassTabsTrigger value="disabled" disabled>
+            Disabled
+          </GlassTabsTrigger>
+          <GlassTabsTrigger value="tokens">Tokens</GlassTabsTrigger>
+          <GlassTabsTrigger value="motion">Motion</GlassTabsTrigger>
+        </GlassTabsList>
+        <GlassTabsContent value="optics">Optics body</GlassTabsContent>
+        <GlassTabsContent value="disabled">Disabled body</GlassTabsContent>
+        <GlassTabsContent value="tokens">Tokens body</GlassTabsContent>
+        <GlassTabsContent value="motion">Motion body</GlassTabsContent>
+      </GlassTabs>
+    )
+
+    // Plain content default: strictly 1 WebGL context (GlassTabsList only)
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(1)
+
+    const opticsTab = screen.getByRole("tab", { name: "Optics" })
+    const tokensTab = screen.getByRole("tab", { name: "Tokens" })
+    const motionTab = screen.getByRole("tab", { name: "Motion" })
+    const panel = screen.getByRole("tabpanel")
+
+    expect(opticsTab.getAttribute("aria-selected")).toBe("true")
+    expect(opticsTab.getAttribute("aria-controls")).toBe(panel.id)
+    expect(panel.getAttribute("aria-labelledby")).toBe(opticsTab.id)
+    expect(panel.textContent).toBe("Optics body")
+
+    // ArrowRight skips disabled tab and activates Tokens (Radix RovingFocusGroup uses setTimeout(0))
+    opticsTab.focus()
+    fireEvent.keyDown(opticsTab, { key: "ArrowRight" })
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(tokensTab.getAttribute("aria-selected")).toBe("true")
+    expect(screen.getByText("Tokens body")).toBeTruthy()
+    expect(onValueChange).toHaveBeenCalledWith("tokens")
+
+    // End jumps to last tab; Home returns to first
+    fireEvent.keyDown(tokensTab, { key: "End" })
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(motionTab.getAttribute("aria-selected")).toBe("true")
+    fireEvent.keyDown(motionTab, { key: "Home" })
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(opticsTab.getAttribute("aria-selected")).toBe("true")
+  })
+
+  it("supports vertical orientation, optional glass content panels (mounting only active panel & destroying on switch), and fallback", () => {
+    const { container, rerender } = render(
+      <GlassTabs value="a" orientation="vertical" tone="surface">
+        <GlassTabsList aria-label="Vertical tabs">
+          <GlassTabsTrigger value="a">Alpha</GlassTabsTrigger>
+          <GlassTabsTrigger value="b">Beta</GlassTabsTrigger>
+        </GlassTabsList>
+        <GlassTabsContent value="a" glass>
+          Panel A
+        </GlassTabsContent>
+        <GlassTabsContent value="b" glass={{ blur: 2.0 }}>
+          Panel B
+        </GlassTabsContent>
+      </GlassTabs>
+    )
+
+    const listGlass = container.querySelector("[data-glass-primitive='tabs-list']")
+    expect(listGlass?.getAttribute("data-orientation")).toBe("vertical")
+    expect(listGlass?.className).toContain("rounded-2xl")
+    // 1 for GlassTabsList + 1 for active Panel A only
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(2)
+
+    rerender(
+      <GlassTabs value="b" orientation="vertical" tone="surface">
+        <GlassTabsList aria-label="Vertical tabs">
+          <GlassTabsTrigger value="a">Alpha</GlassTabsTrigger>
+          <GlassTabsTrigger value="b">Beta</GlassTabsTrigger>
+        </GlassTabsList>
+        <GlassTabsContent value="a" glass>
+          Panel A
+        </GlassTabsContent>
+        <GlassTabsContent value="b" glass={{ blur: 2.0 }}>
+          Panel B
+        </GlassTabsContent>
+      </GlassTabs>
+    )
+
+    // Panel A's WebGL context was destroyed and Panel B's was created
+    expect(mockRenderer.destroy).toHaveBeenCalledTimes(1)
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(3)
+    expect(screen.getByText("Panel B")).toBeTruthy()
+
+    // WebGL fallback test
+    cleanup()
+    createGlassRendererMock.mockImplementation(() => {
+      throw new Error("No WebGL")
+    })
+    const { container: fallbackContainer } = render(
+      <GlassTabs defaultValue="x">
+        <GlassTabsList>
+          <GlassTabsTrigger value="x">Fallback Tab</GlassTabsTrigger>
+        </GlassTabsList>
+        <GlassTabsContent value="x" glass={false}>
+          Plain Fallback Content
+        </GlassTabsContent>
+      </GlassTabs>
+    )
+    expect(
+      fallbackContainer.querySelector("[data-glass-primitive='tabs-list']")?.getAttribute("data-glass-fallback")
+    ).toBe("true")
+  })
+})
+
+describe("GlassBadge", () => {
+  it("renders variants, sizes, pulse dot, dismissible type='button', and WebGL fallback", () => {
+    const onDismiss = vi.fn()
+    const { container, rerender } = render(
+      <GlassBadge variant="success" size="lg" dot pulse onDismiss={onDismiss} dismissLabel="Remove status">
+        Live
+      </GlassBadge>
+    )
+
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(1)
+    expect(screen.getByText("Live")).toBeTruthy()
+    const dot = container.querySelector("[aria-hidden='true'].rounded-full")
+    expect(dot?.className).toContain("motion-safe:animate-pulse")
+
+    const dismissBtn = screen.getByRole("button", { name: "Remove status" })
+    expect(dismissBtn.getAttribute("type")).toBe("button")
+    fireEvent.click(dismissBtn)
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+
+    // Default dismissLabel
+    rerender(
+      <GlassBadge variant="warning" size="sm" onDismiss={onDismiss}>
+        Beta
+      </GlassBadge>
+    )
+    expect(screen.getByRole("button", { name: "Remove" })).toBeTruthy()
+
+    // Non-staged WebGL fallback
+    cleanup()
+    createGlassRendererMock.mockImplementation(() => {
+      throw new Error("WebGL unavailable")
+    })
+    const { container: fb } = render(<GlassBadge variant="destructive">Error</GlassBadge>)
+    expect(fb.querySelector("[data-glass-primitive='badge']")?.getAttribute("data-glass-fallback")).toBe(
+      "true"
+    )
+  })
+
+  it("handles asChild + dot via Slottable without crashing, suppresses onDismiss under asChild, and supports zero-WebGL staged mode inside GlassStage", () => {
+    const onDismiss = vi.fn()
+    const { container } = render(
+      <GlassBadge asChild dot onDismiss={onDismiss} variant="primary">
+        <a href="/docs">Docs tag</a>
+      </GlassBadge>
+    )
+
+    const link = screen.getByRole("link", { name: "Docs tag" })
+    expect(link.getAttribute("href")).toBe("/docs")
+    // Dot rendered inside slotted anchor without throwing React.Children.only
+    expect(link.querySelector("[aria-hidden='true']")).not.toBeNull()
+    // Dismiss button suppressed to prevent nested interactive elements inside <a>
+    expect(screen.queryByRole("button")).toBeNull()
+    expect(container.querySelector("[data-glass-primitive='badge']")?.className).toContain(
+      "has-[:focus-visible]:ring-2"
+    )
+
+    // Staged mode: 0 dedicated WebGL contexts, works with onDismiss and asChild, integrates with GlassStage
+    cleanup()
+    createGlassRendererMock.mockClear()
+    const onStagedDismiss = vi.fn()
+    const { container: stageContainer } = render(
+      <GlassStage>
+        <GlassBadge staged variant="outline" onDismiss={onStagedDismiss} dismissLabel="Remove chip">
+          Chip A
+        </GlassBadge>
+        <GlassBadge staged asChild variant="default">
+          <a href="/kit">Chip B</a>
+        </GlassBadge>
+      </GlassStage>
+    )
+
+    // Only 1 renderer created (for GlassStage itself), 0 for the two staged GlassBadges
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(1)
+    expect(stageContainer.querySelector("[data-glass-stage]")?.getAttribute("data-glass-stage")).toBe(
+      "active"
+    )
+    const stagedFaces = stageContainer.querySelectorAll("[data-glass-face][data-glass-primitive='badge']")
+    expect(stagedFaces).toHaveLength(2)
+    expect(stagedFaces[0]?.className).toContain("inline-flex")
+    expect(stagedFaces[0]?.className).toContain("[[data-glass-stage=active]_&]:backdrop-blur-none")
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove chip" }))
+    expect(onStagedDismiss).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole("link", { name: "Chip B" })).toBeTruthy()
+  })
+})
+
 describe("useGlassRuntime resilience & performance invariants", () => {
   it("updates SDF on dynamic radius change via MutationObserver without recreating WebGL context or recapturing on variant toggle", async () => {
     const captureSpy = vi.spyOn(captureModule, "captureBackdrop").mockResolvedValue(null)
@@ -291,7 +724,6 @@ describe("useGlassRuntime resilience & performance invariants", () => {
     expect(initialSdfCalls).toBe(1)
     const initialCaptureCalls = captureSpy.mock.calls.length
 
-    // Variant-only toggle: neither context recreation nor new SDF upload nor DOM recapture
     rerender(
       <GlassButton variant="primary" radius="xl">
         Morph
@@ -304,7 +736,6 @@ describe("useGlassRuntime resilience & performance invariants", () => {
     expect(mockRenderer.setSdf.mock.calls.length).toBe(initialSdfCalls)
     expect(captureSpy.mock.calls.length).toBe(initialCaptureCalls)
 
-    // Radius toggle: updates SDF via MutationObserver without recreating WebGL context
     rerender(
       <GlassButton variant="primary" radius="full">
         Morph
@@ -318,9 +749,10 @@ describe("useGlassRuntime resilience & performance invariants", () => {
   })
 
   it("handles webglcontextlost fallback and webglcontextrestored recovery while keeping canvas mounted", () => {
-    const { container } = render(
-      <GlassButton>Recoverable</GlassButton>
-    )
+    const fakeShot = document.createElement("canvas")
+    vi.spyOn(captureModule, "captureBackdrop").mockResolvedValue(fakeShot)
+
+    const { container } = render(<GlassButton>Recoverable</GlassButton>)
 
     const root = container.querySelector("[data-slot='glass']")!
     const canvas = root.querySelector("canvas")!
@@ -339,6 +771,73 @@ describe("useGlassRuntime resilience & performance invariants", () => {
     })
     expect(root.getAttribute("data-glass-fallback")).toBeNull()
     expect(canvas.classList.contains("hidden")).toBe(false)
+  })
+
+  it("activates CSS fallback when initial DOM capture returns null and recovers when subsequent capture succeeds", async () => {
+    const fakeShot = document.createElement("canvas")
+    const captureSpy = vi
+      .spyOn(captureModule, "captureBackdrop")
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(fakeShot)
+
+    const { container } = render(<GlassCard>Fallback recovery</GlassCard>)
+    const root = container.querySelector("[data-slot='glass']")!
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(captureSpy).toHaveBeenCalledTimes(1)
+    expect(root.getAttribute("data-glass-fallback")).toBe("true")
+
+    // Window resize triggers debounced recapture -> succeeds and clears fallback
+    vi.useFakeTimers()
+    try {
+      act(() => {
+        window.dispatchEvent(new Event("resize"))
+        vi.advanceTimersByTime(200)
+      })
+      await act(async () => {
+        await Promise.resolve()
+      })
+      expect(captureSpy).toHaveBeenCalledTimes(2)
+      expect(root.getAttribute("data-glass-fallback")).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("ignores scroll events originating inside the glass surface so scrollable modals never trigger recapture storms", async () => {
+    const fakeShot = document.createElement("canvas")
+    const captureSpy = vi.spyOn(captureModule, "captureBackdrop").mockResolvedValue(fakeShot)
+    vi.useFakeTimers()
+    try {
+      const { container } = render(
+        <GlassCard>
+          <div data-testid="inner-scroll">Scrollable inner body</div>
+        </GlassCard>
+      )
+      await act(async () => {
+        await Promise.resolve()
+      })
+      const initialCalls = captureSpy.mock.calls.length
+
+      const inner = screen.getByTestId("inner-scroll")
+      act(() => {
+        inner.dispatchEvent(new Event("scroll", { bubbles: false }))
+        vi.advanceTimersByTime(300)
+      })
+      expect(captureSpy.mock.calls.length).toBe(initialCalls)
+
+      // External window scroll still recaptures
+      act(() => {
+        window.dispatchEvent(new Event("scroll"))
+        vi.advanceTimersByTime(300)
+      })
+      expect(captureSpy.mock.calls.length).toBeGreaterThan(initialCalls)
+      expect(container.querySelector("[data-slot='glass']")).not.toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it("responds bidirectionally to forced-colors: active media query changes", () => {
@@ -396,7 +895,9 @@ describe("useGlassRuntime resilience & performance invariants", () => {
     }
   })
 
-  it("respects prefers-reduced-motion: ignores pointermove but still redraws on settings change", () => {
+  it("respects prefers-reduced-motion: ignores pointermove, skips draws before backdrop loads, and redraws on settings change", async () => {
+    const fakeShot = document.createElement("canvas")
+    const captureSpy = vi.spyOn(captureModule, "captureBackdrop").mockResolvedValue(fakeShot)
     const origMatchMedia = window.matchMedia
     const rafCallbacks: FrameRequestCallback[] = []
     vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
@@ -421,9 +922,18 @@ describe("useGlassRuntime resilience & performance invariants", () => {
 
     try {
       const { rerender } = render(<GlassCard blur={2.2}>Reduced motion</GlassCard>)
+      // Initial rAF before async capture resolves must NOT draw an uninitialized black texture
       act(() => {
         while (rafCallbacks.length) rafCallbacks.shift()?.(16)
       })
+      expect(mockRenderer.draw).not.toHaveBeenCalled()
+
+      // Resolve async capture -> backdrop uploaded -> draws once
+      await act(async () => {
+        await Promise.resolve()
+        while (rafCallbacks.length) rafCallbacks.shift()?.(24)
+      })
+      expect(captureSpy).toHaveBeenCalled()
       const drawsAfterMount = mockRenderer.draw.mock.calls.length
       expect(drawsAfterMount).toBeGreaterThanOrEqual(1)
 
@@ -506,7 +1016,6 @@ describe("useGlassRuntime resilience & performance invariants", () => {
     const backdropUploadsAfterMount = mockRenderer.setBackdrop.mock.calls.length
     expect(cropsAfterMount).toBeGreaterThanOrEqual(1)
 
-    // Scroll event while root rect stays identical (pinned sticky bar) must invalidate cache and re-crop
     act(() => {
       window.dispatchEvent(new Event("scroll"))
       while (rafCallbacks.length) rafCallbacks.shift()?.(32)
@@ -514,8 +1023,70 @@ describe("useGlassRuntime resilience & performance invariants", () => {
     expect(cropSpy.mock.calls.length).toBeGreaterThan(cropsAfterMount)
     expect(mockRenderer.setBackdrop.mock.calls.length).toBeGreaterThan(backdropUploadsAfterMount)
   })
+})
 
-  it("walks captureBackdrop parent past enclosing [data-slot='glass'] when data-glass-capture is absent", async () => {
+describe("capture.ts scene selection and portal DOM capture", () => {
+  it("gives host-scoped img[data-glass-scene] precedence, selects reverse-order intersecting document scenes, skips unloaded scenes when requireLoaded=true, and guards zero-area rects", () => {
+    const bgScene = document.createElement("img")
+    bgScene.setAttribute("data-glass-scene", "")
+    Object.defineProperty(bgScene, "complete", { value: true, configurable: true })
+    Object.defineProperty(bgScene, "naturalWidth", { value: 1200, configurable: true })
+    vi.spyOn(bgScene, "getBoundingClientRect").mockReturnValue(makeRect(0, 0, 1200, 800))
+
+    const fgScene = document.createElement("img")
+    fgScene.setAttribute("data-glass-scene", "")
+    Object.defineProperty(fgScene, "complete", { value: true, configurable: true })
+    Object.defineProperty(fgScene, "naturalWidth", { value: 1200, configurable: true })
+    vi.spyOn(fgScene, "getBoundingClientRect").mockReturnValue(makeRect(100, 100, 800, 500))
+
+    const unloadedTop = document.createElement("img")
+    unloadedTop.setAttribute("data-glass-scene", "")
+    Object.defineProperty(unloadedTop, "complete", { value: false, configurable: true })
+    Object.defineProperty(unloadedTop, "naturalWidth", { value: 0, configurable: true })
+    vi.spyOn(unloadedTop, "getBoundingClientRect").mockReturnValue(makeRect(100, 100, 800, 500))
+
+    const offscreenLoaded = document.createElement("img")
+    offscreenLoaded.setAttribute("data-glass-scene", "")
+    Object.defineProperty(offscreenLoaded, "complete", { value: true, configurable: true })
+    Object.defineProperty(offscreenLoaded, "naturalWidth", { value: 1200, configurable: true })
+    vi.spyOn(offscreenLoaded, "getBoundingClientRect").mockReturnValue(makeRect(0, -1500, 1200, 800))
+
+    const portalHost = document.createElement("div")
+    portalHost.setAttribute("data-glass-over-scene", "")
+    const dialogGlass = document.createElement("div")
+    vi.spyOn(dialogGlass, "getBoundingClientRect").mockReturnValue(makeRect(200, 200, 300, 200))
+    portalHost.appendChild(dialogGlass)
+
+    // When only an intersecting unloaded scene + an offscreen loaded scene exist,
+    // requireLoaded returns null (never offscreenLoaded), and requireLoaded=false returns unloadedTop for load binding.
+    document.body.append(offscreenLoaded, unloadedTop, portalHost)
+    expect(captureModule.findSceneImage(dialogGlass, { requireLoaded: true })).toBeNull()
+    expect(captureModule.findSceneImage(dialogGlass, { requireLoaded: false })).toBe(unloadedTop)
+
+    // When both bgScene and fgScene intersect and are loaded, reverse DOM order picks fgScene over bgScene
+    unloadedTop.remove()
+    document.body.append(bgScene, fgScene)
+    expect(captureModule.findSceneImage(dialogGlass, { requireLoaded: true })).toBe(fgScene)
+
+    // Host-scoped scene overrides document scenes
+    const localScene = document.createElement("img")
+    localScene.setAttribute("data-glass-scene", "")
+    Object.defineProperty(localScene, "complete", { value: true, configurable: true })
+    Object.defineProperty(localScene, "naturalWidth", { value: 600, configurable: true })
+    portalHost.appendChild(localScene)
+    expect(captureModule.findSceneImage(dialogGlass, { requireLoaded: true })).toBe(localScene)
+
+    // Zero-area scene rect returns null cleanly (no division-by-zero scale)
+    vi.spyOn(localScene, "getBoundingClientRect").mockReturnValue(makeRect(0, 0, 0, 0))
+    expect(captureModule.cropBackdropFromScene(dialogGlass, 100, 100)).toBeNull()
+
+    bgScene.remove()
+    fgScene.remove()
+    offscreenLoaded.remove()
+    portalHost.remove()
+  })
+
+  it("walks captureBackdrop past [data-slot='glass'] and [data-glass-ignore], prefers fully containing [data-glass-capture], exercises toCanvas filter, and bails out on oversized document.body", async () => {
     const outer = document.createElement("section")
     const card = document.createElement("div")
     card.setAttribute("data-slot", "glass")
@@ -525,33 +1096,71 @@ describe("useGlassRuntime resilience & performance invariants", () => {
     outer.appendChild(card)
     document.body.appendChild(outer)
 
-    vi.spyOn(outer, "getBoundingClientRect").mockReturnValue({
-      left: 0,
-      top: 0,
-      width: 400,
-      height: 300,
-      right: 400,
-      bottom: 300,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    })
-    vi.spyOn(innerBtn, "getBoundingClientRect").mockReturnValue({
-      left: 20,
-      top: 20,
-      width: 100,
-      height: 40,
-      right: 120,
-      bottom: 60,
-      x: 20,
-      y: 20,
-      toJSON: () => ({}),
-    })
+    vi.spyOn(outer, "getBoundingClientRect").mockReturnValue(makeRect(0, 0, 400, 300))
+    vi.spyOn(innerBtn, "getBoundingClientRect").mockReturnValue(makeRect(20, 20, 100, 40))
 
     await captureModule.captureBackdrop(innerBtn)
-    expect(toCanvasMock).toHaveBeenCalled()
-    expect((toCanvasMock.mock.calls[0] as unknown[])[0]).toBe(outer)
+    expect(toCanvasMock).toHaveBeenCalledTimes(1)
+    expect(toCanvasMock.mock.calls[0]?.[0]).toBe(outer)
+
+    // Exercise the toCanvas filter directly for [data-glass-ignore], descendants, [data-slot='glass'], parent, regular element, and text node
+    const filter = toCanvasMock.mock.calls[0]?.[1]?.filter
+    expect(typeof filter).toBe("function")
+
+    const ignoredOverlay = document.createElement("div")
+    ignoredOverlay.setAttribute("data-glass-ignore", "")
+    const ignoredChild = document.createElement("span")
+    ignoredOverlay.appendChild(ignoredChild)
+    const normalDiv = document.createElement("div")
+    const textNode = document.createTextNode("hello")
+
+    expect(filter!(outer)).toBe(true)
+    expect(filter!(normalDiv)).toBe(true)
+    expect(filter!(textNode)).toBe(true)
+    expect(filter!(card)).toBe(false)
+    expect(filter!(ignoredOverlay)).toBe(false)
+    expect(filter!(ignoredChild)).toBe(false)
+
+    // Portaled dialog inside [data-glass-ignore] prefers fully containing [data-glass-capture] over partial one
+    toCanvasMock.mockClear()
+    const partialCapture = document.createElement("div")
+    partialCapture.setAttribute("data-glass-capture", "")
+    vi.spyOn(partialCapture, "getBoundingClientRect").mockReturnValue(makeRect(0, 0, 100, 100))
+
+    const fullCapture = document.createElement("div")
+    fullCapture.setAttribute("data-glass-capture", "")
+    vi.spyOn(fullCapture, "getBoundingClientRect").mockReturnValue(makeRect(0, 0, 1000, 800))
+
+    const portalWrapper = document.createElement("div")
+    portalWrapper.setAttribute("data-glass-ignore", "")
+    const modalGlass = document.createElement("div")
+    modalGlass.setAttribute("data-slot", "glass")
+    vi.spyOn(modalGlass, "getBoundingClientRect").mockReturnValue(makeRect(200, 200, 300, 250))
+    portalWrapper.appendChild(modalGlass)
+
+    document.body.append(fullCapture, partialCapture, portalWrapper)
+
+    await captureModule.captureBackdrop(modalGlass)
+    expect(toCanvasMock).toHaveBeenCalledTimes(1)
+    expect(toCanvasMock.mock.calls[0]?.[0]).toBe(fullCapture)
+
+    // Without containing [data-glass-capture], oversized document.body bails out before calling toCanvas
+    fullCapture.remove()
+    toCanvasMock.mockClear()
+    vi.spyOn(document.body, "getBoundingClientRect").mockReturnValue(makeRect(0, 0, 2000, 5000))
+    const oversizedResult = await captureModule.captureBackdrop(modalGlass)
+    expect(oversizedResult).toBeNull()
+    expect(toCanvasMock).not.toHaveBeenCalled()
+
+    // Normal-sized document.body uses pixelRatio: 1
+    vi.spyOn(document.body, "getBoundingClientRect").mockReturnValue(makeRect(0, 0, 1280, 900))
+    await captureModule.captureBackdrop(modalGlass)
+    expect(toCanvasMock).toHaveBeenCalledTimes(1)
+    expect(toCanvasMock.mock.calls[0]?.[0]).toBe(document.body)
+    expect(toCanvasMock.mock.calls[0]?.[1]?.pixelRatio).toBe(1)
 
     outer.remove()
+    partialCapture.remove()
+    portalWrapper.remove()
   })
 })

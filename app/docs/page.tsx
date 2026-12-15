@@ -6,6 +6,7 @@ import { CopyCommand, CopySnippetButton } from "@/components/copy-command"
 import { WaitlistSection } from "@/components/waitlist-section"
 import {
   ALL_PRIMITIVES_INSTALL_CMD,
+  GLASS_PRIMITIVE_ITEMS,
   GLASS_PRIMITIVE_PRESETS,
   MAX_WEIGHTS,
   NAMESPACE_CONFIG_SNIPPET,
@@ -13,20 +14,21 @@ import {
   REGISTRY_ITEMS,
   REPO_URL,
   SITE_URL,
+  type GlassPrimitiveName,
 } from "@/lib/registry-meta"
 import { GLASS_DEFAULTS, GLASS_TEXT_DEFAULTS } from "@/registry/twelveux/glass/defaults"
 
 export const metadata: Metadata = {
   title: "Docs & Quickstart",
   description:
-    "Install twelveux shadcn/ui registry items (Glass, GlassCard, GlassNav, GlassButton, Max typeface, Catppuccin phi theme, and OG / Glass Kit) via direct live URLs or @twelveux namespace.",
+    "Install all 10 twelveux shadcn/ui registry items (Glass, GlassCard, GlassNav, GlassButton, GlassDialog, GlassTabs, GlassBadge, Max typeface, Catppuccin phi theme, and OG / Glass Kit) via direct live URLs or @twelveux namespace.",
   alternates: {
     canonical: "/docs",
   },
   openGraph: {
     title: "Docs & Quickstart | twelveux",
     description:
-      "Install twelveux shadcn/ui registry items including GlassCard, GlassNav, and GlassButton via direct live URLs or @twelveux namespace.",
+      "Install twelveux shadcn/ui registry items including GlassCard, GlassNav, GlassButton, GlassDialog, GlassTabs, and GlassBadge via direct live URLs or @twelveux namespace.",
     url: `${SITE_URL}/docs`,
   },
 }
@@ -44,30 +46,70 @@ const PROP_DESCRIPTIONS: Record<keyof typeof GLASS_DEFAULTS, string> = {
   falloff: "Distance in pixels over which rim blur & split fade (0 – 300).",
 }
 
+const PRIMITIVE_ITEM_NOTES: Record<GlassPrimitiveName, string> = {
+  "glass-card":
+    "Auto-installs glass. Place inside a data-glass-over-scene or data-glass-capture container. Avoid nesting another Glass surface inside GlassCard — use standard buttons/links inside slots.",
+  "glass-nav":
+    "Auto-installs glass and @radix-ui/react-slot. Place inside a data-glass-over-scene or data-glass-capture container, pass a unique aria-label for multiple nav landmarks, and pair sticky with overflow-x-clip.",
+  "glass-button":
+    "Auto-installs glass and @radix-ui/react-slot. Place over a data-glass-over-scene or data-glass-capture backdrop. Provide aria-label for icon-only buttons and avoid nesting inside another Glass surface.",
+  "glass-dialog":
+    "Auto-installs glass, @radix-ui/react-dialog, and lucide-react. Consumes 0 WebGL contexts while closed. Always render GlassDialogTitle and GlassDialogDescription (or aria-describedby={undefined}). Reserve tone=\"clear\" for dark backdrops. Existing glass users upgrading should pass --overwrite so components/ui/glass/capture.ts picks up [data-glass-ignore] portal support.",
+  "glass-tabs":
+    "Auto-installs glass and @radix-ui/react-tabs. GlassTabsList uses one shared WebGL context for the entire tab bar. GlassTabsContent is plain by default (safe for GlassCard children) or accepts glass / glass={{ ... }} for a standalone refractive panel. Supports orientation=\"vertical\" with rounded-2xl vertical layout.",
+  "glass-badge":
+    "Auto-installs glass, @radix-ui/react-slot, and lucide-react. Pass staged for zero-extra-context chips inside <GlassStage> or dense tag lists (optical glass overrides apply when staged is false). Non-staged GlassBadge renders a <div> via <Glass> — avoid placing inside <p> or heading elements. When using onDismiss, pass a descriptive dismissLabel; onDismiss is ignored when asChild is true.",
+}
+
 const PRIMITIVE_PROPS_ROWS = [
   {
     component: "GlassCard",
-    props: 'tone?: "dark" | "light" | "surface" | "clear" · interactive?: boolean · contentClassName?: string · ...GlassProps',
+    props:
+      'tone?: "dark" | "light" | "surface" | "clear" · interactive?: boolean · contentClassName?: string · ...GlassProps',
     notes:
       'Default tone="dark" meets WCAG AA over bright photography; tone="surface" adapts to Catppuccin Latte/Mocha or default shadcn --card tokens. Reserve tone="clear" for dark backdrops. Use GlassCardTitle as="h2"|"h3" for semantic headings.',
   },
   {
     component: "GlassNav / GlassNavLink",
-    props: 'tone?: "dark" | "light" | "surface" · sticky?: boolean · as?: "nav" | "div" · barClassName?: string · GlassNavLink: active?: boolean · asChild?: boolean',
+    props:
+      'tone?: "dark" | "light" | "surface" · sticky?: boolean · as?: "nav" | "div" · barClassName?: string · GlassNavLink: active?: boolean · asChild?: boolean',
     notes:
       'Pass a unique aria-label when rendering multiple <nav> landmarks. Use as="div" for non-nav decorative glass bars. Pair sticky with overflow-x-clip (not overflow-x-hidden) on page ancestors.',
   },
   {
     component: "GlassButton",
-    props: 'variant?: "default" | "primary" | "subtle" | "outline" · size?: "sm" | "default" | "lg" | "icon" · radius?: "md" | "lg" | "xl" | "full" · fullWidth?: boolean · asChild?: boolean · glass?: Partial<GlassSettings>',
+    props:
+      'variant?: "default" | "primary" | "subtle" | "outline" · size?: "sm" | "default" | "lg" | "icon" · radius?: "md" | "lg" | "xl" | "full" · fullWidth?: boolean · asChild?: boolean · glass?: Partial<GlassSettings>',
     notes:
       'Radius updates both button corners and WebGL SDF live. Defaults to type="button" when not asChild. Provide aria-label (and aria-hidden="true" on icons) when using size="icon".',
+  },
+  {
+    component: "GlassDialog / GlassDialogContent",
+    props:
+      'tone?: "dark" | "light" | "surface" | "clear" · size?: "sm" | "default" | "lg" | "xl" · backdrop?: "auto" | "scene" | "capture" · showCloseButton?: boolean · closeLabel?: string · container?: HTMLElement | null · overlayClassName?: string · glassClassName?: string · glass?: Partial<GlassSettings>',
+    notes:
+      'Portals cleanly with 0 WebGL contexts while closed. Default backdrop="auto" uses fast cropping when a visible img[data-glass-scene] exists and falls back to DOM capture (excluding [data-glass-ignore]) otherwise. Reserve tone="clear" for dark backdrops only; pair with GlassDialogTitle + GlassDialogDescription (or aria-describedby={undefined}).',
+  },
+  {
+    component: "GlassTabs / GlassTabsList / GlassTabsContent",
+    props:
+      'GlassTabs: tone?: "dark" | "light" | "surface" · size?: "sm" | "default" | "lg" · orientation?: "horizontal" | "vertical" · GlassTabsList: fullWidth?: boolean · glass?: Partial<GlassSettings> · glassClassName?: string · GlassTabsContent: glass?: boolean | Partial<GlassSettings> · glassClassName?: string',
+    notes:
+      'GlassTabsList renders one shared WebGL surface with inverted WCAG AA active pills and roving tabindex. Leave GlassTabsContent plain (default) when placing GlassCard inside; enable glass only on standalone panels.',
+  },
+  {
+    component: "GlassBadge",
+    props:
+      'variant?: "default" | "primary" | "success" | "warning" | "destructive" | "outline" · size?: "sm" | "default" | "lg" · dot?: boolean · pulse?: boolean · onDismiss?: () => void · dismissLabel?: string · asChild?: boolean · staged?: boolean · glass?: Partial<GlassSettings> · glassClassName?: string',
+    notes:
+      'All 6 variants use WCAG AA small-text scrims and a 24×24px dismiss button. Use staged inside <GlassStage> (0 dedicated WebGL contexts; backdrop-blur auto-disables when GlassStage is active). Non-staged badges render a <div> via <Glass> — avoid nesting inside <p> or headings.',
   },
 ] as const
 
 export default function DocsPage() {
   const waitlistEnabled = Boolean(process.env.WAITLIST_WEBHOOK_URL?.trim())
   const themeAndGlassCmd = `npx shadcn@latest add ${SITE_URL}/r/theme.json ${SITE_URL}/r/glass.json`
+  const primitiveCount = GLASS_PRIMITIVE_ITEMS.length
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -166,15 +208,18 @@ export default function DocsPage() {
             <div className="grid gap-3">
               <div className="space-y-1.5">
                 <p className="font-sans text-[13px] font-medium text-foreground">
-                  All 3 Free Glass Primitives{" "}
+                  All {primitiveCount} Free Glass Primitives{" "}
                   <span className="font-normal text-muted-foreground">
-                    (auto-installs <code className="font-mono text-[12px]">glass</code> +{" "}
-                    <code className="font-mono text-[12px]">@radix-ui/react-slot</code>)
+                    (auto-installs <code className="font-mono text-[12px]">glass</code>,{" "}
+                    <code className="font-mono text-[12px]">@radix-ui/react-slot</code>,{" "}
+                    <code className="font-mono text-[12px]">@radix-ui/react-dialog</code>,{" "}
+                    <code className="font-mono text-[12px]">@radix-ui/react-tabs</code> &amp;{" "}
+                    <code className="font-mono text-[12px]">lucide-react</code>)
                   </span>
                 </p>
                 <CopyCommand
                   command={ALL_PRIMITIVES_INSTALL_CMD}
-                  label="Copy all 3 glass primitives install command"
+                  label={`Copy all ${primitiveCount} glass primitives install command`}
                 />
               </div>
 
@@ -236,8 +281,8 @@ export default function DocsPage() {
               Add the <code className="font-mono text-[12px]">@twelveux</code> registry entry to your
               project&apos;s <code className="font-mono text-[12px]">components.json</code> to use short
               names like{" "}
-              <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass-card</code>{" "}
-              or <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass</code>:
+              <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass-dialog</code>{" "}
+              or <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass-tabs</code>:
             </p>
             <pre className="overflow-x-auto rounded-xl border border-white/10 bg-background p-4 font-mono text-[12px] leading-relaxed text-foreground">
               <code>{NAMESPACE_CONFIG_SNIPPET}</code>
@@ -330,12 +375,7 @@ export default function DocsPage() {
                     </ul>
                     {item.category === "primitive" ? (
                       <p className="pt-1 font-sans text-[12px] leading-relaxed text-muted-foreground">
-                        Automatically installs <code className="font-mono text-[11px]">glass</code>.
-                        Place inside a <code className="font-mono text-[11px]">data-glass-over-scene</code>{" "}
-                        or <code className="font-mono text-[11px]">data-glass-capture</code> container.
-                        Avoid nesting one Glass primitive inside another Glass surface — use standard
-                        buttons/links inside <code className="font-mono text-[11px]">GlassCard</code>{" "}
-                        and <code className="font-mono text-[11px]">GlassNav</code>.
+                        {PRIMITIVE_ITEM_NOTES[item.name as GlassPrimitiveName]}
                       </p>
                     ) : null}
                     {item.name === "max" ? (
@@ -393,10 +433,9 @@ export default function DocsPage() {
               Glass Primitives Props &amp; Guidance
             </h2>
             <p className="mt-1 font-sans text-[14px] leading-relaxed text-muted-foreground">
-              High-level ergonomic props for <code className="font-mono text-[12px]">GlassCard</code>,{" "}
-              <code className="font-mono text-[12px]">GlassNav</code>, and{" "}
-              <code className="font-mono text-[12px]">GlassButton</code>. All three also accept
-              shader overrides and fall back cleanly to frosted CSS when WebGL is unavailable or{" "}
+              High-level ergonomic props for all {primitiveCount} free Glass primitives. Every
+              primitive accepts optical shader overrides and falls back cleanly to frosted CSS when
+              WebGL is unavailable or{" "}
               <code className="font-mono text-[12px]">forced-colors: active</code> is enabled.
             </p>
           </div>
@@ -451,48 +490,65 @@ export default function DocsPage() {
               <p className="mt-1.5 font-sans text-[13px] leading-relaxed text-muted-foreground">
                 Add <code className="font-mono text-[12px] text-foreground">data-glass-capture</code> on
                 a parent section to refract HTML/CSS via{" "}
-                <code className="font-mono text-[12px] text-foreground">html-to-image</code>. Avoid
-                nesting <code className="font-mono text-[12px] text-foreground">&lt;Glass&gt;</code>{" "}
-                inside <code className="font-mono text-[12px] text-foreground">&lt;Glass&gt;</code>.
-                Browsers cap active WebGL contexts around 8–16 per tab; for pages with many controls
-                in one viewport, wrap them in a shared{" "}
+                <code className="font-mono text-[12px] text-foreground">html-to-image</code>. Mark
+                overlays or portal wrappers with{" "}
+                <code className="font-mono text-[12px] text-foreground">data-glass-ignore</code> so
+                DOM capture skips them. Avoid nesting{" "}
+                <code className="font-mono text-[12px] text-foreground">&lt;Glass&gt;</code> inside{" "}
+                <code className="font-mono text-[12px] text-foreground">&lt;Glass&gt;</code>. Browsers
+                cap active WebGL contexts around 8–16 per tab; for dense controls, wrap them in{" "}
                 <code className="font-mono text-[12px] text-foreground">&lt;GlassStage&gt;</code> and
-                mark surfaces with <code className="font-mono text-[12px] text-foreground">data-glass-face</code>.
+                use <code className="font-mono text-[12px] text-foreground">data-glass-face</code> (or{" "}
+                <code className="font-mono text-[12px] text-foreground">&lt;GlassBadge staged /&gt;</code>).
               </p>
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-white/10 bg-background">
-            <table className="w-full min-w-[680px] border-collapse text-left font-sans text-[13px]">
+          <div
+            role="region"
+            aria-label="Optical presets comparison table"
+            tabIndex={0}
+            className="overflow-x-auto rounded-xl border border-white/10 bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <table className="w-full min-w-[920px] border-collapse text-left font-sans text-[13px]">
               <thead>
                 <tr className="border-b border-white/10 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-                  <th className="px-3.5 py-3">Prop</th>
-                  <th className="px-3 py-3">Glass</th>
-                  <th className="px-3 py-3">GlassCard</th>
-                  <th className="px-3 py-3">GlassNav</th>
-                  <th className="px-3 py-3">GlassButton</th>
-                  <th className="px-3 py-3">GlassText</th>
-                  <th className="px-3.5 py-3">Description</th>
+                  <th scope="col" className="sticky left-0 z-10 bg-background px-3.5 py-3">
+                    Prop
+                  </th>
+                  <th scope="col" className="px-3 py-3">
+                    Glass
+                  </th>
+                  {GLASS_PRIMITIVE_ITEMS.map((item) => (
+                    <th key={item.name} scope="col" className="px-3 py-3">
+                      {item.title.replace(" ", "")}
+                    </th>
+                  ))}
+                  <th scope="col" className="px-3 py-3">
+                    GlassText
+                  </th>
+                  <th scope="col" className="px-3.5 py-3">
+                    Description
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {(Object.keys(GLASS_DEFAULTS) as Array<keyof typeof GLASS_DEFAULTS>).map((key) => (
                   <tr key={key} className="border-b border-white/5 last:border-b-0">
-                    <td className="px-3.5 py-2.5 font-mono text-[12px] font-medium text-foreground">
+                    <th
+                      scope="row"
+                      className="sticky left-0 z-10 bg-background px-3.5 py-2.5 font-mono text-[12px] font-medium text-foreground"
+                    >
                       {key}
-                    </td>
+                    </th>
                     <td className="px-3 py-2.5 font-mono text-[12px] text-primary">
                       {GLASS_DEFAULTS[key]}
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[12px] text-foreground">
-                      {GLASS_PRIMITIVE_PRESETS["glass-card"][key]}
-                    </td>
-                    <td className="px-3 py-2.5 font-mono text-[12px] text-foreground">
-                      {GLASS_PRIMITIVE_PRESETS["glass-nav"][key]}
-                    </td>
-                    <td className="px-3 py-2.5 font-mono text-[12px] text-foreground">
-                      {GLASS_PRIMITIVE_PRESETS["glass-button"][key]}
-                    </td>
+                    {GLASS_PRIMITIVE_ITEMS.map((item) => (
+                      <td key={item.name} className="px-3 py-2.5 font-mono text-[12px] text-foreground">
+                        {GLASS_PRIMITIVE_PRESETS[item.name][key]}
+                      </td>
+                    ))}
                     <td className="px-3 py-2.5 font-mono text-[12px] text-accent">
                       {GLASS_TEXT_DEFAULTS[key]}
                     </td>

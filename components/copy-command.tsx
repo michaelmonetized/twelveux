@@ -78,7 +78,7 @@ export function CopyCommand({
         aria-label={label ?? `Copy command: ${command}`}
         className={cn(
           "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-sans text-[11px] font-medium text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-          compact && "rounded-full px-2 py-0.5"
+          compact && "min-h-6 rounded-full px-2.5 py-0.5"
         )}
       >
         {copied ? (

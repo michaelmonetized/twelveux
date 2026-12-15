@@ -4,10 +4,19 @@ import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 
 import nextConfig from "@/next.config"
-import { GLASS_PRIMITIVE_PRESETS, REGISTRY_ITEMS, SITE_URL } from "@/lib/registry-meta"
+import {
+  ALL_PRIMITIVES_INSTALL_CMD,
+  GLASS_PRIMITIVE_ITEMS,
+  GLASS_PRIMITIVE_PRESETS,
+  REGISTRY_ITEMS,
+  SITE_URL,
+} from "@/lib/registry-meta"
+import { GLASS_BADGE_DEFAULTS } from "@/registry/twelveux/glass-badge"
 import { GLASS_BUTTON_DEFAULTS } from "@/registry/twelveux/glass-button"
 import { GLASS_CARD_DEFAULTS } from "@/registry/twelveux/glass-card"
+import { GLASS_DIALOG_DEFAULTS } from "@/registry/twelveux/glass-dialog"
 import { GLASS_NAV_DEFAULTS } from "@/registry/twelveux/glass-nav"
+import { GLASS_TABS_DEFAULTS } from "@/registry/twelveux/glass-tabs"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 
@@ -103,13 +112,29 @@ describe("registry build parity and integrity", () => {
         .filter((t): t is string => Boolean(t))
         .sort()
       expect([...(meta?.installedTargets ?? [])].sort()).toEqual(builtTargets)
+
+      const builtRegDeps = (built.registryDependencies ?? [])
+        .map((url) => url.match(/^https:\/\/twelveux\.vercel\.app\/r\/([a-z0-9-]+)\.json$/)?.[1])
+        .filter((dep): dep is string => Boolean(dep))
+        .sort()
+      expect([...(meta?.autoInstalls ?? [])].sort()).toEqual(builtRegDeps)
     }
   })
 
-  it("keeps docs primitive optical presets in exact parity with exported component defaults", () => {
+  it("keeps docs primitive optical presets and combined install command in exact parity with exported defaults", () => {
+    expect(Object.keys(GLASS_PRIMITIVE_PRESETS).sort()).toEqual(
+      GLASS_PRIMITIVE_ITEMS.map((item) => item.name).sort()
+    )
     expect(GLASS_PRIMITIVE_PRESETS["glass-card"]).toEqual(GLASS_CARD_DEFAULTS)
     expect(GLASS_PRIMITIVE_PRESETS["glass-nav"]).toEqual(GLASS_NAV_DEFAULTS)
     expect(GLASS_PRIMITIVE_PRESETS["glass-button"]).toEqual(GLASS_BUTTON_DEFAULTS)
+    expect(GLASS_PRIMITIVE_PRESETS["glass-dialog"]).toEqual(GLASS_DIALOG_DEFAULTS)
+    expect(GLASS_PRIMITIVE_PRESETS["glass-tabs"]).toEqual(GLASS_TABS_DEFAULTS)
+    expect(GLASS_PRIMITIVE_PRESETS["glass-badge"]).toEqual(GLASS_BADGE_DEFAULTS)
+
+    for (const item of GLASS_PRIMITIVE_ITEMS) {
+      expect(ALL_PRIMITIVES_INSTALL_CMD).toContain(item.registryUrl)
+    }
   })
 
   it("declares every external npm import in transitive dependencies", () => {
@@ -270,6 +295,7 @@ describe("public pricing and dollar-figure guard", () => {
       ...walkFiles("lib"),
       ...walkFiles("registry/twelveux"),
       ...walkFiles("public/r"),
+      ...walkFiles("drafts"),
     ].filter(
       (rel) =>
         textExtensions.test(rel) &&

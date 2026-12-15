@@ -6,11 +6,17 @@ export const RELEASES_URL = `${REPO_URL}/releases`
 export const RELEASES_ATOM_URL = `${REPO_URL}/releases.atom`
 export const REGISTRY_INDEX_URL = `${SITE_URL}/r/registry.json`
 
-export type RegistryItemName =
-  | "glass"
+export type GlassPrimitiveName =
   | "glass-card"
   | "glass-nav"
   | "glass-button"
+  | "glass-dialog"
+  | "glass-tabs"
+  | "glass-badge"
+
+export type RegistryItemName =
+  | "glass"
+  | GlassPrimitiveName
   | "theme"
   | "max"
   | "og"
@@ -30,12 +36,7 @@ export type RegistryItemMeta = {
   usageSnippet: string
 }
 
-export const ALL_PRIMITIVES_INSTALL_CMD = `npx shadcn@latest add ${SITE_URL}/r/glass-card.json ${SITE_URL}/r/glass-nav.json ${SITE_URL}/r/glass-button.json`
-
-export const GLASS_PRIMITIVE_PRESETS: Record<
-  "glass-card" | "glass-nav" | "glass-button",
-  GlassSettings
-> = {
+export const GLASS_PRIMITIVE_PRESETS: Record<GlassPrimitiveName, GlassSettings> = {
   "glass-card": {
     ior: 1.85,
     chromatic: 0.1,
@@ -71,6 +72,42 @@ export const GLASS_PRIMITIVE_PRESETS: Record<
     split: 0.12,
     splitAngle: 130,
     falloff: 28,
+  },
+  "glass-dialog": {
+    ior: 1.85,
+    chromatic: 0.09,
+    edgeWidth: 56,
+    specPower: 52,
+    specIntensity: 0.85,
+    fresnelIntensity: 1.1,
+    blur: 2.6,
+    split: 0.08,
+    splitAngle: 130,
+    falloff: 110,
+  },
+  "glass-tabs": {
+    ior: 1.6,
+    chromatic: 0.06,
+    edgeWidth: 16,
+    specPower: 50,
+    specIntensity: 0.85,
+    fresnelIntensity: 1.0,
+    blur: 1.4,
+    split: 0.1,
+    splitAngle: 130,
+    falloff: 36,
+  },
+  "glass-badge": {
+    ior: 1.75,
+    chromatic: 0.06,
+    edgeWidth: 8,
+    specPower: 46,
+    specIntensity: 0.85,
+    fresnelIntensity: 0.95,
+    blur: 0.6,
+    split: 0.1,
+    splitAngle: 130,
+    falloff: 20,
   },
 }
 
@@ -189,6 +226,126 @@ export function HeroActions() {
 }`,
   },
   {
+    name: "glass-dialog",
+    title: "Glass Dialog",
+    category: "primitive",
+    type: "registry:ui",
+    summary:
+      "Accessible Radix Dialog modal with refractive Glass surface, automatic portal scene/DOM backdrop resolution, 0 WebGL contexts while closed, and pinned close control.",
+    registryUrl: `${SITE_URL}/r/glass-dialog.json`,
+    installCommand: `npx shadcn@latest add ${SITE_URL}/r/glass-dialog.json`,
+    namespaceCommand: "npx shadcn@latest add @twelveux/glass-dialog",
+    installedTargets: ["components/ui/glass-dialog.tsx"],
+    autoInstalls: ["glass"],
+    usageSnippet: `import { GlassButton } from "@/components/ui/glass-button"
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogHeader,
+  GlassDialogTitle,
+  GlassDialogTrigger,
+} from "@/components/ui/glass-dialog"
+
+export function CommandModal() {
+  return (
+    <GlassDialog>
+      <GlassDialogTrigger asChild>
+        <GlassButton variant="primary">Open dialog</GlassButton>
+      </GlassDialogTrigger>
+      <GlassDialogContent tone="dark" size="default">
+        <GlassDialogHeader>
+          <GlassDialogTitle>Refractive Dialog</GlassDialogTitle>
+          <GlassDialogDescription>
+            Mounts one WebGL context only while open, with focus trapping and Escape support.
+          </GlassDialogDescription>
+        </GlassDialogHeader>
+        <GlassDialogFooter>
+          <GlassDialogClose asChild>
+            <button type="button" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-900">
+              Done
+            </button>
+          </GlassDialogClose>
+        </GlassDialogFooter>
+      </GlassDialogContent>
+    </GlassDialog>
+  )
+}`,
+  },
+  {
+    name: "glass-tabs",
+    title: "Glass Tabs",
+    category: "primitive",
+    type: "registry:ui",
+    summary:
+      "Radix Tabs primitive with a single shared WebGL Glass tab bar, WCAG AA inverted active pills, roving keyboard navigation, vertical mode, and optional refractive panels.",
+    registryUrl: `${SITE_URL}/r/glass-tabs.json`,
+    installCommand: `npx shadcn@latest add ${SITE_URL}/r/glass-tabs.json`,
+    namespaceCommand: "npx shadcn@latest add @twelveux/glass-tabs",
+    installedTargets: ["components/ui/glass-tabs.tsx"],
+    autoInstalls: ["glass"],
+    usageSnippet: `import {
+  GlassTabs,
+  GlassTabsContent,
+  GlassTabsList,
+  GlassTabsTrigger,
+} from "@/components/ui/glass-tabs"
+
+export function SettingsTabs() {
+  return (
+    <GlassTabs defaultValue="optics" tone="dark">
+      <GlassTabsList aria-label="Surface settings">
+        <GlassTabsTrigger value="optics">Optics</GlassTabsTrigger>
+        <GlassTabsTrigger value="tokens">Tokens</GlassTabsTrigger>
+        <GlassTabsTrigger value="motion">Motion</GlassTabsTrigger>
+      </GlassTabsList>
+      <GlassTabsContent value="optics" glass>
+        Tune IOR, chromatic split, and specular edge highlights.
+      </GlassTabsContent>
+      <GlassTabsContent value="tokens" glass>
+        Inherits Catppuccin Latte & Mocha or default shadcn tokens.
+      </GlassTabsContent>
+      <GlassTabsContent value="motion" glass>
+        Respects prefers-reduced-motion and forced-colors automatically.
+      </GlassTabsContent>
+    </GlassTabs>
+  )
+}`,
+  },
+  {
+    name: "glass-badge",
+    title: "Glass Badge",
+    category: "primitive",
+    type: "registry:ui",
+    summary:
+      "Refractive status pill and dismissible filter chip with 6 WCAG AA variants, optional pulse dot, Radix Slot asChild, and zero-context staged mode for GlassStage.",
+    registryUrl: `${SITE_URL}/r/glass-badge.json`,
+    installCommand: `npx shadcn@latest add ${SITE_URL}/r/glass-badge.json`,
+    namespaceCommand: "npx shadcn@latest add @twelveux/glass-badge",
+    installedTargets: ["components/ui/glass-badge.tsx"],
+    autoInstalls: ["glass"],
+    usageSnippet: `import { GlassBadge } from "@/components/ui/glass-badge"
+
+export function StatusPills({ onRemove }: { onRemove?: () => void }) {
+  return (
+    <div data-glass-over-scene className="relative flex flex-wrap gap-2 p-6">
+      <img data-glass-scene src="/hero.jpg" alt="" className="absolute inset-0 size-full object-cover" />
+      <GlassBadge variant="success" dot pulse>
+        Live WebGL
+      </GlassBadge>
+      <GlassBadge variant="primary" onDismiss={onRemove} dismissLabel="Remove filter">
+        Tailwind v4
+      </GlassBadge>
+      <GlassBadge variant="outline" staged>
+        Shared GlassStage face
+      </GlassBadge>
+    </div>
+  )
+}`,
+  },
+  {
     name: "glass",
     title: "Glass",
     category: "core",
@@ -279,6 +436,13 @@ export function Showcase() {
 }`,
   },
 ]
+
+export const GLASS_PRIMITIVE_ITEMS = REGISTRY_ITEMS.filter(
+  (item): item is RegistryItemMeta & { name: GlassPrimitiveName } =>
+    item.category === "primitive"
+)
+
+export const ALL_PRIMITIVES_INSTALL_CMD = `npx shadcn@latest add ${GLASS_PRIMITIVE_ITEMS.map((item) => item.registryUrl).join(" ")}`
 
 export const MAX_WEIGHTS = [
   { weight: 100, label: "Thin" },

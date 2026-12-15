@@ -207,6 +207,68 @@
       ]
     },
     {
+      "name": "glass-dialog",
+      "type": "registry:ui",
+      "title": "Glass Dialog",
+      "description": "Accessible liquid glass modal dialog built on Radix Dialog and Glass, with focus trapping, portal backdrop resolution, contrast-safe scrims, and header/title/description/footer slots.",
+      "dependencies": [
+        "@radix-ui/react-dialog",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://twelveux.vercel.app/r/glass.json"
+      ],
+      "docs": "Import { GlassDialog, GlassDialogTrigger, GlassDialogContent, GlassDialogHeader, GlassDialogTitle, GlassDialogDescription, GlassDialogFooter, GlassDialogClose } from \"@/components/ui/glass-dialog\". Always render GlassDialogTitle and GlassDialogDescription (or pass aria-describedby={undefined}). Reserve tone=\"clear\" for dark backdrops. Existing glass consumers upgrading should pass --overwrite so components/ui/glass/capture.ts picks up [data-glass-ignore] portal support.",
+      "files": [
+        {
+          "path": "registry/twelveux/glass-dialog.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/glass-dialog.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-tabs",
+      "type": "registry:ui",
+      "title": "Glass Tabs",
+      "description": "Accessible liquid glass tabs primitive built on Radix Tabs and Glass, with one shared WebGL tab bar, high-contrast active pills, horizontal/vertical orientations, and optional glass panels.",
+      "dependencies": [
+        "@radix-ui/react-tabs"
+      ],
+      "registryDependencies": [
+        "https://twelveux.vercel.app/r/glass.json"
+      ],
+      "docs": "Import { GlassTabs, GlassTabsList, GlassTabsTrigger, GlassTabsContent } from \"@/components/ui/glass-tabs\". GlassTabsContent is plain by default so you can place GlassCard inside without nesting Glass; pass glass or glass={{ ... }} for a standalone refractive panel. Supports orientation=\"vertical\" with rounded-2xl vertical layout.",
+      "files": [
+        {
+          "path": "registry/twelveux/glass-tabs.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/glass-tabs.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-badge",
+      "type": "registry:ui",
+      "title": "Glass Badge",
+      "description": "Interactive liquid glass status pill and dismissible filter chip built on Glass, with 6 WCAG AA variants, optional pulse dot, Radix Slot asChild, and zero-extra-context staged mode for GlassStage.",
+      "dependencies": [
+        "@radix-ui/react-slot",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://twelveux.vercel.app/r/glass.json"
+      ],
+      "docs": "Import { GlassBadge } from \"@/components/ui/glass-badge\". Use staged for dense badge groups or inside <GlassStage> (0 dedicated WebGL contexts). Non-staged GlassBadge renders a <div> via <Glass> — avoid placing it inside <p> or heading elements. When using onDismiss, pass a descriptive dismissLabel; onDismiss is ignored when asChild is true to prevent nested interactive elements.",
+      "files": [
+        {
+          "path": "registry/twelveux/glass-badge.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/glass-badge.tsx"
+        }
+      ]
+    },
+    {
       "name": "og",
       "type": "registry:block",
       "title": "OG",

@@ -28,6 +28,25 @@ export type GlassSettings = {
   [K in keyof typeof GLASS_DEFAULTS]: number
 }
 
+export function mergeGlassSettings(
+  base: GlassSettings,
+  overrides?: Partial<GlassSettings>
+): GlassSettings {
+  if (!overrides) return { ...base }
+  return {
+    ior: overrides.ior ?? base.ior,
+    chromatic: overrides.chromatic ?? base.chromatic,
+    edgeWidth: overrides.edgeWidth ?? base.edgeWidth,
+    specPower: overrides.specPower ?? base.specPower,
+    specIntensity: overrides.specIntensity ?? base.specIntensity,
+    fresnelIntensity: overrides.fresnelIntensity ?? base.fresnelIntensity,
+    blur: overrides.blur ?? base.blur,
+    split: overrides.split ?? base.split,
+    splitAngle: overrides.splitAngle ?? base.splitAngle,
+    falloff: overrides.falloff ?? base.falloff,
+  }
+}
+
 export type GlassUniforms = {
   u_ior: number
   u_chromatic: number
@@ -44,7 +63,7 @@ export type GlassUniforms = {
 export function glassUniforms(
   overrides: Partial<GlassSettings> = {}
 ): GlassUniforms {
-  const settings = { ...GLASS_DEFAULTS, ...overrides }
+  const settings = mergeGlassSettings(GLASS_DEFAULTS, overrides)
   return {
     u_ior: settings.ior,
     u_chromatic: settings.chromatic,

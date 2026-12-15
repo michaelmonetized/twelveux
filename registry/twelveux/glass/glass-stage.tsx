@@ -2,8 +2,8 @@
 
 import * as React from "react"
 
-import { cropBackdropFromScene } from "./capture"
-import { GLASS_DEFAULTS, type GlassSettings } from "./defaults"
+import { cropBackdropFromScene, findSceneImage } from "./capture"
+import { GLASS_DEFAULTS, mergeGlassSettings, type GlassSettings } from "./defaults"
 import { readRadii } from "./radii"
 import { writeShapeSdf } from "./sdf"
 import { createGlassRenderer } from "./webgl"
@@ -35,6 +35,8 @@ export function GlassStage({
 }: React.PropsWithChildren<{ className?: string } & Partial<GlassSettings>>) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const rootRef = React.useRef<HTMLDivElement>(null)
+  const scheduleRenderRef = React.useRef<(() => void) | null>(null)
+  const [stageStatus, setStageStatus] = React.useState<"active" | "fallback">("fallback")
   const settingsRef = React.useRef<Partial<GlassSettings>>({})
   settingsRef.current = {
     ior,
@@ -50,21 +52,42 @@ export function GlassStage({
   }
 
   React.useEffect(() => {
+    scheduleRenderRef.current?.()
+  }, [
+    ior,
+    chromatic,
+    edgeWidth,
+    specPower,
+    specIntensity,
+    fresnelIntensity,
+    blur,
+    split,
+    splitAngle,
+    falloff,
+  ])
+
+  React.useEffect(() => {
     const canvas = canvasRef.current
     const root = rootRef.current
     if (!canvas || !root) return
     const stage = canvas
     const host = root
 
-    const forcedColors =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(forced-colors: active)").matches
-    if (forcedColors) return
+    const forcedColorsQuery =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(forced-colors: active)")
+        : null
+    if (forcedColorsQuery?.matches) {
+      setStageStatus("fallback")
+      return
+    }
 
     let renderer: Renderer
     try {
       renderer = createGlassRenderer(stage)
+      setStageStatus("active")
     } catch {
+      setStageStatus("fallback")
       return
     }
 
@@ -81,6 +104,26 @@ export function GlassStage({
     let contextLost = false
     let lastUploadedSdfKey = ""
     const sdfCache = new Map<string, Float32Array>()
+    const pendingSceneLoads = new Map<HTMLImageElement, () => void>()
+
+    function clearPendingSceneLoads() {
+      for (const [img, handler] of pendingSceneLoads) {
+        img.removeEventListener("load", handler)
+      }
+      pendingSceneLoads.clear()
+    }
+
+    function watchSceneLoad(el: HTMLElement) {
+      const img = findSceneImage(el)
+      if (!img || pendingSceneLoads.has(img)) return
+      if (img.complete && img.naturalWidth > 0) return
+      const onLoad = () => {
+        pendingSceneLoads.delete(img)
+        if (!disposed && !contextLost) scheduleRender()
+      }
+      pendingSceneLoads.set(img, onLoad)
+      img.addEventListener("load", onLoad, { once: true })
+    }
 
     function sizeCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -110,7 +153,8 @@ export function GlassStage({
     }
 
     function renderFrame() {
-      if (disposed || contextLost) return
+      raf = 0
+      if (disposed || contextLost || document.hidden) return
       const dpr = stage.width / Math.max(window.innerWidth, 1)
       renderer.clear()
 
@@ -127,7 +171,10 @@ export function GlassStage({
         const y = Math.round((window.innerHeight - rect.bottom) * dpr)
 
         const shot = cropBackdropFromScene(el, w, h, scratchCanvas)
-        if (!shot) continue
+        if (!shot) {
+          watchSceneLoad(el)
+          continue
+        }
 
         const radii = readRadii(el, w, h)
         const key = `${w}x${h}:${Math.round(radii.tl)},${Math.round(radii.tr)},${Math.round(radii.br)},${Math.round(radii.bl)}`
@@ -144,11 +191,11 @@ export function GlassStage({
 
         const minSide = Math.min(rect.width, rect.height)
         const scale = Math.max(0.12, minSide / 180)
-        const base = { ...GLASS_DEFAULTS, ...settingsRef.current }
+        const base = mergeGlassSettings(GLASS_DEFAULTS, settingsRef.current)
         const local: GlassSettings = {
           ...base,
-          edgeWidth: (settingsRef.current.edgeWidth ?? GLASS_DEFAULTS.edgeWidth) * scale,
-          falloff: (settingsRef.current.falloff ?? GLASS_DEFAULTS.falloff) * scale,
+          edgeWidth: base.edgeWidth * scale,
+          falloff: base.falloff * scale,
         }
 
         const localMouse = {
@@ -160,61 +207,51 @@ export function GlassStage({
       }
     }
 
-    function startLoop() {
-      if (disposed || contextLost || raf || reducedMotion || document.hidden) return
-      const tick = () => {
-        if (disposed || contextLost || reducedMotion || document.hidden) {
-          raf = 0
-          return
-        }
-        renderFrame()
-        raf = window.requestAnimationFrame(tick)
-      }
-      raf = window.requestAnimationFrame(tick)
+    function scheduleRender() {
+      if (disposed || contextLost || document.hidden || raf) return
+      raf = window.requestAnimationFrame(renderFrame)
     }
 
-    function stopLoop() {
+    function cancelScheduledRender() {
       if (raf) {
         window.cancelAnimationFrame(raf)
         raf = 0
       }
     }
 
+    scheduleRenderRef.current = scheduleRender
+
     function onPointerMove(event: PointerEvent) {
-      if (reducedMotion) return
+      if (reducedMotion || disposed || contextLost) return
       mouse.x = event.clientX
       mouse.y = event.clientY
+      scheduleRender()
     }
 
     function onResize() {
       sizeCanvas()
-      if (reducedMotion) renderFrame()
+      scheduleRender()
     }
 
-    function onReducedStaticRedraw() {
-      if (reducedMotion) window.requestAnimationFrame(renderFrame)
+    function onScrollOrInteract() {
+      scheduleRender()
     }
 
     function onVisibilityChange() {
-      if (document.hidden) stopLoop()
-      else if (reducedMotion) renderFrame()
-      else startLoop()
+      if (document.hidden) cancelScheduledRender()
+      else scheduleRender()
     }
 
     function onMotionChange(event: MediaQueryListEvent) {
       reducedMotion = event.matches
-      if (reducedMotion) {
-        stopLoop()
-        renderFrame()
-      } else {
-        startLoop()
-      }
+      scheduleRender()
     }
 
     function onContextLost(event: Event) {
       event.preventDefault()
       contextLost = true
-      stopLoop()
+      cancelScheduledRender()
+      setStageStatus("fallback")
     }
 
     function onContextRestored() {
@@ -223,40 +260,53 @@ export function GlassStage({
         renderer = createGlassRenderer(stage)
       } catch {
         contextLost = true
+        setStageStatus("fallback")
         return
       }
       contextLost = false
       lastUploadedSdfKey = ""
+      setStageStatus("active")
       sizeCanvas()
-      if (reducedMotion) renderFrame()
-      else startLoop()
+      scheduleRender()
     }
 
     sizeCanvas()
-    if (reducedMotion) {
-      window.requestAnimationFrame(renderFrame)
-    } else {
-      startLoop()
-    }
+    scheduleRender()
+
+    const mutations =
+      typeof MutationObserver !== "undefined"
+        ? new MutationObserver(() => {
+            scheduleRender()
+          })
+        : null
+    mutations?.observe(host, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class", "style", "data-glass-face"],
+    })
 
     stage.addEventListener("webglcontextlost", onContextLost)
     stage.addEventListener("webglcontextrestored", onContextRestored)
     window.addEventListener("pointermove", onPointerMove, { passive: true })
-    window.addEventListener("resize", onResize)
-    window.addEventListener("scroll", onReducedStaticRedraw, { passive: true })
-    host.addEventListener("click", onReducedStaticRedraw)
+    window.addEventListener("resize", onResize, { passive: true })
+    window.addEventListener("scroll", onScrollOrInteract, { passive: true, capture: true })
+    host.addEventListener("click", onScrollOrInteract)
     document.addEventListener("visibilitychange", onVisibilityChange)
     reducedMotionQuery?.addEventListener("change", onMotionChange)
 
     return () => {
       disposed = true
-      stopLoop()
+      scheduleRenderRef.current = null
+      cancelScheduledRender()
+      clearPendingSceneLoads()
+      mutations?.disconnect()
       stage.removeEventListener("webglcontextlost", onContextLost)
       stage.removeEventListener("webglcontextrestored", onContextRestored)
       window.removeEventListener("pointermove", onPointerMove)
       window.removeEventListener("resize", onResize)
-      window.removeEventListener("scroll", onReducedStaticRedraw)
-      host.removeEventListener("click", onReducedStaticRedraw)
+      window.removeEventListener("scroll", onScrollOrInteract, true)
+      host.removeEventListener("click", onScrollOrInteract)
       document.removeEventListener("visibilitychange", onVisibilityChange)
       reducedMotionQuery?.removeEventListener("change", onMotionChange)
       renderer.destroy()
@@ -264,11 +314,15 @@ export function GlassStage({
   }, [])
 
   return (
-    <div ref={rootRef} className={className}>
+    <div ref={rootRef} data-glass-stage={stageStatus} className={className}>
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[1] block"
+        className={
+          stageStatus === "fallback"
+            ? "pointer-events-none fixed inset-0 z-[1] hidden forced-colors:hidden"
+            : "pointer-events-none fixed inset-0 z-[1] block forced-colors:hidden"
+        }
       />
       <div className="relative z-[2]">{children}</div>
     </div>

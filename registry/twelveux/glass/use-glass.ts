@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { captureBackdrop, cropBackdropFromScene } from "./capture"
+import { captureBackdrop, cropBackdropFromScene, findSceneImage } from "./capture"
 import type { GlassSettings } from "./defaults"
 import { readRadii } from "./radii"
 import { createGlassRenderer } from "./webgl"
@@ -25,7 +25,7 @@ export function useGlassVisibility(rootRef: React.RefObject<HTMLElement | null>)
         const entry = entries[0]
         if (entry) setActive(entry.isIntersecting)
       },
-      { rootMargin: "250px 0px" }
+      { rootMargin: "100px 0px" }
     )
     observer.observe(root)
     return () => observer.disconnect()
@@ -119,9 +119,11 @@ export function useGlassRuntime(
     let raf = 0
     let scrollTimer = 0
     let resizeTimer = 0
+    let windowResizeTimer = 0
     let capturing = false
     let disposed = false
     let contextLost = false
+    let hasBackdrop = false
     let lastSdfKey = ""
     let lastBackdropKey = ""
     let pendingSceneImg: HTMLImageElement | null = null
@@ -175,15 +177,6 @@ export function useGlassRuntime(
       return true
     }
 
-    function findSceneImage(): HTMLImageElement | null {
-      const host = root.closest("[data-glass-over-scene]")
-      if (!host) return null
-      return (
-        host.querySelector<HTMLImageElement>("img[data-glass-scene]") ??
-        document.querySelector<HTMLImageElement>("img[data-glass-scene]")
-      )
-    }
-
     function applySceneBackdrop(force = false) {
       if (disposed || contextLost) return false
       const rect = root.getBoundingClientRect()
@@ -195,6 +188,8 @@ export function useGlassRuntime(
       if (!shot) return false
       try {
         renderer.setBackdrop(shot)
+        hasBackdrop = true
+        onFallbackRef.current?.(false)
         lastBackdropKey = key
         return true
       } catch {
@@ -206,6 +201,7 @@ export function useGlassRuntime(
       raf = 0
       if (disposed || contextLost || document.hidden) return
       applySceneBackdrop()
+      if (!hasBackdrop) return
       renderer.draw(settingsRef.current, mouse)
     }
 
@@ -222,7 +218,7 @@ export function useGlassRuntime(
     }
 
     function waitForSceneImage() {
-      const img = findSceneImage()
+      const img = findSceneImage(root)
       if (!img) return
       if (img.complete && img.naturalWidth > 0) {
         if (applySceneBackdrop(true)) scheduleDraw()
@@ -255,23 +251,31 @@ export function useGlassRuntime(
       capturing = true
       try {
         const shot = await captureBackdrop(root)
-        if (!disposed && !contextLost && shot) {
+        if (disposed || contextLost) return
+        if (shot) {
           try {
             renderer.setBackdrop(shot)
+            hasBackdrop = true
+            onFallbackRef.current?.(false)
             scheduleDraw()
           } catch {
-            // Ignore cross-origin canvas upload failure
+            if (!hasBackdrop) onFallbackRef.current?.(true)
           }
+        } else if (!hasBackdrop) {
+          onFallbackRef.current?.(true)
         }
       } catch {
-        // Ignore transient DOM capture errors
+        if (!disposed && !contextLost && !hasBackdrop) {
+          onFallbackRef.current?.(true)
+        }
       } finally {
         capturing = false
       }
     }
 
-    function onScroll() {
+    function onScroll(event: Event) {
       if (disposed || contextLost) return
+      if (event.target instanceof Node && root.contains(event.target)) return
       if (root.closest("[data-glass-over-scene]")) {
         lastBackdropKey = ""
         scheduleDraw()
@@ -279,6 +283,20 @@ export function useGlassRuntime(
       }
       window.clearTimeout(scrollTimer)
       scrollTimer = window.setTimeout(() => {
+        void recapture()
+      }, 150)
+    }
+
+    function onWindowResize() {
+      if (disposed || contextLost) return
+      if (root.closest("[data-glass-over-scene]")) {
+        lastBackdropKey = ""
+        if (applySceneBackdrop(true)) scheduleDraw()
+        else waitForSceneImage()
+        return
+      }
+      window.clearTimeout(windowResizeTimer)
+      windowResizeTimer = window.setTimeout(() => {
         void recapture()
       }, 150)
     }
@@ -322,6 +340,7 @@ export function useGlassRuntime(
         return
       }
       contextLost = false
+      hasBackdrop = false
       lastSdfKey = ""
       lastBackdropKey = ""
       onFallbackRef.current?.(false)
@@ -337,7 +356,9 @@ export function useGlassRuntime(
     const settled = window.setTimeout(() => {
       if (disposed || contextLost) return
       if (applySdf()) scheduleDraw()
-      if (!root.closest("[data-glass-over-scene]")) {
+      if (root.closest("[data-glass-over-scene]")) {
+        if (applySceneBackdrop()) scheduleDraw()
+      } else {
         void recapture()
       }
     }, 600)
@@ -382,6 +403,7 @@ export function useGlassRuntime(
     canvas.addEventListener("webglcontextrestored", onContextRestored)
     window.addEventListener("pointermove", onPointerMove, { passive: true })
     window.addEventListener("scroll", onScroll, { passive: true, capture: true })
+    window.addEventListener("resize", onWindowResize, { passive: true })
     document.addEventListener("visibilitychange", onVisibilityChange)
     reducedMotionQuery?.addEventListener("change", onMotionChange)
 
@@ -392,6 +414,7 @@ export function useGlassRuntime(
       window.clearTimeout(settled)
       window.clearTimeout(scrollTimer)
       window.clearTimeout(resizeTimer)
+      window.clearTimeout(windowResizeTimer)
       stopScheduledDraw()
       resize?.disconnect()
       mutations?.disconnect()
@@ -399,6 +422,7 @@ export function useGlassRuntime(
       canvas.removeEventListener("webglcontextrestored", onContextRestored)
       window.removeEventListener("pointermove", onPointerMove)
       window.removeEventListener("scroll", onScroll, true)
+      window.removeEventListener("resize", onWindowResize)
       document.removeEventListener("visibilitychange", onVisibilityChange)
       reducedMotionQuery?.removeEventListener("change", onMotionChange)
       renderer.destroy()

@@ -8,11 +8,17 @@ import { RegistryShowcase } from "@/components/registry-showcase";
 import { WaitlistSection } from "@/components/waitlist-section";
 import {
   ALL_PRIMITIVES_INSTALL_CMD,
+  GLASS_PRIMITIVE_ITEMS,
   REGISTRY_INDEX_URL,
   REGISTRY_ITEMS,
   REPO_URL,
   SITE_URL,
+  type GlassPrimitiveName,
 } from "@/lib/registry-meta";
+import {
+  GlassBadge,
+  type GlassBadgeVariant,
+} from "@/registry/twelveux/glass-badge";
 import {
   GlassButton,
   type GlassButtonRadius,
@@ -29,6 +35,16 @@ import {
   type GlassCardTone,
 } from "@/registry/twelveux/glass-card";
 import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogHeader,
+  GlassDialogTitle,
+  GlassDialogTrigger,
+} from "@/registry/twelveux/glass-dialog";
+import {
   GlassNav,
   GlassNavActions,
   GlassNavBrand,
@@ -36,6 +52,13 @@ import {
   GlassNavLinks,
   type GlassNavTone,
 } from "@/registry/twelveux/glass-nav";
+import {
+  GlassTabs,
+  GlassTabsContent,
+  GlassTabsList,
+  GlassTabsTrigger,
+  type GlassTabsTone,
+} from "@/registry/twelveux/glass-tabs";
 import {
   GLASS_DEFAULTS,
   GLASS_TEXT_DEFAULTS,
@@ -134,7 +157,7 @@ export function Playground({ waitlistEnabled }: { waitlistEnabled: boolean }) {
                     Glass &amp; the twelveux registry
                   </h1>
                   <p className="mt-1 max-w-2xl font-sans text-[14px] leading-relaxed text-white/75">
-                    Real pen.dev WebGL liquid glass, drop-in GlassCard / GlassNav / GlassButton primitives, Max typeface, and Catppuccin phi theme — installable with{" "}
+                    Real pen.dev WebGL liquid glass, 6 drop-in Glass primitives (Card, Nav, Button, Dialog, Tabs, Badge), Max typeface, and Catppuccin phi theme — installable with{" "}
                     <code className="font-mono text-[12px] text-white/95">shadcn add</code>.
                   </p>
                 </div>
@@ -178,7 +201,7 @@ export function Playground({ waitlistEnabled }: { waitlistEnabled: boolean }) {
 
       <footer className="relative z-10 bg-background">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-white/10 px-4 py-6 font-sans text-[12px] leading-relaxed text-muted-foreground md:px-6">
-          <p>twelveux — hosted shadcn/ui registry (Glass primitives, Max, Theme, OG)</p>
+          <p>twelveux — hosted shadcn/ui registry (6 Glass primitives, Glass, Max, Theme, OG)</p>
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/docs" className="hover:text-foreground">
               Docs
@@ -271,7 +294,7 @@ function Scene({ settings }: { settings: GlassSettings }) {
             It sits on everything.
           </GlassCardTitle>
           <GlassCardDescription className="max-w-[32ch] text-[13px] md:text-[15px]">
-            Official glass.glsl wrapper with composable Card, Nav, and Button primitives. Move your pointer to shift specular light.
+            Official glass.glsl wrapper with 6 composable primitives: Card, Nav, Button, Dialog, Tabs, and Badge. Move your pointer to shift specular light.
           </GlassCardDescription>
         </GlassCardHeader>
         <GlassCardFooter>
@@ -349,7 +372,7 @@ function Controls({
             ) : null}
             <button
               type="button"
-              className="font-sans text-[12px] text-white/70 underline-offset-4 hover:text-white hover:underline"
+              className="font-sans text-[12px] text-white/70 underline-offset-4 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               onClick={() => onChange({ ...resetValue })}
             >
               {resetLabel}
@@ -389,58 +412,76 @@ function Controls({
   );
 }
 
-type DemoTab = "Overview" | "Tokens" | "Install";
-type InstallTarget = "all" | "glass-card" | "glass-nav" | "glass-button";
+type DemoTab = "overview" | "dialog" | "tokens";
+type InstallTarget = "all" | GlassPrimitiveName;
 
 const PRIMITIVE_TAB_COPY: Record<
   DemoTab,
-  { eyebrow: string; title: string; body: string; badge: string }
+  { label: string; eyebrow: string; title: string; body: string; pill: string; docsHash: string }
 > = {
-  Overview: {
-    eyebrow: "GLASS CARD · GLASS NAV · GLASS BUTTON",
+  overview: {
+    label: "Overview",
+    eyebrow: "6 FREE GLASS PRIMITIVES",
     title: "Drop-in liquid glass primitives.",
-    body: "Tuned optical presets, WCAG AA contrast scrims, and full keyboard/fallback safety built directly on Glass.",
-    badge: "3 free items",
+    body: "Card, Nav, Button, Dialog, Tabs, and Badge — tuned optical presets, WCAG AA contrast scrims, and full keyboard/fallback safety built directly on Glass.",
+    pill: "6 free items",
+    docsHash: "/docs#items",
   },
-  Tokens: {
+  dialog: {
+    label: "Dialog & Badge",
+    eyebrow: "PORTAL & STAGE READY",
+    title: "Zero WebGL contexts until opened.",
+    body: "GlassDialog portals cleanly with automatic scene/DOM backdrop resolution and mounts WebGL only while open. GlassBadge supports dismissible chips and zero-context staged faces.",
+    pill: "Radix + Slot",
+    docsHash: "/docs#item-glass-dialog",
+  },
+  tokens: {
+    label: "Tokens",
     eyebrow: "THEME-AWARE SURFACES",
     title: "Adapts to Latte, Mocha, or default shadcn.",
-    body: "Switch tone to surface to inherit --card and --border tokens, or keep dark/light scrims over photography.",
-    badge: "Tailwind v4",
-  },
-  Install: {
-    eyebrow: "ZERO-CONFIG SHADCN CLI",
-    title: "One command auto-installs glass + dependencies.",
-    body: "Install GlassCard, GlassNav, or GlassButton independently — every primitive brings in the WebGL glass engine automatically.",
-    badge: "shadcn add",
+    body: "Switch tone to surface to inherit --card, --primary, and --border tokens, or keep dark/light scrims over bright photography.",
+    pill: "Tailwind v4",
+    docsHash: "/docs#item-theme",
   },
 };
 
-const INSTALL_COMMANDS: Record<InstallTarget, { label: string; command: string }> = {
-  all: { label: "All 3", command: ALL_PRIMITIVES_INSTALL_CMD },
-  "glass-card": {
-    label: "GlassCard",
-    command: `npx shadcn@latest add ${SITE_URL}/r/glass-card.json`,
+const INSTALL_TARGETS: Array<{ id: InstallTarget; label: string; command: string }> = [
+  {
+    id: "all",
+    label: `All ${GLASS_PRIMITIVE_ITEMS.length}`,
+    command: ALL_PRIMITIVES_INSTALL_CMD,
   },
-  "glass-nav": {
-    label: "GlassNav",
-    command: `npx shadcn@latest add ${SITE_URL}/r/glass-nav.json`,
-  },
-  "glass-button": {
-    label: "GlassButton",
-    command: `npx shadcn@latest add ${SITE_URL}/r/glass-button.json`,
-  },
-};
+  ...GLASS_PRIMITIVE_ITEMS.map((item) => ({
+    id: item.name,
+    label: item.title.replace("Glass ", ""),
+    command: item.installCommand,
+  })),
+];
 
 function PrimitivesShowcase() {
-  const [activeTab, setActiveTab] = React.useState<DemoTab>("Overview");
+  const [activeTab, setActiveTab] = React.useState<DemoTab>("overview");
   const [cardTone, setCardTone] = React.useState<GlassCardTone>("dark");
   const [buttonVariant, setButtonVariant] = React.useState<GlassButtonVariant>("primary");
   const [buttonRadius, setButtonRadius] = React.useState<GlassButtonRadius>("xl");
+  const [badgeVariant, setBadgeVariant] = React.useState<GlassBadgeVariant>("success");
+  const [badgeVisible, setBadgeVisible] = React.useState(true);
+  const [dialogOpen, setDialogOpen] = React.useState(false);
   const [installTarget, setInstallTarget] = React.useState<InstallTarget>("all");
 
+  const restoreBadgeBtnRef = React.useRef<HTMLButtonElement>(null);
+
   const navTone: GlassNavTone = cardTone === "clear" ? "dark" : cardTone;
+  const tabsTone: GlassTabsTone = cardTone === "clear" ? "dark" : cardTone;
   const tabCopy = PRIMITIVE_TAB_COPY[activeTab];
+  const selectedInstall =
+    INSTALL_TARGETS.find((entry) => entry.id === installTarget) ?? INSTALL_TARGETS[0];
+
+  function handleDismissBadge() {
+    setBadgeVisible(false);
+    window.requestAnimationFrame(() => {
+      restoreBadgeBtnRef.current?.focus();
+    });
+  }
 
   const generatedJsx = `<section data-glass-over-scene className="relative">
   <img data-glass-scene src="/scene.jpg" alt="" className="absolute inset-0 size-full object-cover" />
@@ -448,21 +489,42 @@ function PrimitivesShowcase() {
   <GlassNav tone="${navTone}" aria-label="Site navigation">
     <GlassNavBrand>twelveux</GlassNavBrand>
     <GlassNavLinks>
-      <GlassNavLink href="#overview" active>${activeTab}</GlassNavLink>
+      <GlassNavLink href="#primitives" active>Primitives</GlassNavLink>
       <GlassNavLink href="/docs">Docs</GlassNavLink>
     </GlassNavLinks>
   </GlassNav>
 
-  <GlassCard tone="${cardTone}" interactive className="max-w-lg">
-    <GlassCardHeader>
-      <GlassCardTitle as="h3">${tabCopy.title}</GlassCardTitle>
-      <GlassCardDescription>${tabCopy.body}</GlassCardDescription>
-    </GlassCardHeader>
-  </GlassCard>
+  <GlassTabs defaultValue="${activeTab}" tone="${tabsTone}">
+    <GlassTabsList aria-label="Showcase views">
+      <GlassTabsTrigger value="overview">Overview</GlassTabsTrigger>
+      <GlassTabsTrigger value="dialog">Dialog & Badge</GlassTabsTrigger>
+      <GlassTabsTrigger value="tokens">Tokens</GlassTabsTrigger>
+    </GlassTabsList>
+    <GlassTabsContent value="${activeTab}">
+      <GlassCard tone="${cardTone}" interactive className="max-w-lg">
+        <GlassCardHeader>
+          <GlassCardTitle as="h3">${tabCopy.title}</GlassCardTitle>
+          <GlassCardDescription>${tabCopy.body}</GlassCardDescription>
+        </GlassCardHeader>
+      </GlassCard>
+    </GlassTabsContent>
+  </GlassTabs>
 
-  <GlassButton variant="${buttonVariant}" radius="${buttonRadius}" size="lg">
-    Get started
-  </GlassButton>
+  <GlassBadge variant="${badgeVariant}" dot pulse>Live WebGL</GlassBadge>
+
+  <GlassDialog>
+    <GlassDialogTrigger asChild>
+      <GlassButton variant="${buttonVariant}" radius="${buttonRadius}" size="lg">
+        Open GlassDialog
+      </GlassButton>
+    </GlassDialogTrigger>
+    <GlassDialogContent tone="${cardTone}">
+      <GlassDialogHeader>
+        <GlassDialogTitle>Liquid Glass Dialog</GlassDialogTitle>
+        <GlassDialogDescription>Refractive modal with focus trap and Escape handling.</GlassDialogDescription>
+      </GlassDialogHeader>
+    </GlassDialogContent>
+  </GlassDialog>
 </section>`;
 
   return (
@@ -480,7 +542,7 @@ function PrimitivesShowcase() {
             id="primitives-heading"
             className="mt-1 font-sans text-[24px] font-medium tracking-tight text-white md:text-[30px]"
           >
-            GlassNav, GlassCard &amp; GlassButton over photography
+            All {GLASS_PRIMITIVE_ITEMS.length} interactive Glass primitives over photography
           </h2>
         </div>
         <Link
@@ -491,7 +553,7 @@ function PrimitivesShowcase() {
         </Link>
       </div>
 
-      {/* Live WebGL stage: strictly 4 WebGL contexts (1 GlassNav + 1 GlassCard + 2 GlassButtons) */}
+      {/* Live WebGL stage: strictly 5 contexts closed / 6 open (1 Nav + 1 TabsList + 1 Card + 1 Badge + 1 Button + optional open Dialog) */}
       <div
         data-glass-over-scene
         className="relative isolate overflow-hidden rounded-[24px] md:rounded-[32px]"
@@ -504,29 +566,22 @@ function PrimitivesShowcase() {
         />
         <div className="pointer-events-none absolute inset-0 bg-black/30" />
 
-        <div className="relative flex min-h-[380px] flex-col justify-between gap-8 p-4 md:min-h-[460px] md:gap-12 md:p-8">
+        <div className="relative flex min-h-[420px] flex-col justify-between gap-7 p-4 md:min-h-[500px] md:gap-10 md:p-8">
           <GlassNav
             tone={navTone}
             aria-label="Glass primitives demo navigation"
           >
             <GlassNavBrand>twelveux</GlassNavBrand>
             <GlassNavLinks>
-              {(["Overview", "Tokens", "Install"] as const).map((tab) => (
-                <GlassNavLink
-                  key={tab}
-                  asChild
-                  active={activeTab === tab}
-                  aria-current={false}
-                >
-                  <button
-                    type="button"
-                    aria-pressed={activeTab === tab}
-                    onClick={() => setActiveTab(tab)}
-                  >
-                    {tab}
-                  </button>
-                </GlassNavLink>
-              ))}
+              <GlassNavLink href="#primitives" active>
+                Stage
+              </GlassNavLink>
+              <GlassNavLink href="#registry">
+                Registry ({REGISTRY_ITEMS.length})
+              </GlassNavLink>
+              <GlassNavLink asChild>
+                <Link href="/kit">GlassStage</Link>
+              </GlassNavLink>
             </GlassNavLinks>
             <GlassNavActions>
               <Link
@@ -538,59 +593,138 @@ function PrimitivesShowcase() {
             </GlassNavActions>
           </GlassNav>
 
-          <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,520px)_1fr]">
-            <GlassCard tone={cardTone} interactive>
-              <GlassCardHeader>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-current/80">
-                  {tabCopy.eyebrow}
-                </p>
-                <GlassCardTitle as="h3">{tabCopy.title}</GlassCardTitle>
-                <GlassCardAction>
-                  <span className="rounded-full border border-current/25 bg-current/10 px-2.5 py-0.5 font-mono text-[11px] font-medium">
-                    {tabCopy.badge}
-                  </span>
-                </GlassCardAction>
-                <GlassCardDescription>{tabCopy.body}</GlassCardDescription>
-              </GlassCardHeader>
-              <GlassCardContent>
-                <p className="font-mono text-[11px] text-current/80">
-                  Active props: tone=&quot;{cardTone}&quot; · variant=&quot;{buttonVariant}&quot; · radius=&quot;{buttonRadius}&quot;
-                </p>
-              </GlassCardContent>
-              <GlassCardFooter>
-                <Link
-                  href="/docs#item-glass-card"
-                  className="inline-flex min-h-9 items-center rounded-full border border-current/25 bg-current/15 px-3.5 py-1.5 font-sans text-[12px] font-semibold text-current transition-colors hover:bg-current/25 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current"
-                >
-                  Inspect GlassCard docs →
-                </Link>
-              </GlassCardFooter>
-            </GlassCard>
+          <GlassTabs
+            value={activeTab}
+            onValueChange={(value) => setActiveTab(value as DemoTab)}
+            tone={tabsTone}
+            className="gap-5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <GlassTabsList aria-label="Glass primitives walkthrough">
+                {(["overview", "dialog", "tokens"] as const).map((tabKey) => (
+                  <GlassTabsTrigger key={tabKey} value={tabKey}>
+                    {PRIMITIVE_TAB_COPY[tabKey].label}
+                  </GlassTabsTrigger>
+                ))}
+              </GlassTabsList>
 
-            <div className="flex flex-col items-start gap-3 lg:items-end">
-              <div className="flex flex-wrap gap-3">
-                <GlassButton
-                  variant={buttonVariant}
-                  radius={buttonRadius}
-                  size="lg"
-                  asChild
-                >
-                  <Link href="/docs">Get started</Link>
-                </GlassButton>
-                <GlassButton
-                  variant={buttonVariant === "default" ? "outline" : "default"}
-                  radius={buttonRadius}
-                  size="lg"
-                  asChild
-                >
-                  <a href="#registry">Browse registry</a>
-                </GlassButton>
+              <div className="flex items-center gap-2">
+                {badgeVisible ? (
+                  <GlassBadge
+                    variant={badgeVariant}
+                    dot
+                    pulse
+                    onDismiss={handleDismissBadge}
+                    dismissLabel="Dismiss live GlassBadge preview"
+                  >
+                    Live · {badgeVariant}
+                  </GlassBadge>
+                ) : (
+                  <button
+                    ref={restoreBadgeBtnRef}
+                    type="button"
+                    onClick={() => setBadgeVisible(true)}
+                    className="inline-flex min-h-9 items-center rounded-full border border-white/30 bg-black/65 px-3.5 py-1.5 font-sans text-[12px] font-semibold text-white backdrop-blur-md transition-colors hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    Restore badge
+                  </button>
+                )}
               </div>
-              <p className="max-w-xs rounded-xl bg-black/55 px-3 py-1.5 font-sans text-[12px] leading-relaxed text-white/90 backdrop-blur-sm lg:text-right">
-                Every button updates its WebGL SDF live when you toggle radius below.
-              </p>
             </div>
-          </div>
+
+            <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,540px)_1fr]">
+              {(["overview", "dialog", "tokens"] as const).map((tabKey) => {
+                const copy = PRIMITIVE_TAB_COPY[tabKey];
+                return (
+                  <GlassTabsContent key={tabKey} value={tabKey}>
+                    <GlassCard tone={cardTone} interactive>
+                      <GlassCardHeader>
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-current/80">
+                          {copy.eyebrow}
+                        </p>
+                        <GlassCardTitle as="h3">{copy.title}</GlassCardTitle>
+                        <GlassCardAction>
+                          <span className="rounded-full border border-current/25 bg-current/10 px-2.5 py-0.5 font-mono text-[11px] font-medium">
+                            {copy.pill}
+                          </span>
+                        </GlassCardAction>
+                        <GlassCardDescription>{copy.body}</GlassCardDescription>
+                      </GlassCardHeader>
+                      <GlassCardContent>
+                        <p className="font-mono text-[11px] text-current/80">
+                          Active props: tone=&quot;{cardTone}&quot; · button=&quot;{buttonVariant}/{buttonRadius}&quot; · badge=&quot;{badgeVariant}&quot;
+                        </p>
+                      </GlassCardContent>
+                      <GlassCardFooter>
+                        <Link
+                          href={copy.docsHash}
+                          className="inline-flex min-h-9 items-center rounded-full border border-current/25 bg-current/15 px-3.5 py-1.5 font-sans text-[12px] font-semibold text-current transition-colors hover:bg-current/25 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current"
+                        >
+                          Inspect primitive docs →
+                        </Link>
+                      </GlassCardFooter>
+                    </GlassCard>
+                  </GlassTabsContent>
+                );
+              })}
+
+              <div className="flex flex-col items-start gap-3 lg:items-end">
+                <div className="flex flex-wrap items-center gap-3">
+                  <GlassDialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                    <GlassDialogTrigger asChild>
+                      <GlassButton
+                        variant={buttonVariant}
+                        radius={buttonRadius}
+                        size="lg"
+                      >
+                        Open GlassDialog
+                      </GlassButton>
+                    </GlassDialogTrigger>
+                    <GlassDialogContent tone={cardTone} size="default">
+                      <GlassDialogHeader>
+                        <GlassDialogTitle>Live Refractive GlassDialog</GlassDialogTitle>
+                        <GlassDialogDescription>
+                          Built on Radix Dialog and Glass. Uses zero WebGL contexts while closed,
+                          traps focus, restores focus on Escape, and automatically crops the scene
+                          behind the portal.
+                        </GlassDialogDescription>
+                      </GlassDialogHeader>
+                      <div className="rounded-xl border border-current/15 bg-current/10 p-3.5 font-mono text-[12px] leading-relaxed">
+                        npx shadcn@latest add {SITE_URL}/r/glass-dialog.json
+                      </div>
+                      <GlassDialogFooter>
+                        <GlassDialogClose asChild>
+                          <button
+                            type="button"
+                            className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-current/25 bg-current/10 px-4 py-2 font-sans text-[13px] font-semibold text-current transition-colors hover:bg-current/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+                          >
+                            Close
+                          </button>
+                        </GlassDialogClose>
+                        <Link
+                          href="/docs#item-glass-dialog"
+                          onClick={() => setDialogOpen(false)}
+                          className="inline-flex min-h-10 items-center justify-center rounded-full bg-primary px-4 py-2 font-sans text-[13px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                        >
+                          Read GlassDialog docs →
+                        </Link>
+                      </GlassDialogFooter>
+                    </GlassDialogContent>
+                  </GlassDialog>
+
+                  <Link
+                    href="/docs"
+                    className="inline-flex min-h-12 items-center rounded-full border border-white/35 bg-black/60 px-6 py-2.5 font-sans text-[14px] font-semibold text-white backdrop-blur-md transition-colors hover:bg-black/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    Browse docs
+                  </Link>
+                </div>
+                <p className="max-w-xs rounded-xl bg-black/60 px-3 py-1.5 font-sans text-[12px] leading-relaxed text-white/90 backdrop-blur-sm lg:text-right">
+                  Click the primary button to open a live GlassDialog, switch GlassTabs with arrow keys, or dismiss &amp; restore GlassBadge.
+                </p>
+              </div>
+            </div>
+          </GlassTabs>
         </div>
       </div>
 
@@ -608,12 +742,12 @@ function PrimitivesShowcase() {
           />
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <div className="space-y-2">
             <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-white/70">
-              Card / Nav tone
+              Card / Nav / Dialog / Tabs tone
             </span>
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="GlassCard tone">
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Surface tone">
               {(["dark", "light", "surface", "clear"] as const).map((tone) => (
                 <button
                   key={tone}
@@ -622,8 +756,8 @@ function PrimitivesShowcase() {
                   onClick={() => setCardTone(tone)}
                   className={
                     cardTone === tone
-                      ? "min-h-9 rounded-lg bg-primary px-3 py-1 font-mono text-[12px] font-semibold text-primary-foreground forced-colors:underline"
-                      : "min-h-9 rounded-lg border border-white/15 bg-white/8 px-3 py-1 font-mono text-[12px] text-white/85 hover:bg-white/15"
+                      ? "min-h-9 rounded-lg bg-primary px-3 py-1 font-mono text-[12px] font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary forced-colors:underline"
+                      : "min-h-9 rounded-lg border border-white/15 bg-white/8 px-3 py-1 font-mono text-[12px] text-white/85 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   }
                 >
                   {tone}
@@ -645,8 +779,8 @@ function PrimitivesShowcase() {
                   onClick={() => setButtonVariant(variant)}
                   className={
                     buttonVariant === variant
-                      ? "min-h-9 rounded-lg bg-primary px-3 py-1 font-mono text-[12px] font-semibold text-primary-foreground forced-colors:underline"
-                      : "min-h-9 rounded-lg border border-white/15 bg-white/8 px-3 py-1 font-mono text-[12px] text-white/85 hover:bg-white/15"
+                      ? "min-h-9 rounded-lg bg-primary px-3 py-1 font-mono text-[12px] font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary forced-colors:underline"
+                      : "min-h-9 rounded-lg border border-white/15 bg-white/8 px-3 py-1 font-mono text-[12px] text-white/85 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   }
                 >
                   {variant}
@@ -668,11 +802,39 @@ function PrimitivesShowcase() {
                   onClick={() => setButtonRadius(radius)}
                   className={
                     buttonRadius === radius
-                      ? "min-h-9 rounded-lg bg-primary px-3 py-1 font-mono text-[12px] font-semibold text-primary-foreground forced-colors:underline"
-                      : "min-h-9 rounded-lg border border-white/15 bg-white/8 px-3 py-1 font-mono text-[12px] text-white/85 hover:bg-white/15"
+                      ? "min-h-9 rounded-lg bg-primary px-3 py-1 font-mono text-[12px] font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary forced-colors:underline"
+                      : "min-h-9 rounded-lg border border-white/15 bg-white/8 px-3 py-1 font-mono text-[12px] text-white/85 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   }
                 >
                   {radius}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-white/70">
+              Badge variant
+            </span>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="GlassBadge variant">
+              {(
+                ["default", "primary", "success", "warning", "destructive", "outline"] as const
+              ).map((variant) => (
+                <button
+                  key={variant}
+                  type="button"
+                  aria-pressed={badgeVariant === variant}
+                  onClick={() => {
+                    setBadgeVariant(variant);
+                    setBadgeVisible(true);
+                  }}
+                  className={
+                    badgeVariant === variant
+                      ? "min-h-9 rounded-lg bg-primary px-2.5 py-1 font-mono text-[11px] font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary forced-colors:underline"
+                      : "min-h-9 rounded-lg border border-white/15 bg-white/8 px-2.5 py-1 font-mono text-[11px] text-white/85 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  }
+                >
+                  {variant}
                 </button>
               ))}
             </div>
@@ -685,25 +847,25 @@ function PrimitivesShowcase() {
             role="group"
             aria-label="Select primitive install command"
           >
-            {(["all", "glass-card", "glass-nav", "glass-button"] as const).map((target) => (
+            {INSTALL_TARGETS.map((target) => (
               <button
-                key={target}
+                key={target.id}
                 type="button"
-                aria-pressed={installTarget === target}
-                onClick={() => setInstallTarget(target)}
+                aria-pressed={installTarget === target.id}
+                onClick={() => setInstallTarget(target.id)}
                 className={
-                  installTarget === target
-                    ? "min-h-9 rounded-lg bg-white px-3 py-1 font-sans text-[12px] font-semibold text-[#0b1020] forced-colors:underline"
-                    : "min-h-9 rounded-lg border border-white/15 bg-white/8 px-3 py-1 font-sans text-[12px] font-medium text-white/85 hover:bg-white/15"
+                  installTarget === target.id
+                    ? "min-h-9 rounded-lg bg-white px-3 py-1 font-sans text-[12px] font-semibold text-[#0b1020] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary forced-colors:underline"
+                    : "min-h-9 rounded-lg border border-white/15 bg-white/8 px-3 py-1 font-sans text-[12px] font-medium text-white/85 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 }
               >
-                {INSTALL_COMMANDS[target].label}
+                {target.label}
               </button>
             ))}
           </div>
           <CopyCommand
-            command={INSTALL_COMMANDS[installTarget].command}
-            label={`Copy ${INSTALL_COMMANDS[installTarget].label} shadcn add command`}
+            command={selectedInstall.command}
+            label={`Copy ${selectedInstall.label} shadcn add command`}
             className="flex-1"
           />
         </div>
@@ -778,7 +940,7 @@ function TextFillChapter() {
             </h2>
             <button
               type="button"
-              className="font-sans text-[12px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              className="font-sans text-[12px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               onClick={() => setSettings({ ...GLASS_TEXT_DEFAULTS })}
             >
               Reset
@@ -804,13 +966,12 @@ function TextFillChapter() {
                 copiedText="Copied JSX"
               />
             </div>
-            <pre className="overflow-x-auto rounded-xl border border-border bg-background p-3 font-mono text-[12px] leading-relaxed text-foreground">
+            <pre className="overflow-x-auto rounded-xl border border-border bg-background p-3 font-mono text-[11px] leading-relaxed text-foreground">
               <code>{snippet}</code>
             </pre>
           </div>
         </div>
       </div>
-      <div className="h-[8vh]" />
     </section>
   );
 }

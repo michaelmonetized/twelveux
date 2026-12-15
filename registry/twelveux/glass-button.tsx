@@ -5,7 +5,7 @@ import { Slot } from "@radix-ui/react-slot"
 
 import { cn } from "@/lib/utils"
 
-import type { GlassSettings } from "./glass/defaults"
+import { mergeGlassSettings, type GlassSettings } from "./glass/defaults"
 import { Glass } from "./glass/glass"
 
 export const GLASS_BUTTON_DEFAULTS = {
@@ -53,22 +53,6 @@ const SIZE_CLASSES: Record<GlassButtonSize, string> = {
   icon: "size-10 p-0",
 }
 
-function mergeGlassSettings(overrides?: Partial<GlassSettings>): GlassSettings {
-  if (!overrides) return { ...GLASS_BUTTON_DEFAULTS }
-  return {
-    ior: overrides.ior ?? GLASS_BUTTON_DEFAULTS.ior,
-    chromatic: overrides.chromatic ?? GLASS_BUTTON_DEFAULTS.chromatic,
-    edgeWidth: overrides.edgeWidth ?? GLASS_BUTTON_DEFAULTS.edgeWidth,
-    specPower: overrides.specPower ?? GLASS_BUTTON_DEFAULTS.specPower,
-    specIntensity: overrides.specIntensity ?? GLASS_BUTTON_DEFAULTS.specIntensity,
-    fresnelIntensity: overrides.fresnelIntensity ?? GLASS_BUTTON_DEFAULTS.fresnelIntensity,
-    blur: overrides.blur ?? GLASS_BUTTON_DEFAULTS.blur,
-    split: overrides.split ?? GLASS_BUTTON_DEFAULTS.split,
-    splitAngle: overrides.splitAngle ?? GLASS_BUTTON_DEFAULTS.splitAngle,
-    falloff: overrides.falloff ?? GLASS_BUTTON_DEFAULTS.falloff,
-  }
-}
-
 export type GlassButtonProps = React.ComponentProps<"button"> & {
   asChild?: boolean
   variant?: GlassButtonVariant
@@ -97,7 +81,7 @@ export function GlassButton({
   ...props
 }: GlassButtonProps) {
   const Comp = asChild ? Slot : "button"
-  const settings = mergeGlassSettings(glass)
+  const settings = mergeGlassSettings(GLASS_BUTTON_DEFAULTS, glass)
   const isDisabled = Boolean(disabled || ariaDisabled === true || ariaDisabled === "true")
   const radiusClass = RADIUS_CLASSES[radius]
 

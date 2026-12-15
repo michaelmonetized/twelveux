@@ -43,7 +43,7 @@ export default function OpenGraphImage() {
             Glass Primitives, Max &amp; Theme
           </div>
           <div style={{ fontSize: 28, color: "#a6adc8", maxWidth: 960 }}>
-            pen.dev WebGL liquid Glass, GlassCard, GlassNav, GlassButton, hosted Max typeface, Catppuccin phi theme, and OG chrome — installable in one command.
+            pen.dev WebGL liquid Glass, 6 drop-in primitives (Card, Nav, Button, Dialog, Tabs, Badge), hosted Max typeface, Catppuccin phi theme, and OG chrome — installable in one command.
           </div>
         </div>
 

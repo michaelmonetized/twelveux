@@ -94,7 +94,7 @@ export function WaitlistSection({
             <ul className="space-y-2 pt-1 font-sans text-[13px] leading-relaxed text-foreground/90">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="size-4 shrink-0 text-[#a6e3a1]" aria-hidden="true" />
-                <span>GlassCard, GlassNav &amp; GlassButton primitives</span>
+                <span>6 primitives: Card, Nav, Button, Dialog, Tabs &amp; Badge</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="size-4 shrink-0 text-[#a6e3a1]" aria-hidden="true" />

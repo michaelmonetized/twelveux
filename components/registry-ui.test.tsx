@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { OpenInV0Button } from "@/components/open-in-v0-button"
 import { RegistryShowcase } from "@/components/registry-showcase"
-import { REGISTRY_ITEMS, SITE_URL } from "@/lib/registry-meta"
+import { ALL_PRIMITIVES_INSTALL_CMD, REGISTRY_ITEMS, SITE_URL } from "@/lib/registry-meta"
 import { cropBackdropFromScene } from "@/registry/twelveux/glass/capture"
 import { Glass } from "@/registry/twelveux/glass/glass"
 import { GlassText } from "@/registry/twelveux/glass/glass-text"
@@ -72,9 +72,11 @@ describe("cropBackdropFromScene", () => {
 })
 
 describe("RegistryShowcase", () => {
-  it("renders all 7 free registry items with copyable install commands and zero WebGL canvas elements", () => {
+  it("renders all 10 free registry items and combined primitive command with zero WebGL canvas elements", () => {
     const { container } = render(<RegistryShowcase />)
 
+    expect(REGISTRY_ITEMS).toHaveLength(10)
+    expect(screen.getByText(ALL_PRIMITIVES_INSTALL_CMD)).toBeTruthy()
     for (const item of REGISTRY_ITEMS) {
       expect(screen.getByText(item.installCommand)).toBeTruthy()
     }
