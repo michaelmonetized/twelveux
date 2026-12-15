@@ -94,15 +94,15 @@ export function WaitlistSection({
             <ul className="space-y-2 pt-1 font-sans text-[13px] leading-relaxed text-foreground/90">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="size-4 shrink-0 text-[#a6e3a1]" aria-hidden="true" />
-                <span>Glass, GlassText &amp; shared GlassStage</span>
+                <span>GlassCard, GlassNav &amp; GlassButton primitives</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="size-4 shrink-0 text-[#a6e3a1]" aria-hidden="true" />
-                <span>Max typeface &amp; Catppuccin phi theme</span>
+                <span>Glass, GlassText &amp; shared GlassStage engine</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="size-4 shrink-0 text-[#a6e3a1]" aria-hidden="true" />
-                <span>OG &amp; Glass Kit control showcase</span>
+                <span>Max typeface, Catppuccin phi theme &amp; OG Kit</span>
               </li>
             </ul>
           </div>

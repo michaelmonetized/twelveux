@@ -4,7 +4,10 @@ import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 
 import nextConfig from "@/next.config"
-import { REGISTRY_ITEMS, SITE_URL } from "@/lib/registry-meta"
+import { GLASS_PRIMITIVE_PRESETS, REGISTRY_ITEMS, SITE_URL } from "@/lib/registry-meta"
+import { GLASS_BUTTON_DEFAULTS } from "@/registry/twelveux/glass-button"
+import { GLASS_CARD_DEFAULTS } from "@/registry/twelveux/glass-card"
+import { GLASS_NAV_DEFAULTS } from "@/registry/twelveux/glass-nav"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 
@@ -20,6 +23,7 @@ type RegistryItem = {
   type: string
   title?: string
   description?: string
+  dependencies?: string[]
   registryDependencies?: string[]
   files?: RegistryFile[]
   docs?: string
@@ -82,9 +86,77 @@ describe("registry build parity and integrity", () => {
       for (const file of built.files ?? []) {
         const diskPath = join(ROOT, file.path)
         expect(existsSync(diskPath), `Missing source file ${file.path}`).toBe(true)
+        expect(file.path).not.toMatch(/\.test\.[tj]sx?$/)
         const diskContent = readFileSync(diskPath, "utf8")
         expect(file.content).toBe(diskContent)
         expect(file.content).not.toContain("\uFFFD")
+        expect(
+          file.content,
+          `Internal @/registry/ alias leaked into ${item.name}:${file.path}`
+        ).not.toContain("@/registry/")
+      }
+
+      const meta = REGISTRY_ITEMS.find((entry) => entry.name === item.name)
+      expect(meta, `Missing REGISTRY_ITEMS metadata for ${item.name}`).toBeDefined()
+      const builtTargets = (built.files ?? [])
+        .map((f) => f.target)
+        .filter((t): t is string => Boolean(t))
+        .sort()
+      expect([...(meta?.installedTargets ?? [])].sort()).toEqual(builtTargets)
+    }
+  })
+
+  it("keeps docs primitive optical presets in exact parity with exported component defaults", () => {
+    expect(GLASS_PRIMITIVE_PRESETS["glass-card"]).toEqual(GLASS_CARD_DEFAULTS)
+    expect(GLASS_PRIMITIVE_PRESETS["glass-nav"]).toEqual(GLASS_NAV_DEFAULTS)
+    expect(GLASS_PRIMITIVE_PRESETS["glass-button"]).toEqual(GLASS_BUTTON_DEFAULTS)
+  })
+
+  it("declares every external npm import in transitive dependencies", () => {
+    const builtItems = new Map<string, RegistryItem>()
+    for (const item of rootRegistry.items) {
+      builtItems.set(item.name, readJson<RegistryItem>(`public/r/${item.name}.json`))
+    }
+
+    const collectDeps = (name: string, seen = new Set<string>()): Set<string> => {
+      if (seen.has(name)) return new Set()
+      seen.add(name)
+      const item = builtItems.get(name)
+      const deps = new Set<string>(item?.dependencies ?? [])
+      for (const regDep of item?.registryDependencies ?? []) {
+        const match = regDep.match(/^https:\/\/twelveux\.vercel\.app\/r\/([a-z0-9-]+)\.json$/)
+        if (!match) continue
+        for (const d of collectDeps(match[1], seen)) deps.add(d)
+      }
+      return deps
+    }
+
+    const bareImportRegex =
+      /(?:import\s+(?:type\s+)?[\s\S]*?\s+from\s+|import\s*\(\s*)["']([^."'][^"']*)["']/g
+
+    for (const [name, item] of builtItems) {
+      const declaredDeps = collectDeps(name)
+      for (const file of item.files ?? []) {
+        if (!file.content || !/\.[tj]sx?$/.test(file.path)) continue
+        let match: RegExpExecArray | null
+        bareImportRegex.lastIndex = 0
+        while ((match = bareImportRegex.exec(file.content)) !== null) {
+          const specifier = match[1]
+          if (specifier === "react" || specifier === "react-dom" || specifier === "@/lib/utils") {
+            continue
+          }
+          expect(
+            specifier.startsWith("@/"),
+            `Unexpected internal alias "${specifier}" in ${name}:${file.path}`
+          ).toBe(false)
+          const pkgName = specifier.startsWith("@")
+            ? specifier.split("/").slice(0, 2).join("/")
+            : specifier.split("/")[0]
+          expect(
+            declaredDeps.has(pkgName),
+            `Undeclared npm dependency "${pkgName}" imported by ${name}:${file.path}`
+          ).toBe(true)
+        }
       }
     }
   })
@@ -192,6 +264,7 @@ describe("public pricing and dollar-figure guard", () => {
     const textExtensions = /\.(ts|tsx|js|mjs|css|json|md|glsl)$/
     const filesToScan = [
       "README.md",
+      "registry.json",
       ...walkFiles("app"),
       ...walkFiles("components"),
       ...walkFiles("lib"),

@@ -34,6 +34,26 @@ export function useGlassVisibility(rootRef: React.RefObject<HTMLElement | null>)
   return active
 }
 
+function useForcedColors() {
+  const [forcedColors, setForcedColors] = React.useState(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return false
+    }
+    return window.matchMedia("(forced-colors: active)").matches
+  })
+
+  React.useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return
+    const query = window.matchMedia("(forced-colors: active)")
+    setForcedColors(query.matches)
+    const onChange = (event: MediaQueryListEvent) => setForcedColors(event.matches)
+    query.addEventListener("change", onChange)
+    return () => query.removeEventListener("change", onChange)
+  }, [])
+
+  return forcedColors
+}
+
 export function useGlassRuntime(
   rootRef: React.RefObject<HTMLElement | null>,
   canvasRef: React.RefObject<HTMLCanvasElement | null>,
@@ -50,11 +70,12 @@ export function useGlassRuntime(
   writeSdfRef.current = writeSdf
   const onFallbackRef = React.useRef(options?.onFallback)
   onFallbackRef.current = options?.onFallback
-  const drawOnceRef = React.useRef<(() => void) | null>(null)
+  const scheduleDrawRef = React.useRef<(() => void) | null>(null)
   const enabled = options?.enabled ?? true
+  const forcedColors = useForcedColors()
 
   React.useEffect(() => {
-    drawOnceRef.current?.()
+    scheduleDrawRef.current?.()
   }, [
     settings.ior,
     settings.chromatic,
@@ -70,17 +91,13 @@ export function useGlassRuntime(
 
   React.useEffect(() => {
     if (!enabled) return
-    if (!rootRef.current || !canvasRef.current) return
-    const root: HTMLElement = rootRef.current
-    const canvas: HTMLCanvasElement = canvasRef.current
-
-    const forcedColors =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(forced-colors: active)").matches
     if (forcedColors) {
       onFallbackRef.current?.(true)
       return
     }
+    if (!rootRef.current || !canvasRef.current) return
+    const root: HTMLElement = rootRef.current
+    const canvas: HTMLCanvasElement = canvasRef.current
 
     let renderer: ReturnType<typeof createGlassRenderer>
     try {
@@ -101,43 +118,70 @@ export function useGlassRuntime(
     const mouse = { x: 0, y: 0 }
     let raf = 0
     let scrollTimer = 0
+    let resizeTimer = 0
     let capturing = false
     let disposed = false
     let contextLost = false
     let lastSdfKey = ""
     let lastBackdropKey = ""
+    let pendingSceneImg: HTMLImageElement | null = null
+    let pendingSceneLoad: (() => void) | null = null
 
-    function applySdf(force = false) {
-      if (disposed || contextLost) return
+    function clearSceneLoadListener() {
+      if (pendingSceneImg && pendingSceneLoad) {
+        pendingSceneImg.removeEventListener("load", pendingSceneLoad)
+      }
+      pendingSceneImg = null
+      pendingSceneLoad = null
+    }
+
+    function applySdf(force = false): boolean {
+      if (disposed || contextLost) return false
       const width = canvas.width
       const height = canvas.height
       if (writeSdfRef.current) {
         const fontStatus = document.fonts?.status ?? "loaded"
         const key = `text:${width}x${height}:${fontStatus}:${root.textContent ?? ""}`
-        if (!force && key === lastSdfKey) return
+        if (!force && key === lastSdfKey) return false
         lastSdfKey = key
         const data = new Float32Array(width * height * 4)
         writeSdfRef.current(data, width, height, root)
         renderer.setSdfData(width, height, data)
-        return
+        return true
       }
       const radii = readRadii(root, width, height)
       const key = `shape:${width}x${height}:${Math.round(radii.tl)},${Math.round(radii.tr)},${Math.round(radii.br)},${Math.round(radii.bl)}`
-      if (!force && key === lastSdfKey) return
+      if (!force && key === lastSdfKey) return false
       lastSdfKey = key
       renderer.setSdf(width, height, radii)
+      return true
     }
 
-    function sizeCanvas() {
+    function sizeCanvas(force = false): boolean {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       const width = Math.max(1, root.clientWidth)
       const height = Math.max(1, root.clientHeight)
-      canvas.width = Math.max(1, Math.round(width * dpr))
-      canvas.height = Math.max(1, Math.round(height * dpr))
+      const nextW = Math.max(1, Math.round(width * dpr))
+      const nextH = Math.max(1, Math.round(height * dpr))
+      if (!force && canvas.width === nextW && canvas.height === nextH) {
+        return false
+      }
+      canvas.width = nextW
+      canvas.height = nextH
       mouse.x = canvas.width * 0.5
       mouse.y = canvas.height * 0.72
       lastBackdropKey = ""
-      applySdf()
+      applySdf(force)
+      return true
+    }
+
+    function findSceneImage(): HTMLImageElement | null {
+      const host = root.closest("[data-glass-over-scene]")
+      if (!host) return null
+      return (
+        host.querySelector<HTMLImageElement>("img[data-glass-scene]") ??
+        document.querySelector<HTMLImageElement>("img[data-glass-scene]")
+      )
     }
 
     function applySceneBackdrop(force = false) {
@@ -158,20 +202,54 @@ export function useGlassRuntime(
       }
     }
 
-    function renderSingleFrame() {
-      if (disposed || contextLost) return
+    function drawFrame() {
+      raf = 0
+      if (disposed || contextLost || document.hidden) return
       applySceneBackdrop()
       renderer.draw(settingsRef.current, mouse)
     }
 
-    drawOnceRef.current = () => {
-      if (reducedMotion) renderSingleFrame()
+    function scheduleDraw() {
+      if (disposed || contextLost || document.hidden || raf) return
+      raf = window.requestAnimationFrame(drawFrame)
     }
+
+    function stopScheduledDraw() {
+      if (raf) {
+        window.cancelAnimationFrame(raf)
+        raf = 0
+      }
+    }
+
+    function waitForSceneImage() {
+      const img = findSceneImage()
+      if (!img) return
+      if (img.complete && img.naturalWidth > 0) {
+        if (applySceneBackdrop(true)) scheduleDraw()
+        return
+      }
+      if (pendingSceneImg === img) return
+      clearSceneLoadListener()
+      const onLoad = () => {
+        clearSceneLoadListener()
+        if (disposed || contextLost) return
+        if (applySceneBackdrop(true)) scheduleDraw()
+      }
+      pendingSceneImg = img
+      pendingSceneLoad = onLoad
+      img.addEventListener("load", onLoad, { once: true })
+    }
+
+    scheduleDrawRef.current = scheduleDraw
 
     async function recapture() {
       if (disposed || capturing || contextLost) return
-      if (applySceneBackdrop(true)) {
-        if (reducedMotion) renderSingleFrame()
+      if (root.closest("[data-glass-over-scene]")) {
+        if (applySceneBackdrop(true)) {
+          scheduleDraw()
+        } else {
+          waitForSceneImage()
+        }
         return
       }
       capturing = true
@@ -180,7 +258,7 @@ export function useGlassRuntime(
         if (!disposed && !contextLost && shot) {
           try {
             renderer.setBackdrop(shot)
-            if (reducedMotion) renderSingleFrame()
+            scheduleDraw()
           } catch {
             // Ignore cross-origin canvas upload failure
           }
@@ -194,8 +272,9 @@ export function useGlassRuntime(
 
     function onScroll() {
       if (disposed || contextLost) return
-      if (applySceneBackdrop(true)) {
-        if (reducedMotion) renderSingleFrame()
+      if (root.closest("[data-glass-over-scene]")) {
+        lastBackdropKey = ""
+        scheduleDraw()
         return
       }
       window.clearTimeout(scrollTimer)
@@ -205,58 +284,31 @@ export function useGlassRuntime(
     }
 
     function onPointerMove(event: PointerEvent) {
-      if (reducedMotion) return
+      if (reducedMotion || disposed || contextLost) return
       const rect = canvas.getBoundingClientRect()
       if (rect.width < 1 || rect.height < 1) return
       mouse.x = ((event.clientX - rect.left) / rect.width) * canvas.width
       mouse.y = ((rect.bottom - event.clientY) / rect.height) * canvas.height
-    }
-
-    function startLoop() {
-      if (disposed || contextLost || raf || reducedMotion || document.hidden) return
-      const tick = () => {
-        if (disposed || contextLost || reducedMotion || document.hidden) {
-          raf = 0
-          return
-        }
-        applySceneBackdrop()
-        renderer.draw(settingsRef.current, mouse)
-        raf = window.requestAnimationFrame(tick)
-      }
-      raf = window.requestAnimationFrame(tick)
-    }
-
-    function stopLoop() {
-      if (raf) {
-        window.cancelAnimationFrame(raf)
-        raf = 0
-      }
+      scheduleDraw()
     }
 
     function onVisibilityChange() {
       if (document.hidden) {
-        stopLoop()
-      } else if (reducedMotion) {
-        renderSingleFrame()
+        stopScheduledDraw()
       } else {
-        startLoop()
+        scheduleDraw()
       }
     }
 
     function onMotionChange(event: MediaQueryListEvent) {
       reducedMotion = event.matches
-      if (reducedMotion) {
-        stopLoop()
-        renderSingleFrame()
-      } else {
-        startLoop()
-      }
+      scheduleDraw()
     }
 
     function onContextLost(event: Event) {
       event.preventDefault()
       contextLost = true
-      stopLoop()
+      stopScheduledDraw()
       onFallbackRef.current?.(true)
     }
 
@@ -273,61 +325,84 @@ export function useGlassRuntime(
       lastSdfKey = ""
       lastBackdropKey = ""
       onFallbackRef.current?.(false)
-      sizeCanvas()
+      sizeCanvas(true)
       void recapture()
-      if (reducedMotion) renderSingleFrame()
-      else startLoop()
+      scheduleDraw()
     }
 
-    sizeCanvas()
+    sizeCanvas(true)
     void recapture()
-    if (reducedMotion) {
-      renderSingleFrame()
-    } else {
-      startLoop()
-    }
+    scheduleDraw()
 
     const settled = window.setTimeout(() => {
       if (disposed || contextLost) return
-      applySdf()
-      void recapture()
+      if (applySdf()) scheduleDraw()
+      if (!root.closest("[data-glass-over-scene]")) {
+        void recapture()
+      }
     }, 600)
 
     const fonts = document.fonts?.ready.then(() => {
       if (disposed || contextLost) return
-      applySdf(true)
-      void recapture()
+      if (writeSdfRef.current) {
+        if (applySdf(true)) scheduleDraw()
+        void recapture()
+      }
     })
 
-    const resize = new ResizeObserver(() => {
-      sizeCanvas()
-      void recapture()
-      if (reducedMotion) renderSingleFrame()
-    })
-    resize.observe(root)
+    const resize =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            if (disposed || contextLost) return
+            if (!sizeCanvas()) return
+            if (root.closest("[data-glass-over-scene]")) {
+              if (applySceneBackdrop(true)) scheduleDraw()
+              else waitForSceneImage()
+              return
+            }
+            scheduleDraw()
+            window.clearTimeout(resizeTimer)
+            resizeTimer = window.setTimeout(() => {
+              void recapture()
+            }, 150)
+          })
+        : null
+    resize?.observe(root)
+
+    const mutations =
+      typeof MutationObserver !== "undefined"
+        ? new MutationObserver(() => {
+            if (disposed || contextLost) return
+            if (applySdf()) scheduleDraw()
+          })
+        : null
+    mutations?.observe(root, { attributes: true, attributeFilter: ["class", "style"] })
 
     canvas.addEventListener("webglcontextlost", onContextLost)
     canvas.addEventListener("webglcontextrestored", onContextRestored)
     window.addEventListener("pointermove", onPointerMove, { passive: true })
-    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true })
     document.addEventListener("visibilitychange", onVisibilityChange)
     reducedMotionQuery?.addEventListener("change", onMotionChange)
 
     return () => {
       disposed = true
-      drawOnceRef.current = null
+      scheduleDrawRef.current = null
+      clearSceneLoadListener()
       window.clearTimeout(settled)
       window.clearTimeout(scrollTimer)
-      stopLoop()
-      resize.disconnect()
+      window.clearTimeout(resizeTimer)
+      stopScheduledDraw()
+      resize?.disconnect()
+      mutations?.disconnect()
       canvas.removeEventListener("webglcontextlost", onContextLost)
       canvas.removeEventListener("webglcontextrestored", onContextRestored)
       window.removeEventListener("pointermove", onPointerMove)
-      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("scroll", onScroll, true)
       document.removeEventListener("visibilitychange", onVisibilityChange)
       reducedMotionQuery?.removeEventListener("change", onMotionChange)
       renderer.destroy()
       void fonts
     }
-  }, [canvasRef, enabled, rootRef])
+  }, [canvasRef, enabled, forcedColors, rootRef])
 }

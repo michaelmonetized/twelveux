@@ -5,7 +5,8 @@ import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { OpenInV0Button } from "@/components/open-in-v0-button"
-import { SITE_URL } from "@/lib/registry-meta"
+import { RegistryShowcase } from "@/components/registry-showcase"
+import { REGISTRY_ITEMS, SITE_URL } from "@/lib/registry-meta"
 import { cropBackdropFromScene } from "@/registry/twelveux/glass/capture"
 import { Glass } from "@/registry/twelveux/glass/glass"
 import { GlassText } from "@/registry/twelveux/glass/glass-text"
@@ -67,5 +68,17 @@ describe("cropBackdropFromScene", () => {
     // naturalWidth === 0 in jsdom -> returns null cleanly
     expect(cropBackdropFromScene(el, 100, 100)).toBeNull()
     host.remove()
+  })
+})
+
+describe("RegistryShowcase", () => {
+  it("renders all 7 free registry items with copyable install commands and zero WebGL canvas elements", () => {
+    const { container } = render(<RegistryShowcase />)
+
+    for (const item of REGISTRY_ITEMS) {
+      expect(screen.getByText(item.installCommand)).toBeTruthy()
+    }
+
+    expect(container.querySelectorAll("canvas")).toHaveLength(0)
   })
 })

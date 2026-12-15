@@ -2,9 +2,11 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft, ExternalLink } from "lucide-react"
 
-import { CopyCommand } from "@/components/copy-command"
+import { CopyCommand, CopySnippetButton } from "@/components/copy-command"
 import { WaitlistSection } from "@/components/waitlist-section"
 import {
+  ALL_PRIMITIVES_INSTALL_CMD,
+  GLASS_PRIMITIVE_PRESETS,
   MAX_WEIGHTS,
   NAMESPACE_CONFIG_SNIPPET,
   REGISTRY_INDEX_URL,
@@ -17,14 +19,14 @@ import { GLASS_DEFAULTS, GLASS_TEXT_DEFAULTS } from "@/registry/twelveux/glass/d
 export const metadata: Metadata = {
   title: "Docs & Quickstart",
   description:
-    "Install twelveux shadcn/ui registry items (Glass, Max typeface, Catppuccin phi theme, and OG / Glass Kit) via direct live URLs or @twelveux namespace.",
+    "Install twelveux shadcn/ui registry items (Glass, GlassCard, GlassNav, GlassButton, Max typeface, Catppuccin phi theme, and OG / Glass Kit) via direct live URLs or @twelveux namespace.",
   alternates: {
     canonical: "/docs",
   },
   openGraph: {
     title: "Docs & Quickstart | twelveux",
     description:
-      "Install twelveux shadcn/ui registry items via direct live URLs or @twelveux namespace.",
+      "Install twelveux shadcn/ui registry items including GlassCard, GlassNav, and GlassButton via direct live URLs or @twelveux namespace.",
     url: `${SITE_URL}/docs`,
   },
 }
@@ -42,9 +44,30 @@ const PROP_DESCRIPTIONS: Record<keyof typeof GLASS_DEFAULTS, string> = {
   falloff: "Distance in pixels over which rim blur & split fade (0 – 300).",
 }
 
+const PRIMITIVE_PROPS_ROWS = [
+  {
+    component: "GlassCard",
+    props: 'tone?: "dark" | "light" | "surface" | "clear" · interactive?: boolean · contentClassName?: string · ...GlassProps',
+    notes:
+      'Default tone="dark" meets WCAG AA over bright photography; tone="surface" adapts to Catppuccin Latte/Mocha or default shadcn --card tokens. Reserve tone="clear" for dark backdrops. Use GlassCardTitle as="h2"|"h3" for semantic headings.',
+  },
+  {
+    component: "GlassNav / GlassNavLink",
+    props: 'tone?: "dark" | "light" | "surface" · sticky?: boolean · as?: "nav" | "div" · barClassName?: string · GlassNavLink: active?: boolean · asChild?: boolean',
+    notes:
+      'Pass a unique aria-label when rendering multiple <nav> landmarks. Use as="div" for non-nav decorative glass bars. Pair sticky with overflow-x-clip (not overflow-x-hidden) on page ancestors.',
+  },
+  {
+    component: "GlassButton",
+    props: 'variant?: "default" | "primary" | "subtle" | "outline" · size?: "sm" | "default" | "lg" | "icon" · radius?: "md" | "lg" | "xl" | "full" · fullWidth?: boolean · asChild?: boolean · glass?: Partial<GlassSettings>',
+    notes:
+      'Radius updates both button corners and WebGL SDF live. Defaults to type="button" when not asChild. Provide aria-label (and aria-hidden="true" on icons) when using size="icon".',
+  },
+] as const
+
 export default function DocsPage() {
   const waitlistEnabled = Boolean(process.env.WAITLIST_WEBHOOK_URL?.trim())
-  const allInOneCmd = `npx shadcn@latest add ${SITE_URL}/r/theme.json ${SITE_URL}/r/glass.json`
+  const themeAndGlassCmd = `npx shadcn@latest add ${SITE_URL}/r/theme.json ${SITE_URL}/r/glass.json`
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -67,7 +90,10 @@ export default function DocsPage() {
               Quickstart
             </a>
             <a href="#items" className="text-muted-foreground hover:text-foreground">
-              Items
+              Items ({REGISTRY_ITEMS.length})
+            </a>
+            <a href="#primitive-props" className="text-muted-foreground hover:text-foreground">
+              Primitive Props
             </a>
             <a href="#glass-api" className="text-muted-foreground hover:text-foreground">
               Glass API
@@ -88,13 +114,13 @@ export default function DocsPage() {
       <main id="main-content" className="mx-auto flex max-w-[1080px] flex-col gap-10 px-4 py-10 md:px-6 md:py-12">
         <section className="space-y-3">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-primary">
-            Hosted shadcn/ui Registry
+            Hosted shadcn/ui Registry · {REGISTRY_ITEMS.length} Free Items
           </p>
           <h1 className="font-sans text-[34px] font-medium leading-tight tracking-tight text-foreground md:text-[44px]">
             Install twelveux in any Tailwind v4 &amp; shadcn/ui app.
           </h1>
           <p className="max-w-2xl font-sans text-[15px] leading-relaxed text-muted-foreground">
-            Every free item in the registry installs directly from{" "}
+            Every free primitive and core item installs directly from{" "}
             <code className="font-mono text-[13px] text-foreground">{SITE_URL}/r/</code> with zero
             config, or via the <code className="font-mono text-[13px] text-foreground">@twelveux</code>{" "}
             namespace in <code className="font-mono text-[13px] text-foreground">components.json</code>.
@@ -121,7 +147,7 @@ export default function DocsPage() {
           </div>
         </section>
 
-        <section id="quickstart" aria-labelledby="quickstart-heading" className="grid gap-5 rounded-[24px] border border-white/10 bg-card p-6 md:p-7">
+        <section id="quickstart" aria-labelledby="quickstart-heading" className="grid gap-6 rounded-[24px] border border-white/10 bg-card p-6 md:p-7">
           <div>
             <h2 id="quickstart-heading" className="font-sans text-[24px] font-medium text-foreground">
               Quickstart
@@ -132,37 +158,86 @@ export default function DocsPage() {
             </p>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-4">
             <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted-foreground">
               Option A · Zero-config direct URLs (recommended)
             </h3>
-            <p className="font-sans text-[13px] leading-relaxed text-muted-foreground">
-              Install both the theme (which automatically pulls <code className="font-mono text-[12px]">max</code>) and{" "}
-              <code className="font-mono text-[12px]">glass</code> in one command:
-            </p>
-            <CopyCommand command={allInOneCmd} label="Copy combined theme and glass install command" />
-            <p className="font-sans text-[13px] leading-relaxed text-muted-foreground">
-              Or install any individual item:
-            </p>
-            <div className="grid gap-2.5">
-              {REGISTRY_ITEMS.map((item) => (
+
+            <div className="grid gap-3">
+              <div className="space-y-1.5">
+                <p className="font-sans text-[13px] font-medium text-foreground">
+                  All 3 Free Glass Primitives{" "}
+                  <span className="font-normal text-muted-foreground">
+                    (auto-installs <code className="font-mono text-[12px]">glass</code> +{" "}
+                    <code className="font-mono text-[12px]">@radix-ui/react-slot</code>)
+                  </span>
+                </p>
                 <CopyCommand
-                  key={item.name}
-                  command={item.installCommand}
-                  label={`Copy ${item.title} install command`}
+                  command={ALL_PRIMITIVES_INSTALL_CMD}
+                  label="Copy all 3 glass primitives install command"
                 />
-              ))}
+              </div>
+
+              <div className="space-y-1.5">
+                <p className="font-sans text-[13px] font-medium text-foreground">
+                  Theme + Glass Core{" "}
+                  <span className="font-normal text-muted-foreground">
+                    (auto-installs <code className="font-mono text-[12px]">max</code> typeface)
+                  </span>
+                </p>
+                <CopyCommand
+                  command={themeAndGlassCmd}
+                  label="Copy combined theme and glass install command"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2.5 pt-2">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                Individual items
+              </p>
+              <div className="grid gap-3 md:grid-cols-2">
+                {REGISTRY_ITEMS.map((item) => (
+                  <div key={item.name} className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <a
+                        href={`#item-${item.name}`}
+                        className="font-sans text-[13px] font-medium text-foreground hover:text-primary hover:underline underline-offset-4"
+                      >
+                        {item.title}
+                      </a>
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        {item.name}
+                      </span>
+                    </div>
+                    <CopyCommand
+                      command={item.installCommand}
+                      label={`Copy ${item.title} install command`}
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
           <div className="space-y-3 border-t border-white/10 pt-5">
-            <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted-foreground">
-              Option B · Optional @twelveux namespace in components.json
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted-foreground">
+                Option B · Optional @twelveux namespace in components.json
+              </h3>
+              <CopySnippetButton
+                snippet={NAMESPACE_CONFIG_SNIPPET}
+                label="Copy components.json @twelveux namespace config"
+                buttonText="Copy JSON"
+                copiedText="Copied JSON"
+              />
+            </div>
             <p className="font-sans text-[13px] leading-relaxed text-muted-foreground">
               Add the <code className="font-mono text-[12px]">@twelveux</code> registry entry to your
               project&apos;s <code className="font-mono text-[12px]">components.json</code> to use short
-              names like <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass</code>:
+              names like{" "}
+              <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass-card</code>{" "}
+              or <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass</code>:
             </p>
             <pre className="overflow-x-auto rounded-xl border border-white/10 bg-background p-4 font-mono text-[12px] leading-relaxed text-foreground">
               <code>{NAMESPACE_CONFIG_SNIPPET}</code>
@@ -171,15 +246,28 @@ export default function DocsPage() {
         </section>
 
         <section id="items" aria-labelledby="items-heading" className="grid gap-6">
-          <div>
-            <h2 id="items-heading" className="font-sans text-[24px] font-medium text-foreground">
-              Registry Items
-            </h2>
-            <p className="mt-1 font-sans text-[14px] leading-relaxed text-muted-foreground">
-              Projects using a <code className="font-mono text-[12px]">src/</code> directory receive
-              files under <code className="font-mono text-[12px]">src/components/ui/...</code> and{" "}
-              <code className="font-mono text-[12px]">src/styles/...</code> automatically.
-            </p>
+          <div className="space-y-3">
+            <div>
+              <h2 id="items-heading" className="font-sans text-[24px] font-medium text-foreground">
+                Registry Items ({REGISTRY_ITEMS.length})
+              </h2>
+              <p className="mt-1 font-sans text-[14px] leading-relaxed text-muted-foreground">
+                Projects using a <code className="font-mono text-[12px]">src/</code> directory receive
+                files under <code className="font-mono text-[12px]">src/components/ui/...</code> and{" "}
+                <code className="font-mono text-[12px]">src/styles/...</code> automatically.
+              </p>
+            </div>
+            <nav aria-label="Jump to registry item" className="flex flex-wrap gap-2">
+              {REGISTRY_ITEMS.map((item) => (
+                <a
+                  key={item.name}
+                  href={`#item-${item.name}`}
+                  className="inline-flex min-h-8 items-center rounded-full border border-white/15 bg-card px-3 py-1 font-mono text-[12px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                >
+                  {item.name}
+                </a>
+              ))}
+            </nav>
           </div>
 
           <div className="grid gap-5">
@@ -198,6 +286,11 @@ export default function DocsPage() {
                       <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
                         {item.type}
                       </span>
+                      {item.autoInstalls?.length ? (
+                        <span className="rounded-full border border-[#a6e3a1]/30 bg-[#a6e3a1]/15 px-2.5 py-0.5 font-mono text-[11px] text-[#a6e3a1]">
+                          Auto-installs {item.autoInstalls.join(", ")}
+                        </span>
+                      ) : null}
                     </div>
                     <p className="mt-1 font-sans text-[14px] leading-relaxed text-muted-foreground">
                       {item.summary}
@@ -222,13 +315,29 @@ export default function DocsPage() {
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
                     <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-                      Files installed
+                      Files installed ({item.installedTargets.length})
                     </p>
-                    <ul className="space-y-1 font-mono text-[12px] text-foreground/90">
+                    <ul
+                      className={
+                        item.installedTargets.length > 4
+                          ? "grid gap-1 font-mono text-[11px] text-foreground/90 sm:grid-cols-2"
+                          : "space-y-1 font-mono text-[12px] text-foreground/90"
+                      }
+                    >
                       {item.installedTargets.map((target) => (
                         <li key={target}>{target}</li>
                       ))}
                     </ul>
+                    {item.category === "primitive" ? (
+                      <p className="pt-1 font-sans text-[12px] leading-relaxed text-muted-foreground">
+                        Automatically installs <code className="font-mono text-[11px]">glass</code>.
+                        Place inside a <code className="font-mono text-[11px]">data-glass-over-scene</code>{" "}
+                        or <code className="font-mono text-[11px]">data-glass-capture</code> container.
+                        Avoid nesting one Glass primitive inside another Glass surface — use standard
+                        buttons/links inside <code className="font-mono text-[11px]">GlassCard</code>{" "}
+                        and <code className="font-mono text-[11px]">GlassNav</code>.
+                      </p>
+                    ) : null}
                     {item.name === "max" ? (
                       <p className="pt-1 font-sans text-[12px] leading-relaxed text-muted-foreground">
                         Includes {MAX_WEIGHTS.length} hosted WOFF weights (
@@ -238,7 +347,7 @@ export default function DocsPage() {
                     {item.name === "theme" ? (
                       <p className="pt-1 font-sans text-[12px] leading-relaxed text-muted-foreground">
                         Automatically installs <code className="font-mono text-[11px]">max</code>.
-                        Note: sets phi type/spacing tokens and Catppuccin Latte/Mocha variables for
+                        Sets phi type/spacing tokens and Catppuccin Latte/Mocha variables for
                         Tailwind CSS v4. Place the <code className="font-mono text-[11px]">@import</code>{" "}
                         at the top of <code className="font-mono text-[11px]">globals.css</code> right
                         after <code className="font-mono text-[11px]">@import &quot;tailwindcss&quot;;</code>.
@@ -255,9 +364,15 @@ export default function DocsPage() {
                     ) : null}
                   </div>
                   <div className="space-y-2">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-                      Usage
-                    </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                        Usage
+                      </p>
+                      <CopySnippetButton
+                        snippet={item.usageSnippet}
+                        label={`Copy ${item.title} usage snippet`}
+                      />
+                    </div>
                     <pre className="overflow-x-auto rounded-xl border border-white/10 bg-background p-3.5 font-mono text-[12px] leading-relaxed text-foreground">
                       <code>{item.usageSnippet}</code>
                     </pre>
@@ -268,13 +383,51 @@ export default function DocsPage() {
           </div>
         </section>
 
+        <section
+          id="primitive-props"
+          aria-labelledby="primitive-props-heading"
+          className="grid gap-5 rounded-[24px] border border-white/10 bg-card p-6 md:p-7"
+        >
+          <div>
+            <h2 id="primitive-props-heading" className="font-sans text-[24px] font-medium text-foreground">
+              Glass Primitives Props &amp; Guidance
+            </h2>
+            <p className="mt-1 font-sans text-[14px] leading-relaxed text-muted-foreground">
+              High-level ergonomic props for <code className="font-mono text-[12px]">GlassCard</code>,{" "}
+              <code className="font-mono text-[12px]">GlassNav</code>, and{" "}
+              <code className="font-mono text-[12px]">GlassButton</code>. All three also accept
+              shader overrides and fall back cleanly to frosted CSS when WebGL is unavailable or{" "}
+              <code className="font-mono text-[12px]">forced-colors: active</code> is enabled.
+            </p>
+          </div>
+
+          <div className="grid gap-4">
+            {PRIMITIVE_PROPS_ROWS.map((row) => (
+              <div
+                key={row.component}
+                className="grid gap-2 rounded-xl border border-white/10 bg-background/80 p-4"
+              >
+                <h3 className="font-sans text-[16px] font-semibold text-foreground">
+                  {row.component}
+                </h3>
+                <p className="font-mono text-[12px] leading-relaxed text-primary">
+                  {row.props}
+                </p>
+                <p className="font-sans text-[13px] leading-relaxed text-muted-foreground">
+                  {row.notes}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <section id="glass-api" aria-labelledby="glass-api-heading" className="grid gap-5 rounded-[24px] border border-white/10 bg-card p-6 md:p-7">
           <div>
             <h2 id="glass-api-heading" className="font-sans text-[24px] font-medium text-foreground">
-              Glass Backdrop Contract &amp; Props
+              Glass Backdrop Contract &amp; Optical Presets
             </h2>
             <p className="mt-1 font-sans text-[14px] leading-relaxed text-muted-foreground">
-              Glass samples whatever sits behind it using one of two backdrop modes:
+              Glass and its primitives sample whatever sits behind them using one of two backdrop modes:
             </p>
           </div>
 
@@ -293,13 +446,16 @@ export default function DocsPage() {
             </div>
             <div className="rounded-xl border border-white/10 bg-background/80 p-4">
               <p className="font-mono text-[12px] font-semibold text-accent">
-                2. DOM capture &amp; shared GlassStage
+                2. DOM capture, non-nesting &amp; WebGL budget
               </p>
               <p className="mt-1.5 font-sans text-[13px] leading-relaxed text-muted-foreground">
                 Add <code className="font-mono text-[12px] text-foreground">data-glass-capture</code> on
-                a parent section to refract arbitrary HTML/CSS via{" "}
-                <code className="font-mono text-[12px] text-foreground">html-to-image</code>. For pages
-                with many glass controls, wrap them in one{" "}
+                a parent section to refract HTML/CSS via{" "}
+                <code className="font-mono text-[12px] text-foreground">html-to-image</code>. Avoid
+                nesting <code className="font-mono text-[12px] text-foreground">&lt;Glass&gt;</code>{" "}
+                inside <code className="font-mono text-[12px] text-foreground">&lt;Glass&gt;</code>.
+                Browsers cap active WebGL contexts around 8–16 per tab; for pages with many controls
+                in one viewport, wrap them in a shared{" "}
                 <code className="font-mono text-[12px] text-foreground">&lt;GlassStage&gt;</code> and
                 mark surfaces with <code className="font-mono text-[12px] text-foreground">data-glass-face</code>.
               </p>
@@ -307,28 +463,40 @@ export default function DocsPage() {
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-white/10 bg-background">
-            <table className="w-full border-collapse text-left font-sans text-[13px]">
+            <table className="w-full min-w-[680px] border-collapse text-left font-sans text-[13px]">
               <thead>
                 <tr className="border-b border-white/10 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-                  <th className="px-4 py-3">Prop</th>
-                  <th className="px-4 py-3">Glass default</th>
-                  <th className="px-4 py-3">GlassText default</th>
-                  <th className="px-4 py-3">Description</th>
+                  <th className="px-3.5 py-3">Prop</th>
+                  <th className="px-3 py-3">Glass</th>
+                  <th className="px-3 py-3">GlassCard</th>
+                  <th className="px-3 py-3">GlassNav</th>
+                  <th className="px-3 py-3">GlassButton</th>
+                  <th className="px-3 py-3">GlassText</th>
+                  <th className="px-3.5 py-3">Description</th>
                 </tr>
               </thead>
               <tbody>
                 {(Object.keys(GLASS_DEFAULTS) as Array<keyof typeof GLASS_DEFAULTS>).map((key) => (
                   <tr key={key} className="border-b border-white/5 last:border-b-0">
-                    <td className="px-4 py-2.5 font-mono text-[12px] font-medium text-foreground">
+                    <td className="px-3.5 py-2.5 font-mono text-[12px] font-medium text-foreground">
                       {key}
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-[12px] text-primary">
+                    <td className="px-3 py-2.5 font-mono text-[12px] text-primary">
                       {GLASS_DEFAULTS[key]}
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-[12px] text-accent">
+                    <td className="px-3 py-2.5 font-mono text-[12px] text-foreground">
+                      {GLASS_PRIMITIVE_PRESETS["glass-card"][key]}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-[12px] text-foreground">
+                      {GLASS_PRIMITIVE_PRESETS["glass-nav"][key]}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-[12px] text-foreground">
+                      {GLASS_PRIMITIVE_PRESETS["glass-button"][key]}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-[12px] text-accent">
                       {GLASS_TEXT_DEFAULTS[key]}
                     </td>
-                    <td className="px-4 py-2.5 text-muted-foreground">
+                    <td className="px-3.5 py-2.5 text-muted-foreground">
                       {PROP_DESCRIPTIONS[key]}
                     </td>
                   </tr>

@@ -5,7 +5,11 @@ import Link from "next/link"
 import { ArrowUpRight, Moon, Sun } from "lucide-react"
 
 import { CopyCommand } from "@/components/copy-command"
-import { MAX_WEIGHTS, REGISTRY_ITEMS } from "@/lib/registry-meta"
+import {
+  ALL_PRIMITIVES_INSTALL_CMD,
+  MAX_WEIGHTS,
+  REGISTRY_ITEMS,
+} from "@/lib/registry-meta"
 
 const LATTE_TOKENS = [
   { name: "background", hex: "#eff1f5" },
@@ -34,6 +38,9 @@ export function RegistryShowcase() {
   const [ogSlider, setOgSlider] = React.useState(64)
   const [ogOn, setOgOn] = React.useState(true)
 
+  const glassCardItem = REGISTRY_ITEMS.find((item) => item.name === "glass-card")!
+  const glassNavItem = REGISTRY_ITEMS.find((item) => item.name === "glass-nav")!
+  const glassButtonItem = REGISTRY_ITEMS.find((item) => item.name === "glass-button")!
   const glassItem = REGISTRY_ITEMS.find((item) => item.name === "glass")!
   const maxItem = REGISTRY_ITEMS.find((item) => item.name === "max")!
   const themeItem = REGISTRY_ITEMS.find((item) => item.name === "theme")!
@@ -45,12 +52,12 @@ export function RegistryShowcase() {
     <section
       id="registry"
       aria-labelledby="registry-heading"
-      className="grid gap-6 rounded-[28px] border border-white/10 bg-card/85 p-6 text-card-foreground md:p-8"
+      className="grid gap-7 rounded-[28px] border border-white/10 bg-card/85 p-6 text-card-foreground md:p-8"
     >
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-primary">
-            Hosted shadcn/ui registry · 4 free items
+            Hosted shadcn/ui registry · {REGISTRY_ITEMS.length} free items
           </p>
           <h2
             id="registry-heading"
@@ -62,7 +69,7 @@ export function RegistryShowcase() {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/docs"
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-4 font-sans text-[13px] font-medium text-foreground transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-4 py-2 font-sans text-[13px] font-medium text-foreground transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <span>Full docs &amp; props</span>
             <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -70,369 +77,573 @@ export function RegistryShowcase() {
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        {/* 1. Glass */}
-        <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
-          <div className="space-y-3">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="font-sans text-[20px] font-semibold text-foreground">
-                    {glassItem.title}
-                  </h3>
-                  <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-                    {glassItem.type}
-                  </span>
-                </div>
-                <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
-                  {glassItem.summary}
-                </p>
-              </div>
-              <a
-                href="#scene"
-                className="inline-flex shrink-0 items-center gap-1 font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
-              >
-                <span>Live controls</span>
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </a>
-            </div>
-
-            <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#14081c] p-5">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -left-8 -top-8 size-32 rounded-full bg-[#ff3d8b]/70 blur-sm"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-10 right-6 size-36 rounded-full bg-[#2ad4c9]/65 blur-sm"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute right-2 top-2 size-24 rounded-full bg-[#ffb020]/60 blur-sm"
-              />
-              <div className="relative flex flex-wrap items-center justify-between gap-4">
-                <div className="rounded-2xl border border-white/30 bg-white/15 px-4 py-3 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_10px_28px_rgba(0,0,0,0.4)] backdrop-blur-md">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/85">
-                    Glass · GlassText · GlassStage
-                  </p>
-                  <p className="mt-1 font-sans text-[15px] font-medium text-white">
-                    Exact pen.dev glass.glsl · WebGL2 + SDF
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <a
-                    href="#scene"
-                    className="rounded-full border border-white/25 bg-black/40 px-3 py-1.5 font-sans text-[12px] font-medium text-white hover:bg-black/55"
-                  >
-                    Tune hero lens ↑
-                  </a>
-                  <Link
-                    href="/kit"
-                    className="rounded-full border border-white/25 bg-black/40 px-3 py-1.5 font-sans text-[12px] font-medium text-white hover:bg-black/55"
-                  >
-                    Open GlassStage →
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <CopyCommand
-            command={glassItem.installCommand}
-            label="Copy Glass install command"
-          />
-        </article>
-
-        {/* 2. Max */}
-        <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
-          <div className="space-y-3">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="font-sans text-[20px] font-semibold text-foreground">
-                    {maxItem.title}
-                  </h3>
-                  <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-                    {maxItem.type}
-                  </span>
-                </div>
-                <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
-                  {maxItem.summary}
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-3 rounded-xl border border-white/10 bg-card/80 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap gap-1" role="group" aria-label="Max font weights">
-                  {MAX_WEIGHTS.map((entry) => (
-                    <button
-                      key={entry.weight}
-                      type="button"
-                      aria-pressed={maxWeight === entry.weight}
-                      onClick={() => setMaxWeight(entry.weight)}
-                      className={
-                        maxWeight === entry.weight
-                          ? "rounded-md bg-primary px-2 py-1 font-mono text-[11px] font-semibold text-primary-foreground"
-                          : "rounded-md bg-white/8 px-2 py-1 font-mono text-[11px] text-muted-foreground hover:bg-white/15 hover:text-foreground"
-                      }
-                    >
-                      {entry.weight}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  aria-pressed={maxItalic}
-                  onClick={() => setMaxItalic((v) => !v)}
-                  className={
-                    maxItalic
-                      ? "rounded-md bg-accent px-2.5 py-1 font-sans text-[11px] font-semibold italic text-accent-foreground"
-                      : "rounded-md bg-white/8 px-2.5 py-1 font-sans text-[11px] italic text-muted-foreground hover:bg-white/15 hover:text-foreground"
-                  }
-                >
-                  Italic
-                </button>
-              </div>
-
-              <label className="block">
-                <span className="sr-only">Type sample text to preview Max typeface</span>
-                <input
-                  type="text"
-                  value={specimen}
-                  onChange={(e) => setSpecimen(e.target.value)}
-                  style={{
-                    fontFamily: "max, ui-sans-serif, system-ui, sans-serif",
-                    fontWeight: maxWeight,
-                    fontStyle: maxItalic ? "italic" : "normal",
-                  }}
-                  className="w-full rounded-lg border border-white/10 bg-background px-3 py-2 text-[22px] leading-snug text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                />
-              </label>
-
-              <p className="font-mono text-[11px] text-muted-foreground">
-                Weight {maxWeight} ({MAX_WEIGHTS.find((w) => w.weight === maxWeight)?.label}) ·{" "}
-                {maxItalic ? "italic" : "roman"} · 16 hosted WOFF faces
-              </p>
-            </div>
-          </div>
-
-          <CopyCommand
-            command={maxItem.installCommand}
-            label="Copy Max typeface install command"
-          />
-        </article>
-
-        {/* 3. Theme */}
-        <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
-          <div className="space-y-3">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="font-sans text-[20px] font-semibold text-foreground">
-                    {themeItem.title}
-                  </h3>
-                  <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-                    {themeItem.type}
-                  </span>
-                </div>
-                <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
-                  {themeItem.summary}
-                </p>
-              </div>
-              <div
-                className="inline-flex shrink-0 rounded-lg border border-white/15 bg-card p-0.5"
-                role="group"
-                aria-label="Preview palette mode"
-              >
-                <button
-                  type="button"
-                  aria-pressed={themeMode === "light"}
-                  onClick={() => setThemeMode("light")}
-                  className={
-                    themeMode === "light"
-                      ? "inline-flex items-center gap-1 rounded-md bg-primary px-2 py-1 font-sans text-[11px] font-medium text-primary-foreground"
-                      : "inline-flex items-center gap-1 rounded-md px-2 py-1 font-sans text-[11px] text-muted-foreground hover:text-foreground"
-                  }
-                >
-                  <Sun className="size-3.5" aria-hidden="true" />
-                  <span>Latte</span>
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={themeMode === "dark"}
-                  onClick={() => setThemeMode("dark")}
-                  className={
-                    themeMode === "dark"
-                      ? "inline-flex items-center gap-1 rounded-md bg-primary px-2 py-1 font-sans text-[11px] font-medium text-primary-foreground"
-                      : "inline-flex items-center gap-1 rounded-md px-2 py-1 font-sans text-[11px] text-muted-foreground hover:text-foreground"
-                  }
-                >
-                  <Moon className="size-3.5" aria-hidden="true" />
-                  <span>Mocha</span>
-                </button>
-              </div>
-            </div>
-
-            <div
-              className="rounded-xl border p-4 transition-colors"
-              style={{
-                backgroundColor: themeMode === "light" ? "#eff1f5" : "#1e1e2e",
-                color: themeMode === "light" ? "#4c4f69" : "#cdd6f4",
-                borderColor: themeMode === "light" ? "#bcc0cc" : "#45475a",
-              }}
+      {/* Band 1: Drop-in Free Glass Primitives (3-col balanced grid, zero extra WebGL contexts) */}
+      <div className="grid gap-4">
+        <div className="flex flex-col gap-3 rounded-2xl border border-primary/20 bg-background/60 p-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h3 className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-foreground">
+              Free Glass Primitives
+            </h3>
+            <span className="rounded-full border border-[#a6e3a1]/30 bg-[#a6e3a1]/15 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#a6e3a1]">
+              Auto-installs glass
+            </span>
+            <a
+              href="#primitives"
+              className="font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-                <p className="font-sans text-[15px] font-semibold">
-                  {themeMode === "light" ? "Catppuccin Latte (light)" : "Catppuccin Mocha (dark)"}
-                </p>
-                <span
-                  className="rounded-md px-2.5 py-1 font-mono text-[11px] font-medium"
-                  style={{
-                    backgroundColor: themeMode === "light" ? "#1e66f5" : "#89b4fa",
-                    color: themeMode === "light" ? "#eff1f5" : "#11111b",
-                  }}
+              Try live WebGL stage ↑
+            </a>
+          </div>
+          <CopyCommand
+            command={ALL_PRIMITIVES_INSTALL_CMD}
+            compact
+            label="Copy install command for all 3 free glass primitives"
+            className="w-full lg:max-w-[540px]"
+          />
+        </div>
+
+        <div className="grid gap-5 lg:grid-cols-3">
+          {/* GlassCard */}
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-sans text-[19px] font-semibold text-foreground">
+                      {glassCardItem.title}
+                    </h4>
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      {glassCardItem.type}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
+                    {glassCardItem.summary}
+                  </p>
+                </div>
+                <Link
+                  href="/docs#item-glass-card"
+                  className="inline-flex shrink-0 items-center gap-1 font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
                 >
-                  φ = 1.618 scale
-                </span>
+                  <span>Docs</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
               </div>
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-                {tokens.map((token) => (
-                  <div
-                    key={token.name}
-                    className="rounded-lg border p-2"
+
+              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-[#3b1757] via-[#1c3252] to-[#0f292e] p-4">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-4 -top-6 size-24 rounded-full bg-[#ff3d8b]/55 blur-sm"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-6 left-4 size-24 rounded-full bg-[#2ad4c9]/50 blur-sm"
+                />
+                <div className="relative rounded-2xl border border-white/25 bg-black/55 p-3.5 text-white shadow-lg backdrop-blur-md">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-sans text-[14px] font-semibold">GlassCard</span>
+                    <span className="rounded-full border border-white/20 bg-white/10 px-2 py-0.5 font-mono text-[10px]">
+                      4 tones
+                    </span>
+                  </div>
+                  <p className="mt-1 font-sans text-[12px] leading-snug text-white/85">
+                    Header, title, description, action, content &amp; footer slots.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <CopyCommand
+              command={glassCardItem.installCommand}
+              label="Copy Glass Card install command"
+            />
+          </article>
+
+          {/* GlassNav */}
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-sans text-[19px] font-semibold text-foreground">
+                      {glassNavItem.title}
+                    </h4>
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      {glassNavItem.type}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
+                    {glassNavItem.summary}
+                  </p>
+                </div>
+                <Link
+                  href="/docs#item-glass-nav"
+                  className="inline-flex shrink-0 items-center gap-1 font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  <span>Docs</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-r from-[#1a2744] via-[#2b1a44] to-[#12353d] p-4">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -left-4 top-0 size-24 rounded-full bg-[#ffb020]/50 blur-sm"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-6 right-4 size-24 rounded-full bg-[#7c3aed]/55 blur-sm"
+                />
+                <div className="relative flex items-center justify-between gap-2 rounded-full border border-white/25 bg-black/55 px-3 py-2 text-white shadow-lg backdrop-blur-md">
+                  <span className="font-sans text-[12px] font-semibold">twelveux</span>
+                  <div className="flex items-center gap-1 font-sans text-[11px]">
+                    <span className="rounded-full bg-white/15 px-2 py-0.5 font-semibold">Home</span>
+                    <span className="px-1.5 text-white/80">Docs</span>
+                  </div>
+                  <span className="rounded-full bg-primary/90 px-2.5 py-0.5 font-sans text-[11px] font-semibold text-primary-foreground">
+                    Start
+                  </span>
+                </div>
+                <p className="relative mt-2.5 font-mono text-[10px] text-white/80">
+                  sticky · aria-current · asChild · 3 tones
+                </p>
+              </div>
+            </div>
+
+            <CopyCommand
+              command={glassNavItem.installCommand}
+              label="Copy Glass Nav install command"
+            />
+          </article>
+
+          {/* GlassButton */}
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-sans text-[19px] font-semibold text-foreground">
+                      {glassButtonItem.title}
+                    </h4>
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      {glassButtonItem.type}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
+                    {glassButtonItem.summary}
+                  </p>
+                </div>
+                <Link
+                  href="/docs#item-glass-button"
+                  className="inline-flex shrink-0 items-center gap-1 font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  <span>Docs</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-tr from-[#131929] via-[#2b1742] to-[#0f383a] p-4">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-6 -top-5 size-24 rounded-full bg-[#2ad4c9]/50 blur-sm"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-6 right-4 size-24 rounded-full bg-[#ff3d8b]/50 blur-sm"
+                />
+                <div className="relative flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center rounded-xl border border-white/30 bg-primary/90 px-3 py-1.5 font-sans text-[12px] font-semibold text-primary-foreground shadow backdrop-blur-md">
+                    Primary
+                  </span>
+                  <span className="inline-flex items-center rounded-full border border-white/25 bg-black/50 px-3 py-1.5 font-sans text-[12px] font-semibold text-white shadow backdrop-blur-md">
+                    Default
+                  </span>
+                  <span className="inline-flex items-center rounded-lg border border-white/50 bg-black/35 px-3 py-1.5 font-sans text-[12px] font-semibold text-white shadow backdrop-blur-md">
+                    Outline
+                  </span>
+                </div>
+                <p className="relative mt-2.5 font-mono text-[10px] text-white/80">
+                  4 variants · 4 sizes · matching SDF radius
+                </p>
+              </div>
+            </div>
+
+            <CopyCommand
+              command={glassButtonItem.installCommand}
+              label="Copy Glass Button install command"
+            />
+          </article>
+        </div>
+      </div>
+
+      {/* Band 2: Core Engine, Type, Theme & Kit (2x2 balanced grid) */}
+      <div className="grid gap-4">
+        <h3 className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          Core Engine, Typeface, Theme &amp; Kit
+        </h3>
+        <div className="grid gap-5 lg:grid-cols-2">
+          {/* 1. Glass */}
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-sans text-[20px] font-semibold text-foreground">
+                      {glassItem.title}
+                    </h4>
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      {glassItem.type}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
+                    {glassItem.summary}
+                  </p>
+                </div>
+                <a
+                  href="#scene"
+                  className="inline-flex shrink-0 items-center gap-1 font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  <span>Live controls</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </a>
+              </div>
+
+              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#14081c] p-5">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -left-8 -top-8 size-32 rounded-full bg-[#ff3d8b]/70 blur-sm"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-10 right-6 size-36 rounded-full bg-[#2ad4c9]/65 blur-sm"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-2 top-2 size-24 rounded-full bg-[#ffb020]/60 blur-sm"
+                />
+                <div className="relative flex flex-wrap items-center justify-between gap-4">
+                  <div className="rounded-2xl border border-white/30 bg-black/50 px-4 py-3 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_10px_28px_rgba(0,0,0,0.4)] backdrop-blur-md">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/85">
+                      Glass · GlassText · GlassStage
+                    </p>
+                    <p className="mt-1 font-sans text-[15px] font-medium text-white">
+                      Exact pen.dev glass.glsl · WebGL2 + SDF
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <a
+                      href="#scene"
+                      className="rounded-full border border-white/25 bg-black/50 px-3 py-1.5 font-sans text-[12px] font-medium text-white hover:bg-black/65"
+                    >
+                      Tune hero lens ↑
+                    </a>
+                    <Link
+                      href="/kit"
+                      className="rounded-full border border-white/25 bg-black/50 px-3 py-1.5 font-sans text-[12px] font-medium text-white hover:bg-black/65"
+                    >
+                      Open GlassStage →
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <CopyCommand
+              command={glassItem.installCommand}
+              label="Copy Glass install command"
+            />
+          </article>
+
+          {/* 2. Max */}
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-sans text-[20px] font-semibold text-foreground">
+                      {maxItem.title}
+                    </h4>
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      {maxItem.type}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
+                    {maxItem.summary}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-3 rounded-xl border border-white/10 bg-card/80 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap gap-1" role="group" aria-label="Max font weights">
+                    {MAX_WEIGHTS.map((entry) => (
+                      <button
+                        key={entry.weight}
+                        type="button"
+                        aria-pressed={maxWeight === entry.weight}
+                        onClick={() => setMaxWeight(entry.weight)}
+                        className={
+                          maxWeight === entry.weight
+                            ? "rounded-md bg-primary px-2 py-1 font-mono text-[11px] font-semibold text-primary-foreground forced-colors:underline"
+                            : "rounded-md bg-white/8 px-2 py-1 font-mono text-[11px] text-muted-foreground hover:bg-white/15 hover:text-foreground"
+                        }
+                      >
+                        {entry.weight}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    aria-pressed={maxItalic}
+                    onClick={() => setMaxItalic((v) => !v)}
+                    className={
+                      maxItalic
+                        ? "rounded-md bg-accent px-2.5 py-1 font-sans text-[11px] font-semibold italic text-accent-foreground forced-colors:underline"
+                        : "rounded-md bg-white/8 px-2.5 py-1 font-sans text-[11px] italic text-muted-foreground hover:bg-white/15 hover:text-foreground"
+                    }
+                  >
+                    Italic
+                  </button>
+                </div>
+
+                <label className="block">
+                  <span className="sr-only">Type sample text to preview Max typeface</span>
+                  <input
+                    type="text"
+                    value={specimen}
+                    onChange={(e) => setSpecimen(e.target.value)}
                     style={{
-                      backgroundColor: themeMode === "light" ? "#e6e9ef" : "#181825",
-                      borderColor: themeMode === "light" ? "#bcc0cc" : "#45475a",
+                      fontFamily: "max, ui-sans-serif, system-ui, sans-serif",
+                      fontWeight: maxWeight,
+                      fontStyle: maxItalic ? "italic" : "normal",
+                    }}
+                    className="w-full rounded-lg border border-white/10 bg-background px-3 py-2 text-[22px] leading-snug text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  />
+                </label>
+
+                <p className="font-mono text-[11px] text-muted-foreground">
+                  Weight {maxWeight} ({MAX_WEIGHTS.find((w) => w.weight === maxWeight)?.label}) ·{" "}
+                  {maxItalic ? "italic" : "roman"} · 16 hosted WOFF faces
+                </p>
+              </div>
+            </div>
+
+            <CopyCommand
+              command={maxItem.installCommand}
+              label="Copy Max typeface install command"
+            />
+          </article>
+
+          {/* 3. Theme */}
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-sans text-[20px] font-semibold text-foreground">
+                      {themeItem.title}
+                    </h4>
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      {themeItem.type}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
+                    {themeItem.summary}
+                  </p>
+                </div>
+                <div
+                  className="inline-flex shrink-0 rounded-lg border border-white/15 bg-card p-0.5"
+                  role="group"
+                  aria-label="Preview palette mode"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={themeMode === "light"}
+                    onClick={() => setThemeMode("light")}
+                    className={
+                      themeMode === "light"
+                        ? "inline-flex items-center gap-1 rounded-md bg-primary px-2 py-1 font-sans text-[11px] font-medium text-primary-foreground forced-colors:underline"
+                        : "inline-flex items-center gap-1 rounded-md px-2 py-1 font-sans text-[11px] text-muted-foreground hover:text-foreground"
+                    }
+                  >
+                    <Sun className="size-3.5" aria-hidden="true" />
+                    <span>Latte</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={themeMode === "dark"}
+                    onClick={() => setThemeMode("dark")}
+                    className={
+                      themeMode === "dark"
+                        ? "inline-flex items-center gap-1 rounded-md bg-primary px-2 py-1 font-sans text-[11px] font-medium text-primary-foreground forced-colors:underline"
+                        : "inline-flex items-center gap-1 rounded-md px-2 py-1 font-sans text-[11px] text-muted-foreground hover:text-foreground"
+                    }
+                  >
+                    <Moon className="size-3.5" aria-hidden="true" />
+                    <span>Mocha</span>
+                  </button>
+                </div>
+              </div>
+
+              <div
+                className="rounded-xl border p-4 transition-colors"
+                style={{
+                  backgroundColor: themeMode === "light" ? "#eff1f5" : "#1e1e2e",
+                  color: themeMode === "light" ? "#4c4f69" : "#cdd6f4",
+                  borderColor: themeMode === "light" ? "#bcc0cc" : "#45475a",
+                }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
+                  <p className="font-sans text-[15px] font-semibold">
+                    {themeMode === "light" ? "Catppuccin Latte (light)" : "Catppuccin Mocha (dark)"}
+                  </p>
+                  <span
+                    className="rounded-md px-2.5 py-1 font-mono text-[11px] font-medium"
+                    style={{
+                      backgroundColor: themeMode === "light" ? "#1e66f5" : "#89b4fa",
+                      color: themeMode === "light" ? "#eff1f5" : "#11111b",
                     }}
                   >
+                    φ = 1.618 scale
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                  {tokens.map((token) => (
                     <div
-                      className="h-6 w-full rounded"
-                      style={{ backgroundColor: token.hex }}
-                      aria-hidden="true"
-                    />
-                    <p className="mt-1.5 truncate font-mono text-[10px] font-medium">
-                      {token.name}
-                    </p>
-                    <p className="font-mono text-[9px] opacity-75">{token.hex}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <CopyCommand
-            command={themeItem.installCommand}
-            label="Copy twelveux theme install command"
-          />
-        </article>
-
-        {/* 4. OG & Glass Kit */}
-        <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
-          <div className="space-y-3">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="font-sans text-[20px] font-semibold text-foreground">
-                    {ogItem.title}
-                  </h3>
-                  <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-                    {ogItem.type}
-                  </span>
-                </div>
-                <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
-                  {ogItem.summary}
-                </p>
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <Link
-                  href="/og"
-                  className="font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
-                >
-                  /og
-                </Link>
-                <span className="text-muted-foreground" aria-hidden="true">
-                  ·
-                </span>
-                <Link
-                  href="/kit"
-                  className="font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
-                >
-                  /kit
-                </Link>
-              </div>
-            </div>
-
-            <div className="space-y-3 rounded-xl border border-white/15 bg-gradient-to-b from-[#30333a] to-[#17181c] p-4 text-[#d8d8d8]">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setOgOn((v) => !v)}
-                  aria-pressed={ogOn}
-                  className="h-8 rounded-md border border-[#b8b8b8] bg-gradient-to-b from-white to-[#e6e6e6] px-3 font-sans text-[12px] font-medium text-[#222] shadow-sm hover:text-[#e2187a]"
-                >
-                  {ogOn ? "active · on" : "classic · off"}
-                </button>
-                <div className="flex flex-1 items-center gap-2">
-                  <label className="sr-only" htmlFor="og-preview-slider">
-                    OG kit preview slider
-                  </label>
-                  <input
-                    id="og-preview-slider"
-                    type="range"
-                    min={0}
-                    max={100}
-                    value={ogSlider}
-                    onChange={(e) => setOgSlider(Number(e.target.value))}
-                    className="h-6 w-full accent-[#14b7e6]"
-                  />
-                  <span className="w-8 rounded bg-white px-1.5 py-0.5 text-center font-mono text-[11px] text-[#222]">
-                    {ogSlider}
-                  </span>
-                </div>
-              </div>
-
-              <div className="overflow-hidden rounded-md border border-black/40 bg-white text-[#222] shadow">
-                <div className="flex bg-[#1b1c1f]" role="tablist" aria-label="OG preview tabs">
-                  {(["Tab 01", "Tab 02", "Tab 03"] as const).map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      role="tab"
-                      aria-selected={ogTab === item}
-                      onClick={() => setOgTab(item)}
-                      className={
-                        ogTab === item
-                          ? "bg-white px-3 py-1.5 font-sans text-[12px] font-medium text-[#222]"
-                          : "px-3 py-1.5 font-sans text-[12px] text-[#d8d8d8] hover:text-white"
-                      }
+                      key={token.name}
+                      className="rounded-lg border p-2"
+                      style={{
+                        backgroundColor: themeMode === "light" ? "#e6e9ef" : "#181825",
+                        borderColor: themeMode === "light" ? "#bcc0cc" : "#45475a",
+                      }}
                     >
-                      {item}
-                    </button>
+                      <div
+                        className="h-6 w-full rounded"
+                        style={{ backgroundColor: token.hex }}
+                        aria-hidden="true"
+                      />
+                      <p className="mt-1.5 truncate font-mono text-[10px] font-medium">
+                        {token.name}
+                      </p>
+                      <p className="font-mono text-[9px] opacity-75">{token.hex}</p>
+                    </div>
                   ))}
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 font-sans text-[12px]" role="tabpanel">
-                  <span>
-                    {ogTab === "Tab 01" && "2009–2012 beveled controls + calendar + accordions."}
-                    {ogTab === "Tab 02" && "Auto-installs Glass for the live /kit GlassStage skin."}
-                    {ogTab === "Tab 03" && "Works standalone in Next.js App Router or Vite."}
-                  </span>
+              </div>
+            </div>
+
+            <CopyCommand
+              command={themeItem.installCommand}
+              label="Copy twelveux theme install command"
+            />
+          </article>
+
+          {/* 4. OG & Glass Kit */}
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-sans text-[20px] font-semibold text-foreground">
+                      {ogItem.title}
+                    </h4>
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      {ogItem.type}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
+                    {ogItem.summary}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
                   <Link
                     href="/og"
-                    className="font-medium text-[#1468b8] underline-offset-4 hover:underline"
+                    className="font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
                   >
-                    Launch full showcase →
+                    /og
+                  </Link>
+                  <span className="text-muted-foreground" aria-hidden="true">
+                    ·
+                  </span>
+                  <Link
+                    href="/kit"
+                    className="font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    /kit
                   </Link>
                 </div>
               </div>
-            </div>
-          </div>
 
-          <CopyCommand
-            command={ogItem.installCommand}
-            label="Copy OG showcase install command"
-          />
-        </article>
+              <div className="space-y-3 rounded-xl border border-white/15 bg-gradient-to-b from-[#30333a] to-[#17181c] p-4 text-[#d8d8d8]">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setOgOn((v) => !v)}
+                    aria-pressed={ogOn}
+                    className="min-h-8 rounded-md border border-[#b8b8b8] bg-gradient-to-b from-white to-[#e6e6e6] px-3 py-1 font-sans text-[12px] font-medium text-[#222] shadow-sm hover:text-[#e2187a]"
+                  >
+                    {ogOn ? "active · on" : "classic · off"}
+                  </button>
+                  <div className="flex flex-1 items-center gap-2">
+                    <label className="sr-only" htmlFor="og-preview-slider">
+                      OG kit preview slider
+                    </label>
+                    <input
+                      id="og-preview-slider"
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={ogSlider}
+                      onChange={(e) => setOgSlider(Number(e.target.value))}
+                      className="h-6 w-full accent-[#14b7e6]"
+                    />
+                    <span className="w-8 rounded bg-white px-1.5 py-0.5 text-center font-mono text-[11px] text-[#222]">
+                      {ogSlider}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="overflow-hidden rounded-md border border-black/40 bg-white text-[#222] shadow">
+                  <div className="flex bg-[#1b1c1f]" role="tablist" aria-label="OG preview tabs">
+                    {(["Tab 01", "Tab 02", "Tab 03"] as const).map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        role="tab"
+                        aria-selected={ogTab === item}
+                        onClick={() => setOgTab(item)}
+                        className={
+                          ogTab === item
+                            ? "bg-white px-3 py-1.5 font-sans text-[12px] font-medium text-[#222]"
+                            : "px-3 py-1.5 font-sans text-[12px] text-[#d8d8d8] hover:text-white"
+                        }
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 font-sans text-[12px]" role="tabpanel">
+                    <span>
+                      {ogTab === "Tab 01" && "2009–2012 beveled controls + calendar + accordions."}
+                      {ogTab === "Tab 02" && "Auto-installs Glass for the live /kit GlassStage skin."}
+                      {ogTab === "Tab 03" && "Works standalone in Next.js App Router or Vite."}
+                    </span>
+                    <Link
+                      href="/og"
+                      className="font-medium text-[#1468b8] underline-offset-4 hover:underline"
+                    >
+                      Launch full showcase →
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <CopyCommand
+              command={ogItem.installCommand}
+              label="Copy OG showcase install command"
+            />
+          </article>
+        </div>
       </div>
     </section>
   )

@@ -39,11 +39,11 @@ export default function OpenGraphImage() {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ fontSize: 78, fontWeight: 700, lineHeight: 1.05, color: "#ffffff" }}>
-            Glass, Max, Theme &amp; OG
+          <div style={{ fontSize: 72, fontWeight: 700, lineHeight: 1.05, color: "#ffffff" }}>
+            Glass Primitives, Max &amp; Theme
           </div>
-          <div style={{ fontSize: 30, color: "#a6adc8", maxWidth: 940 }}>
-            pen.dev WebGL liquid glass, hosted Max typeface, Catppuccin phi theme, and OG chrome — installable in one command.
+          <div style={{ fontSize: 28, color: "#a6adc8", maxWidth: 960 }}>
+            pen.dev WebGL liquid Glass, GlassCard, GlassNav, GlassButton, hosted Max typeface, Catppuccin phi theme, and OG chrome — installable in one command.
           </div>
         </div>
 

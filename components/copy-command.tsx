@@ -5,19 +5,7 @@ import { Check, Copy } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-type CopyCommandProps = {
-  command: string
-  label?: string
-  compact?: boolean
-  className?: string
-}
-
-export function CopyCommand({
-  command,
-  label,
-  compact = false,
-  className,
-}: CopyCommandProps) {
+function useCopyText(text: string) {
   const [copied, setCopied] = React.useState(false)
   const timerRef = React.useRef<number | null>(null)
 
@@ -27,13 +15,13 @@ export function CopyCommand({
     }
   }, [])
 
-  async function handleCopy() {
+  async function copy() {
     try {
-      await navigator.clipboard.writeText(command)
+      await navigator.clipboard.writeText(text)
       setCopied(true)
     } catch {
       const input = document.createElement("textarea")
-      input.value = command
+      input.value = text
       input.setAttribute("readonly", "")
       input.style.position = "absolute"
       input.style.left = "-9999px"
@@ -49,6 +37,24 @@ export function CopyCommand({
     if (timerRef.current !== null) window.clearTimeout(timerRef.current)
     timerRef.current = window.setTimeout(() => setCopied(false), 1800)
   }
+
+  return { copied, copy }
+}
+
+type CopyCommandProps = {
+  command: string
+  label?: string
+  compact?: boolean
+  className?: string
+}
+
+export function CopyCommand({
+  command,
+  label,
+  compact = false,
+  className,
+}: CopyCommandProps) {
+  const { copied, copy } = useCopyText(command)
 
   return (
     <div
@@ -68,7 +74,7 @@ export function CopyCommand({
       </code>
       <button
         type="button"
-        onClick={() => void handleCopy()}
+        onClick={() => void copy()}
         aria-label={label ?? `Copy command: ${command}`}
         className={cn(
           "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-sans text-[11px] font-medium text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
@@ -91,5 +97,52 @@ export function CopyCommand({
         {copied ? "Copied to clipboard" : ""}
       </span>
     </div>
+  )
+}
+
+type CopySnippetButtonProps = {
+  snippet: string
+  label?: string
+  buttonText?: string
+  copiedText?: string
+  className?: string
+}
+
+export function CopySnippetButton({
+  snippet,
+  label = "Copy code snippet",
+  buttonText = "Copy",
+  copiedText = "Copied",
+  className,
+}: CopySnippetButtonProps) {
+  const { copied, copy } = useCopyText(snippet)
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={label}
+        onClick={() => void copy()}
+        className={cn(
+          "inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1 font-sans text-[12px] font-medium text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+          className
+        )}
+      >
+        {copied ? (
+          <>
+            <Check className="size-3.5 text-[#a6e3a1]" aria-hidden="true" />
+            <span>{copiedText}</span>
+          </>
+        ) : (
+          <>
+            <Copy className="size-3.5" aria-hidden="true" />
+            <span>{buttonText}</span>
+          </>
+        )}
+      </button>
+      <span className="sr-only" role="status" aria-live="polite">
+        {copied ? `${copiedText} to clipboard` : ""}
+      </span>
+    </>
   )
 }

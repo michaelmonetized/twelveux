@@ -12,6 +12,7 @@ export type GlassProps = React.ComponentProps<"div"> & Partial<GlassSettings>
 export { GLASS_DEFAULTS } from "./defaults"
 
 export function Glass({
+  ref,
   className,
   children,
   ior = GLASS_DEFAULTS.ior,
@@ -30,6 +31,24 @@ export function Glass({
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const active = useGlassVisibility(rootRef)
   const [fallback, setFallback] = React.useState(false)
+
+  const setRootRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      rootRef.current = node
+      if (typeof ref === "function") {
+        const cleanup = ref(node)
+        if (typeof cleanup === "function") {
+          return () => {
+            rootRef.current = null
+            cleanup()
+          }
+        }
+      } else if (ref) {
+        ref.current = node
+      }
+    },
+    [ref]
+  )
 
   const settings = {
     ior,
@@ -51,7 +70,8 @@ export function Glass({
 
   return (
     <div
-      ref={rootRef}
+      {...props}
+      ref={setRootRef}
       data-slot="glass"
       data-glass-fallback={fallback ? "true" : undefined}
       className={cn(
@@ -59,13 +79,15 @@ export function Glass({
         fallback && "border border-white/25 bg-white/15 backdrop-blur-md",
         className
       )}
-      {...props}
     >
       {active ? (
         <canvas
           ref={canvasRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 block size-full"
+          className={cn(
+            "pointer-events-none absolute inset-0 block size-full forced-colors:hidden",
+            fallback && "hidden"
+          )}
         />
       ) : null}
       {children != null ? <div className="relative z-10 h-full w-full">{children}</div> : null}

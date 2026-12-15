@@ -2,13 +2,40 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Check, Copy } from "lucide-react";
 
-import { CopyCommand } from "@/components/copy-command";
+import { CopyCommand, CopySnippetButton } from "@/components/copy-command";
 import { RegistryShowcase } from "@/components/registry-showcase";
 import { WaitlistSection } from "@/components/waitlist-section";
-import { REGISTRY_INDEX_URL, REPO_URL, SITE_URL } from "@/lib/registry-meta";
-import { Button } from "@/registry/new-york/ui/button";
+import {
+  ALL_PRIMITIVES_INSTALL_CMD,
+  REGISTRY_INDEX_URL,
+  REGISTRY_ITEMS,
+  REPO_URL,
+  SITE_URL,
+} from "@/lib/registry-meta";
+import {
+  GlassButton,
+  type GlassButtonRadius,
+  type GlassButtonVariant,
+} from "@/registry/twelveux/glass-button";
+import {
+  GlassCard,
+  GlassCardAction,
+  GlassCardContent,
+  GlassCardDescription,
+  GlassCardFooter,
+  GlassCardHeader,
+  GlassCardTitle,
+  type GlassCardTone,
+} from "@/registry/twelveux/glass-card";
+import {
+  GlassNav,
+  GlassNavActions,
+  GlassNavBrand,
+  GlassNavLink,
+  GlassNavLinks,
+  type GlassNavTone,
+} from "@/registry/twelveux/glass-nav";
 import {
   GLASS_DEFAULTS,
   GLASS_TEXT_DEFAULTS,
@@ -43,7 +70,7 @@ export function Playground({ waitlistEnabled }: { waitlistEnabled: boolean }) {
   });
 
   return (
-    <div id="top" className="overflow-x-hidden text-[#f7f1e8] pb-[env(safe-area-inset-bottom)]">
+    <div id="top" className="overflow-x-clip text-[#f7f1e8] pb-[env(safe-area-inset-bottom)]">
       <img
         data-glass-scene
         src="/scene.jpg"
@@ -67,6 +94,9 @@ export function Playground({ waitlistEnabled }: { waitlistEnabled: boolean }) {
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <nav aria-label="Primary" className="flex flex-wrap items-center gap-x-4 gap-y-1 font-sans text-[13px]">
+              <a href="#primitives" className="text-muted-foreground hover:text-foreground">
+                Primitives
+              </a>
               <a href="#registry" className="text-muted-foreground hover:text-foreground">
                 Registry
               </a>
@@ -104,7 +134,7 @@ export function Playground({ waitlistEnabled }: { waitlistEnabled: boolean }) {
                     Glass &amp; the twelveux registry
                   </h1>
                   <p className="mt-1 max-w-2xl font-sans text-[14px] leading-relaxed text-white/75">
-                    Real pen.dev WebGL liquid glass, Max typeface, Catppuccin phi theme, and OG chrome — installable with{" "}
+                    Real pen.dev WebGL liquid glass, drop-in GlassCard / GlassNav / GlassButton primitives, Max typeface, and Catppuccin phi theme — installable with{" "}
                     <code className="font-mono text-[12px] text-white/95">shadcn add</code>.
                   </p>
                 </div>
@@ -112,7 +142,7 @@ export function Playground({ waitlistEnabled }: { waitlistEnabled: boolean }) {
                   href="#registry"
                   className="inline-flex w-fit items-center rounded-full border border-white/15 bg-white/8 px-3.5 py-1.5 font-sans text-[12px] font-medium text-white hover:bg-white/15"
                 >
-                  Browse all 4 items ↓
+                  Browse all {REGISTRY_ITEMS.length} items ↓
                 </a>
               </div>
 
@@ -131,7 +161,7 @@ export function Playground({ waitlistEnabled }: { waitlistEnabled: boolean }) {
               )}
             />
 
-            <ComponentsOnPhoto />
+            <PrimitivesShowcase />
 
             <RegistryShowcase />
           </div>
@@ -148,7 +178,7 @@ export function Playground({ waitlistEnabled }: { waitlistEnabled: boolean }) {
 
       <footer className="relative z-10 bg-background">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-white/10 px-4 py-6 font-sans text-[12px] leading-relaxed text-muted-foreground md:px-6">
-          <p>twelveux — hosted shadcn/ui registry (Glass, Max, Theme, OG)</p>
+          <p>twelveux — hosted shadcn/ui registry (Glass primitives, Max, Theme, OG)</p>
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/docs" className="hover:text-foreground">
               Docs
@@ -220,104 +250,40 @@ function Scene({ settings }: { settings: GlassSettings }) {
       </p>
 
       <Glass
-        className="absolute left-1/2 top-[28%] size-[min(52vw,220px)] -translate-x-1/2 rounded-full shadow-[0_18px_48px_-6px_#00000055] md:left-[72px] md:top-[230px] md:size-[320px] md:translate-x-0"
+        className="absolute left-1/2 top-[24%] size-[min(48vw,200px)] -translate-x-1/2 rounded-full shadow-[0_18px_48px_-6px_#00000055] md:left-[72px] md:top-[230px] md:size-[320px] md:translate-x-0"
         {...settings}
       />
 
-      <Glass
-        className="absolute inset-x-3 bottom-3 h-auto w-auto rounded-[28px] p-4 shadow-[0_22px_56px_-8px_#00000055] md:inset-auto md:right-[72px] md:top-[220px] md:h-[360px] md:w-[420px] md:rounded-[36px] md:p-8"
-        blur={2.2}
+      <GlassCard
+        tone="dark"
         edgeWidth={80}
-        ior={1.85}
-        split={0.08}
+        className="absolute inset-x-3 bottom-3 h-auto w-auto rounded-[24px] md:inset-auto md:right-[72px] md:top-[220px] md:h-[360px] md:w-[420px] md:rounded-[36px]"
+        contentClassName="gap-2.5 p-4 md:justify-between md:gap-4 md:p-7"
       >
-        <div className="flex flex-col gap-2 rounded-[20px] bg-black/35 p-3 text-white backdrop-blur-[2px] md:h-full md:justify-between md:gap-0 md:p-5">
+        <GlassCardHeader className="gap-1.5">
           <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-white/85 md:text-[12px]">
-            NEW MATERIAL
+            NEW MATERIAL · GLASS CARD
           </p>
-          <div>
-            <h2 className="font-sans text-[22px] font-medium leading-tight text-white md:text-[34px]">
-              It sits on everything.
-            </h2>
-            <p className="mt-1.5 max-w-[32ch] font-sans text-[13px] leading-relaxed text-white/85 md:mt-3 md:text-[15px]">
-              Official glass.glsl wrapper with the exact circle defaults. Move your pointer to shift the specular light.
-            </p>
-          </div>
-          <a
-            href="#registry"
-            className="mt-1 inline-flex w-fit rounded-full bg-white px-3.5 py-1.5 font-sans text-[12px] font-semibold text-[#0b1020] transition-opacity hover:opacity-90 md:mt-0 md:px-4 md:py-2 md:text-[13px]"
+          <GlassCardTitle
+            as="h2"
+            className="text-[20px] font-medium leading-tight text-white md:text-[32px]"
           >
-            Install via shadcn
+            It sits on everything.
+          </GlassCardTitle>
+          <GlassCardDescription className="max-w-[32ch] text-[13px] md:text-[15px]">
+            Official glass.glsl wrapper with composable Card, Nav, and Button primitives. Move your pointer to shift specular light.
+          </GlassCardDescription>
+        </GlassCardHeader>
+        <GlassCardFooter>
+          <a
+            href="#primitives"
+            className="inline-flex w-fit items-center rounded-full bg-white px-3.5 py-1.5 font-sans text-[12px] font-semibold text-[#0b1020] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:px-4 md:py-2 md:text-[13px]"
+          >
+            Try Glass Primitives ↓
           </a>
-        </div>
-      </Glass>
+        </GlassCardFooter>
+      </GlassCard>
     </section>
-  );
-}
-
-function CopyJsxButton({
-  snippet,
-  label = "Copy JSX snippet",
-}: {
-  snippet: string;
-  label?: string;
-}) {
-  const [copied, setCopied] = React.useState(false);
-  const timerRef = React.useRef<number | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(snippet);
-      setCopied(true);
-    } catch {
-      const input = document.createElement("textarea");
-      input.value = snippet;
-      input.setAttribute("readonly", "");
-      input.style.position = "absolute";
-      input.style.left = "-9999px";
-      document.body.appendChild(input);
-      input.select();
-      try {
-        document.execCommand("copy");
-        setCopied(true);
-      } finally {
-        document.body.removeChild(input);
-      }
-    }
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => setCopied(false), 1800);
-  }
-
-  return (
-    <>
-      <button
-        type="button"
-        aria-label={label}
-        onClick={() => void handleCopy()}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1 font-sans text-[12px] font-medium text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      >
-        {copied ? (
-          <>
-            <Check className="size-3.5 text-[#a6e3a1]" aria-hidden="true" />
-            <span>Copied JSX</span>
-          </>
-        ) : (
-          <>
-            <Copy className="size-3.5" aria-hidden="true" />
-            <span>Copy JSX</span>
-          </>
-        )}
-      </button>
-      <span className="sr-only" role="status" aria-live="polite">
-        {copied ? "Copied JSX to clipboard" : ""}
-      </span>
-    </>
   );
 }
 
@@ -374,7 +340,12 @@ function Controls({
           </h2>
           <div className="flex items-center gap-4">
             {jsxSnippet ? (
-              <CopyJsxButton snippet={jsxSnippet} label="Copy Glass JSX snippet" />
+              <CopySnippetButton
+                snippet={jsxSnippet}
+                label="Copy Glass JSX snippet"
+                buttonText="Copy JSX"
+                copiedText="Copied JSX"
+              />
             ) : null}
             <button
               type="button"
@@ -418,116 +389,323 @@ function Controls({
   );
 }
 
-function ComponentsOnPhoto() {
+type DemoTab = "Overview" | "Tokens" | "Install";
+type InstallTarget = "all" | "glass-card" | "glass-nav" | "glass-button";
+
+const PRIMITIVE_TAB_COPY: Record<
+  DemoTab,
+  { eyebrow: string; title: string; body: string; badge: string }
+> = {
+  Overview: {
+    eyebrow: "GLASS CARD · GLASS NAV · GLASS BUTTON",
+    title: "Drop-in liquid glass primitives.",
+    body: "Tuned optical presets, WCAG AA contrast scrims, and full keyboard/fallback safety built directly on Glass.",
+    badge: "3 free items",
+  },
+  Tokens: {
+    eyebrow: "THEME-AWARE SURFACES",
+    title: "Adapts to Latte, Mocha, or default shadcn.",
+    body: "Switch tone to surface to inherit --card and --border tokens, or keep dark/light scrims over photography.",
+    badge: "Tailwind v4",
+  },
+  Install: {
+    eyebrow: "ZERO-CONFIG SHADCN CLI",
+    title: "One command auto-installs glass + dependencies.",
+    body: "Install GlassCard, GlassNav, or GlassButton independently — every primitive brings in the WebGL glass engine automatically.",
+    badge: "shadcn add",
+  },
+};
+
+const INSTALL_COMMANDS: Record<InstallTarget, { label: string; command: string }> = {
+  all: { label: "All 3", command: ALL_PRIMITIVES_INSTALL_CMD },
+  "glass-card": {
+    label: "GlassCard",
+    command: `npx shadcn@latest add ${SITE_URL}/r/glass-card.json`,
+  },
+  "glass-nav": {
+    label: "GlassNav",
+    command: `npx shadcn@latest add ${SITE_URL}/r/glass-nav.json`,
+  },
+  "glass-button": {
+    label: "GlassButton",
+    command: `npx shadcn@latest add ${SITE_URL}/r/glass-button.json`,
+  },
+};
+
+function PrimitivesShowcase() {
+  const [activeTab, setActiveTab] = React.useState<DemoTab>("Overview");
+  const [cardTone, setCardTone] = React.useState<GlassCardTone>("dark");
+  const [buttonVariant, setButtonVariant] = React.useState<GlassButtonVariant>("primary");
+  const [buttonRadius, setButtonRadius] = React.useState<GlassButtonRadius>("xl");
+  const [installTarget, setInstallTarget] = React.useState<InstallTarget>("all");
+
+  const navTone: GlassNavTone = cardTone === "clear" ? "dark" : cardTone;
+  const tabCopy = PRIMITIVE_TAB_COPY[activeTab];
+
+  const generatedJsx = `<section data-glass-over-scene className="relative">
+  <img data-glass-scene src="/scene.jpg" alt="" className="absolute inset-0 size-full object-cover" />
+
+  <GlassNav tone="${navTone}" aria-label="Site navigation">
+    <GlassNavBrand>twelveux</GlassNavBrand>
+    <GlassNavLinks>
+      <GlassNavLink href="#overview" active>${activeTab}</GlassNavLink>
+      <GlassNavLink href="/docs">Docs</GlassNavLink>
+    </GlassNavLinks>
+  </GlassNav>
+
+  <GlassCard tone="${cardTone}" interactive className="max-w-lg">
+    <GlassCardHeader>
+      <GlassCardTitle as="h3">${tabCopy.title}</GlassCardTitle>
+      <GlassCardDescription>${tabCopy.body}</GlassCardDescription>
+    </GlassCardHeader>
+  </GlassCard>
+
+  <GlassButton variant="${buttonVariant}" radius="${buttonRadius}" size="lg">
+    Get started
+  </GlassButton>
+</section>`;
+
   return (
     <section
-      aria-label="Glass navbar and buttons over photography"
-      data-glass-capture
-      data-glass-over-scene
-      className="relative isolate overflow-hidden rounded-[24px] md:rounded-[32px]"
+      id="primitives"
+      aria-labelledby="primitives-heading"
+      className="grid gap-4"
     >
-      <img
-        data-glass-scene
-        src="/scene.jpg"
-        alt=""
-        className="absolute inset-0 size-full object-cover"
-      />
-      <div className="absolute inset-0 bg-black/35" />
-      <div className="relative flex min-h-[280px] flex-col justify-between gap-10 p-4 md:min-h-[400px] md:gap-16 md:p-8">
-        <Glass
-          className="mx-auto flex h-12 w-full max-w-[720px] items-center justify-between rounded-full px-2 shadow-[0_16px_40px_-8px_#00000066] md:h-14"
-          edgeWidth={22}
-          blur={1.6}
-          ior={1.55}
-          chromatic={0.06}
-          split={0.1}
-          falloff={48}
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-primary">
+            Live WebGL primitives stage
+          </p>
+          <h2
+            id="primitives-heading"
+            className="mt-1 font-sans text-[24px] font-medium tracking-tight text-white md:text-[30px]"
+          >
+            GlassNav, GlassCard &amp; GlassButton over photography
+          </h2>
+        </div>
+        <Link
+          href="/docs#items"
+          className="font-sans text-[13px] font-medium text-primary underline-offset-4 hover:underline"
         >
-          <div className="flex h-full w-full items-center justify-between rounded-full bg-black/30 px-2 text-white sm:px-3">
-            <span className="px-2 font-sans text-[14px] font-medium sm:text-[15px]">
-              twelveux
-            </span>
-            <div className="hidden items-center gap-1 sm:flex">
-              <a
-                href="#top"
-                className="rounded-full px-3 py-1.5 font-sans text-[13px] font-medium text-white/90 hover:text-white"
-              >
-                Home
-              </a>
-              <a
-                href="#scene"
-                className="rounded-full px-3 py-1.5 font-sans text-[13px] font-medium text-white/90 hover:text-white"
-              >
-                Material
-              </a>
+          Read primitive API &amp; snippets →
+        </Link>
+      </div>
+
+      {/* Live WebGL stage: strictly 4 WebGL contexts (1 GlassNav + 1 GlassCard + 2 GlassButtons) */}
+      <div
+        data-glass-over-scene
+        className="relative isolate overflow-hidden rounded-[24px] md:rounded-[32px]"
+      >
+        <img
+          data-glass-scene
+          src="/scene.jpg"
+          alt=""
+          className="absolute inset-0 size-full object-cover"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-black/30" />
+
+        <div className="relative flex min-h-[380px] flex-col justify-between gap-8 p-4 md:min-h-[460px] md:gap-12 md:p-8">
+          <GlassNav
+            tone={navTone}
+            aria-label="Glass primitives demo navigation"
+          >
+            <GlassNavBrand>twelveux</GlassNavBrand>
+            <GlassNavLinks>
+              {(["Overview", "Tokens", "Install"] as const).map((tab) => (
+                <GlassNavLink
+                  key={tab}
+                  asChild
+                  active={activeTab === tab}
+                  aria-current={false}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={activeTab === tab}
+                    onClick={() => setActiveTab(tab)}
+                  >
+                    {tab}
+                  </button>
+                </GlassNavLink>
+              ))}
+            </GlassNavLinks>
+            <GlassNavActions>
               <Link
                 href="/docs"
-                className="rounded-full px-3 py-1.5 font-sans text-[13px] font-medium text-white/90 hover:text-white"
+                className="inline-flex min-h-9 items-center rounded-full border border-current/20 bg-current/15 px-3 py-1 font-sans text-[12px] font-semibold text-current transition-colors hover:bg-current/25 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current"
               >
                 Docs
               </Link>
-              <a
-                href="#waitlist"
-                className="rounded-full px-3 py-1.5 font-sans text-[13px] font-medium text-white/90 hover:text-white"
-              >
-                Notify
-              </a>
-            </div>
-            <Button
-              asChild
-              variant="ghost"
-              size="sm"
-              className="rounded-full bg-white/15 px-3 font-sans text-[12px] font-semibold text-white hover:bg-white/25 hover:text-white"
-            >
-              <Link href="/docs">
-                <span className="sm:hidden">Docs</span>
-                <span className="hidden sm:inline">Get started</span>
-              </Link>
-            </Button>
-          </div>
-        </Glass>
+            </GlassNavActions>
+          </GlassNav>
 
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <p className="max-w-sm rounded-xl bg-black/35 px-3.5 py-2 font-sans text-[13px] leading-relaxed text-white/95 backdrop-blur-sm">
-            Same wrapper on a shadcn button and a navbar. Shape comes from the
-            radius.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Glass
-              className="rounded-xl"
-              edgeWidth={12}
-              blur={0.8}
-              ior={1.8}
-              split={0.12}
-              falloff={28}
-            >
-              <Button
-                asChild
-                size="lg"
-                variant="ghost"
-                className="h-12 border-0 bg-black/30 px-7 font-sans text-[14px] font-semibold text-white shadow-none hover:bg-black/45 hover:text-white"
-              >
-                <Link href="/docs">Get started</Link>
-              </Button>
-            </Glass>
-            <Glass
-              className="rounded-xl"
-              edgeWidth={12}
-              blur={0.8}
-              ior={1.8}
-              split={0.12}
-              falloff={28}
-            >
-              <Button
-                asChild
-                size="lg"
-                variant="ghost"
-                className="h-12 border-0 bg-black/30 px-7 font-sans text-[14px] font-semibold text-white shadow-none hover:bg-black/45 hover:text-white"
-              >
-                <a href="#registry">View registry</a>
-              </Button>
-            </Glass>
+          <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,520px)_1fr]">
+            <GlassCard tone={cardTone} interactive>
+              <GlassCardHeader>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-current/80">
+                  {tabCopy.eyebrow}
+                </p>
+                <GlassCardTitle as="h3">{tabCopy.title}</GlassCardTitle>
+                <GlassCardAction>
+                  <span className="rounded-full border border-current/25 bg-current/10 px-2.5 py-0.5 font-mono text-[11px] font-medium">
+                    {tabCopy.badge}
+                  </span>
+                </GlassCardAction>
+                <GlassCardDescription>{tabCopy.body}</GlassCardDescription>
+              </GlassCardHeader>
+              <GlassCardContent>
+                <p className="font-mono text-[11px] text-current/80">
+                  Active props: tone=&quot;{cardTone}&quot; · variant=&quot;{buttonVariant}&quot; · radius=&quot;{buttonRadius}&quot;
+                </p>
+              </GlassCardContent>
+              <GlassCardFooter>
+                <Link
+                  href="/docs#item-glass-card"
+                  className="inline-flex min-h-9 items-center rounded-full border border-current/25 bg-current/15 px-3.5 py-1.5 font-sans text-[12px] font-semibold text-current transition-colors hover:bg-current/25 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current"
+                >
+                  Inspect GlassCard docs →
+                </Link>
+              </GlassCardFooter>
+            </GlassCard>
+
+            <div className="flex flex-col items-start gap-3 lg:items-end">
+              <div className="flex flex-wrap gap-3">
+                <GlassButton
+                  variant={buttonVariant}
+                  radius={buttonRadius}
+                  size="lg"
+                  asChild
+                >
+                  <Link href="/docs">Get started</Link>
+                </GlassButton>
+                <GlassButton
+                  variant={buttonVariant === "default" ? "outline" : "default"}
+                  radius={buttonRadius}
+                  size="lg"
+                  asChild
+                >
+                  <a href="#registry">Browse registry</a>
+                </GlassButton>
+              </div>
+              <p className="max-w-xs rounded-xl bg-black/55 px-3 py-1.5 font-sans text-[12px] leading-relaxed text-white/90 backdrop-blur-sm lg:text-right">
+                Every button updates its WebGL SDF live when you toggle radius below.
+              </p>
+            </div>
           </div>
+        </div>
+      </div>
+
+      {/* Docked controls + segmented CLI install bar */}
+      <div className="grid gap-4 rounded-[24px] border border-white/10 bg-white/5 p-5 md:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="font-mono text-[12px] tracking-[0.14em] text-white/80">
+            PRIMITIVE CONTROLS &amp; INSTALL
+          </h3>
+          <CopySnippetButton
+            snippet={generatedJsx}
+            label="Copy live Glass Primitives JSX snippet"
+            buttonText="Copy JSX"
+            copiedText="Copied JSX"
+          />
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          <div className="space-y-2">
+            <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-white/70">
+              Card / Nav tone
+            </span>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="GlassCard tone">
+              {(["dark", "light", "surface", "clear"] as const).map((tone) => (
+                <button
+                  key={tone}
+                  type="button"
+                  aria-pressed={cardTone === tone}
+                  onClick={() => setCardTone(tone)}
+                  className={
+                    cardTone === tone
+                      ? "min-h-9 rounded-lg bg-primary px-3 py-1 font-mono text-[12px] font-semibold text-primary-foreground forced-colors:underline"
+                      : "min-h-9 rounded-lg border border-white/15 bg-white/8 px-3 py-1 font-mono text-[12px] text-white/85 hover:bg-white/15"
+                  }
+                >
+                  {tone}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-white/70">
+              Button variant
+            </span>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="GlassButton variant">
+              {(["primary", "default", "subtle", "outline"] as const).map((variant) => (
+                <button
+                  key={variant}
+                  type="button"
+                  aria-pressed={buttonVariant === variant}
+                  onClick={() => setButtonVariant(variant)}
+                  className={
+                    buttonVariant === variant
+                      ? "min-h-9 rounded-lg bg-primary px-3 py-1 font-mono text-[12px] font-semibold text-primary-foreground forced-colors:underline"
+                      : "min-h-9 rounded-lg border border-white/15 bg-white/8 px-3 py-1 font-mono text-[12px] text-white/85 hover:bg-white/15"
+                  }
+                >
+                  {variant}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-white/70">
+              Button SDF radius
+            </span>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="GlassButton radius">
+              {(["md", "lg", "xl", "full"] as const).map((radius) => (
+                <button
+                  key={radius}
+                  type="button"
+                  aria-pressed={buttonRadius === radius}
+                  onClick={() => setButtonRadius(radius)}
+                  className={
+                    buttonRadius === radius
+                      ? "min-h-9 rounded-lg bg-primary px-3 py-1 font-mono text-[12px] font-semibold text-primary-foreground forced-colors:underline"
+                      : "min-h-9 rounded-lg border border-white/15 bg-white/8 px-3 py-1 font-mono text-[12px] text-white/85 hover:bg-white/15"
+                  }
+                >
+                  {radius}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-3 border-t border-white/10 pt-4 lg:flex-row lg:items-center">
+          <div
+            className="flex flex-wrap gap-1.5"
+            role="group"
+            aria-label="Select primitive install command"
+          >
+            {(["all", "glass-card", "glass-nav", "glass-button"] as const).map((target) => (
+              <button
+                key={target}
+                type="button"
+                aria-pressed={installTarget === target}
+                onClick={() => setInstallTarget(target)}
+                className={
+                  installTarget === target
+                    ? "min-h-9 rounded-lg bg-white px-3 py-1 font-sans text-[12px] font-semibold text-[#0b1020] forced-colors:underline"
+                    : "min-h-9 rounded-lg border border-white/15 bg-white/8 px-3 py-1 font-sans text-[12px] font-medium text-white/85 hover:bg-white/15"
+                }
+              >
+                {INSTALL_COMMANDS[target].label}
+              </button>
+            ))}
+          </div>
+          <CopyCommand
+            command={INSTALL_COMMANDS[installTarget].command}
+            label={`Copy ${INSTALL_COMMANDS[installTarget].label} shadcn add command`}
+            className="flex-1"
+          />
         </div>
       </div>
     </section>
@@ -552,26 +730,19 @@ function TextFillChapter() {
       data-glass-over-scene
       className="relative z-10"
     >
-      <div className="sticky top-3 z-20 mx-auto w-[min(720px,calc(100%-1.5rem))] md:top-4">
-        <Glass
-          className="flex h-12 items-center justify-between rounded-full px-2 shadow-[0_16px_40px_-8px_#00000066] md:h-14"
-          edgeWidth={22}
-          blur={1.6}
-          ior={1.55}
-          chromatic={0.06}
-          split={0.1}
-          falloff={48}
-        >
-          <div className="flex h-full w-full items-center justify-between rounded-full bg-black/35 px-4 text-white">
-            <span className="font-sans text-[14px] font-medium md:text-[15px]">
-              twelveux
-            </span>
-            <span className="font-mono text-[10px] tracking-[0.16em] text-white/90 md:text-[11px]">
-              SCROLL THE TYPE
-            </span>
-          </div>
-        </Glass>
-      </div>
+      <GlassNav
+        sticky
+        aria-label="Scroll chapter navigation"
+        wrapperClassName="mx-auto w-[min(720px,calc(100%-1.5rem))]"
+      >
+        <GlassNavBrand>twelveux</GlassNavBrand>
+        <GlassNavLinks>
+          <GlassNavLink href="#top">Top</GlassNavLink>
+          <GlassNavLink href="#primitives">Primitives</GlassNavLink>
+          <GlassNavLink href="#text-props">Controls</GlassNavLink>
+          <GlassNavLink href="#waitlist">Notify</GlassNavLink>
+        </GlassNavLinks>
+      </GlassNav>
 
       <div className="h-[18vh] md:h-[30vh]" />
       <GlassText
@@ -596,7 +767,10 @@ function TextFillChapter() {
       </GlassText>
       <div className="h-[14vh] md:h-[26vh]" />
 
-      <div className="relative z-30 mx-auto mb-6 w-[min(920px,calc(100%-1.5rem))] md:sticky md:bottom-4">
+      <div
+        id="text-props"
+        className="relative z-30 mx-auto mb-6 w-[min(920px,calc(100%-1.5rem))] md:sticky md:bottom-4"
+      >
         <div className="grid max-h-[70svh] gap-4 overflow-y-auto rounded-2xl border border-border bg-card/95 p-4 text-card-foreground shadow-lg backdrop-blur-md md:max-h-none md:p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-mono text-[12px] tracking-[0.14em] text-muted-foreground">
@@ -623,7 +797,12 @@ function TextFillChapter() {
               <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
                 Generated JSX
               </span>
-              <CopyJsxButton snippet={snippet} label="Copy GlassText JSX snippet" />
+              <CopySnippetButton
+                snippet={snippet}
+                label="Copy GlassText JSX snippet"
+                buttonText="Copy JSX"
+                copiedText="Copied JSX"
+              />
             </div>
             <pre className="overflow-x-auto rounded-xl border border-border bg-background p-3 font-mono text-[12px] leading-relaxed text-foreground">
               <code>{snippet}</code>

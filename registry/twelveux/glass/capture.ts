@@ -53,14 +53,26 @@ export function cropBackdropFromScene(
 
 export async function captureBackdrop(el: HTMLElement) {
   if (typeof window === "undefined") return null
-  const parent = el.closest<HTMLElement>("[data-glass-capture]") ?? el.parentElement
+  let parent = el.closest<HTMLElement>("[data-glass-capture]") ?? el.parentElement
+  while (
+    parent &&
+    !parent.hasAttribute("data-glass-capture") &&
+    parent.closest("[data-slot='glass']")
+  ) {
+    const next = parent.parentElement
+    if (!next || next === document.documentElement) {
+      parent = document.body
+      break
+    }
+    parent = next
+  }
   if (!parent) return null
 
   const rect = el.getBoundingClientRect()
   if (rect.width < 1 || rect.height < 1) return null
 
   const { toCanvas } = await import("html-to-image")
-  const dpr = window.devicePixelRatio || 1
+  const dpr = Math.min(window.devicePixelRatio || 1, 2)
   const parentRect = parent.getBoundingClientRect()
 
   const full = await toCanvas(parent, {

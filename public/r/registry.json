@@ -150,6 +150,63 @@
       ]
     },
     {
+      "name": "glass-card",
+      "type": "registry:ui",
+      "title": "Glass Card",
+      "description": "Composable liquid glass card primitive built on Glass, with dark/light/surface/clear tones and header, title, description, action, content, and footer slots.",
+      "registryDependencies": [
+        "https://twelveux.vercel.app/r/glass.json"
+      ],
+      "docs": "Import { GlassCard, GlassCardHeader, GlassCardTitle, GlassCardDescription, GlassCardAction, GlassCardContent, GlassCardFooter } from \"@/components/ui/glass-card\". Place inside a parent with data-glass-over-scene + img[data-glass-scene] (fast photo crop) or data-glass-capture (DOM capture). Avoid nesting Glass inside Glass.",
+      "files": [
+        {
+          "path": "registry/twelveux/glass-card.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/glass-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-nav",
+      "type": "registry:ui",
+      "title": "Glass Nav",
+      "description": "Floating or sticky refractive pill navigation bar built on Glass, with semantic nav landmarks, brand, link, and action slots.",
+      "dependencies": [
+        "@radix-ui/react-slot"
+      ],
+      "registryDependencies": [
+        "https://twelveux.vercel.app/r/glass.json"
+      ],
+      "docs": "Import { GlassNav, GlassNavBrand, GlassNavLinks, GlassNavLink, GlassNavActions } from \"@/components/ui/glass-nav\". Place inside a data-glass-over-scene or data-glass-capture container. Pass a unique aria-label when rendering multiple nav landmarks.",
+      "files": [
+        {
+          "path": "registry/twelveux/glass-nav.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/glass-nav.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-button",
+      "type": "registry:ui",
+      "title": "Glass Button",
+      "description": "Refractive liquid glass button primitive built on Glass, with variants, sizes, matching SDF radii, asChild support, and WCAG AA scrims.",
+      "dependencies": [
+        "@radix-ui/react-slot"
+      ],
+      "registryDependencies": [
+        "https://twelveux.vercel.app/r/glass.json"
+      ],
+      "docs": "Import { GlassButton } from \"@/components/ui/glass-button\". Place over a data-glass-over-scene or data-glass-capture backdrop. Provide aria-label for icon-only buttons, and avoid nesting GlassButton inside another Glass surface.",
+      "files": [
+        {
+          "path": "registry/twelveux/glass-button.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/glass-button.tsx"
+        }
+      ]
+    },
+    {
       "name": "og",
       "type": "registry:block",
       "title": "OG",
