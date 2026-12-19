@@ -12,10 +12,18 @@ export const metadata: Metadata = {
     canonical: "/og",
   },
   openGraph: {
+    type: "website",
+    siteName: "twelveux",
     title: "OG Chrome Showcase | twelveux",
     description:
       "Interactive 2009–2012 twelve.ux chrome control kit installable via shadcn add.",
     url: `${SITE_URL}/og`,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "OG Chrome Showcase | twelveux",
+    description:
+      "Interactive 2009–2012 twelve.ux chrome control kit installable via shadcn add.",
   },
 }
 

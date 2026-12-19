@@ -13,6 +13,9 @@ export type GlassPrimitiveName =
   | "glass-dialog"
   | "glass-tabs"
   | "glass-badge"
+  | "glass-input"
+  | "glass-switch"
+  | "glass-sheet"
 
 export type RegistryItemName =
   | "glass"
@@ -108,6 +111,42 @@ export const GLASS_PRIMITIVE_PRESETS: Record<GlassPrimitiveName, GlassSettings> 
     split: 0.1,
     splitAngle: 130,
     falloff: 20,
+  },
+  "glass-input": {
+    ior: 1.55,
+    chromatic: 0.05,
+    edgeWidth: 14,
+    specPower: 52,
+    specIntensity: 0.75,
+    fresnelIntensity: 0.95,
+    blur: 1.2,
+    split: 0.08,
+    splitAngle: 130,
+    falloff: 32,
+  },
+  "glass-switch": {
+    ior: 1.75,
+    chromatic: 0.06,
+    edgeWidth: 8,
+    specPower: 50,
+    specIntensity: 0.9,
+    fresnelIntensity: 1.0,
+    blur: 0.7,
+    split: 0.1,
+    splitAngle: 130,
+    falloff: 20,
+  },
+  "glass-sheet": {
+    ior: 1.85,
+    chromatic: 0.08,
+    edgeWidth: 48,
+    specPower: 52,
+    specIntensity: 0.85,
+    fresnelIntensity: 1.1,
+    blur: 2.6,
+    split: 0.08,
+    splitAngle: 130,
+    falloff: 104,
   },
 }
 
@@ -342,6 +381,118 @@ export function StatusPills({ onRemove }: { onRemove?: () => void }) {
         Shared GlassStage face
       </GlassBadge>
     </div>
+  )
+}`,
+  },
+  {
+    name: "glass-input",
+    title: "Glass Input",
+    category: "primitive",
+    type: "registry:ui",
+    summary:
+      "Refractive GlassInput, GlassTextarea, and Radix GlassLabel controls with WCAG AA scrims, unclipped focus rings, aria-invalid & disabled states, ref forwarding, and optional staged mode.",
+    registryUrl: `${SITE_URL}/r/glass-input.json`,
+    installCommand: `npx shadcn@latest add ${SITE_URL}/r/glass-input.json`,
+    namespaceCommand: "npx shadcn@latest add @twelveux/glass-input",
+    installedTargets: ["components/ui/glass-input.tsx"],
+    autoInstalls: ["glass"],
+    usageSnippet: `import { GlassInput, GlassLabel, GlassTextarea } from "@/components/ui/glass-input"
+
+export function ProfileForm() {
+  return (
+    <form data-glass-over-scene className="relative grid gap-4 p-6">
+      <img data-glass-scene src="/hero.jpg" alt="" className="absolute inset-0 size-full object-cover" />
+      <div className="relative grid gap-1.5">
+        <GlassLabel htmlFor="project-name">Project name</GlassLabel>
+        <GlassInput id="project-name" placeholder="twelveux" />
+      </div>
+      <div className="relative grid gap-1.5">
+        <GlassLabel htmlFor="project-notes">Notes</GlassLabel>
+        <GlassTextarea id="project-notes" placeholder="Describe your liquid glass surface..." />
+      </div>
+    </form>
+  )
+}`,
+  },
+  {
+    name: "glass-switch",
+    title: "Glass Switch",
+    category: "primitive",
+    type: "registry:ui",
+    summary:
+      "Accessible liquid glass toggle switch with native role=\"switch\", controlled/uncontrolled state, Space/Enter keyboard support, >=44px touch target wrapper, forced-colors tokens, and reduced-motion fallbacks.",
+    registryUrl: `${SITE_URL}/r/glass-switch.json`,
+    installCommand: `npx shadcn@latest add ${SITE_URL}/r/glass-switch.json`,
+    namespaceCommand: "npx shadcn@latest add @twelveux/glass-switch",
+    installedTargets: ["components/ui/glass-switch.tsx"],
+    autoInstalls: ["glass"],
+    usageSnippet: `import * as React from "react"
+import { GlassSwitch } from "@/components/ui/glass-switch"
+
+export function OpticsToggle() {
+  const [enabled, setEnabled] = React.useState(true)
+
+  return (
+    <div className="flex items-center gap-3">
+      <GlassSwitch
+        id="webgl-refraction"
+        checked={enabled}
+        onCheckedChange={setEnabled}
+      />
+      <label htmlFor="webgl-refraction" className="text-sm font-medium text-white">
+        Live WebGL refraction ({enabled ? "On" : "Off"})
+      </label>
+    </div>
+  )
+}`,
+  },
+  {
+    name: "glass-sheet",
+    title: "Glass Sheet",
+    category: "primitive",
+    type: "registry:ui",
+    summary:
+      "Accessible Radix Dialog slide-over sheet/drawer with right/left/top/bottom sides, 0 WebGL contexts while closed, portal backdrop capture, safe-area insets, and 44px close button.",
+    registryUrl: `${SITE_URL}/r/glass-sheet.json`,
+    installCommand: `npx shadcn@latest add ${SITE_URL}/r/glass-sheet.json`,
+    namespaceCommand: "npx shadcn@latest add @twelveux/glass-sheet",
+    installedTargets: ["components/ui/glass-sheet.tsx"],
+    autoInstalls: ["glass"],
+    usageSnippet: `import {
+  GlassSheet,
+  GlassSheetClose,
+  GlassSheetContent,
+  GlassSheetDescription,
+  GlassSheetFooter,
+  GlassSheetHeader,
+  GlassSheetTitle,
+  GlassSheetTrigger,
+} from "@/components/ui/glass-sheet"
+
+export function SettingsDrawer() {
+  return (
+    <GlassSheet>
+      <GlassSheetTrigger asChild>
+        <button type="button" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-900">
+          Open sheet
+        </button>
+      </GlassSheetTrigger>
+      <GlassSheetContent side="right" tone="dark">
+        <GlassSheetHeader>
+          <GlassSheetTitle>Inspector Sheet</GlassSheetTitle>
+          <GlassSheetDescription>
+            Slide-over refractive drawer with focus trap, Escape close, and safe-area padding.
+          </GlassSheetDescription>
+        </GlassSheetHeader>
+        <GlassSheetFooter>
+          <GlassSheetClose asChild>
+            <button type="button" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-900">
+              Done
+            </button>
+          </GlassSheetClose>
+        </GlassSheetFooter>
+      </GlassSheetContent>
+    </GlassSheet>
   )
 }`,
   },

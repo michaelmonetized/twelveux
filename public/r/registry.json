@@ -269,6 +269,64 @@
       ]
     },
     {
+      "name": "glass-input",
+      "type": "registry:ui",
+      "title": "Glass Input",
+      "description": "Accessible liquid glass form controls (GlassInput, GlassTextarea, GlassLabel) built on Glass and Radix Label, with WCAG AA scrims, unclipped focus rings, aria-invalid and disabled states, ref forwarding, and optional staged mode.",
+      "dependencies": [
+        "@radix-ui/react-label"
+      ],
+      "registryDependencies": [
+        "https://twelveux.vercel.app/r/glass.json"
+      ],
+      "docs": "Import { GlassInput, GlassTextarea, GlassLabel } from \"@/components/ui/glass-input\". Place inside a data-glass-over-scene or data-glass-capture container, and pair fields with <GlassLabel htmlFor=\"...\">. Use staged inside <GlassStage> for dense forms (0 dedicated WebGL contexts). Avoid nesting GlassInput inside another Glass surface.",
+      "files": [
+        {
+          "path": "registry/twelveux/glass-input.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/glass-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-switch",
+      "type": "registry:ui",
+      "title": "Glass Switch",
+      "description": "Accessible liquid glass switch toggle built on Glass with native button role=\"switch\", controlled/uncontrolled state, keyboard Space/Enter support, >=44px touch target wrapper, forced-colors state tokens, and reduced-motion fallbacks.",
+      "registryDependencies": [
+        "https://twelveux.vercel.app/r/glass.json"
+      ],
+      "docs": "Import { GlassSwitch } from \"@/components/ui/glass-switch\". Associate labels via <label htmlFor={id}> (or <GlassLabel htmlFor={id}>) rather than wrapping GlassSwitch inside <label> or <p>. Pass touchTarget={false} only when custom outer padding already meets >=44px hit-target sizing. Use staged inside <GlassStage> for dense settings lists.",
+      "files": [
+        {
+          "path": "registry/twelveux/glass-switch.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/glass-switch.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-sheet",
+      "type": "registry:ui",
+      "title": "Glass Sheet",
+      "description": "Accessible liquid glass slide-over drawer/sheet built on Radix Dialog and Glass, supporting right/left/top/bottom sides, focus trapping, Escape close, automatic portal backdrop resolution, safe-area insets, and 44px close controls.",
+      "dependencies": [
+        "@radix-ui/react-dialog",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://twelveux.vercel.app/r/glass.json"
+      ],
+      "docs": "Import { GlassSheet, GlassSheetTrigger, GlassSheetContent, GlassSheetHeader, GlassSheetTitle, GlassSheetDescription, GlassSheetFooter, GlassSheetClose } from \"@/components/ui/glass-sheet\". Always render GlassSheetTitle and GlassSheetDescription (or pass aria-describedby={undefined}). Reserve tone=\"clear\" for dark backdrops. Existing glass consumers upgrading should pass --overwrite so components/ui/glass/capture.ts picks up [data-glass-ignore] portal support.",
+      "files": [
+        {
+          "path": "registry/twelveux/glass-sheet.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/glass-sheet.tsx"
+        }
+      ]
+    },
+    {
       "name": "og",
       "type": "registry:block",
       "title": "OG",

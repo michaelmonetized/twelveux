@@ -1,5 +1,16 @@
 import type { NextConfig } from "next";
 
+const STATIC_SOCIAL_IMAGE_ROUTES = [
+  "/opengraph-image",
+  "/twitter-image",
+  "/docs/opengraph-image",
+  "/docs/twitter-image",
+  "/kit/opengraph-image",
+  "/kit/twitter-image",
+  "/og/opengraph-image",
+  "/og/twitter-image",
+] as const;
+
 const nextConfig: NextConfig = {
   devIndicators: false,
   async headers() {
@@ -16,6 +27,30 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: "/llms.txt",
+        headers: [
+          { key: "Content-Type", value: "text/plain; charset=utf-8" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Access-Control-Allow-Methods", value: "GET, HEAD, OPTIONS" },
+          { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+          {
+            key: "Cache-Control",
+            value: "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      ...STATIC_SOCIAL_IMAGE_ROUTES.map((source) => ({
+        source,
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          {
+            key: "Cache-Control",
+            value: "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+          },
+        ],
+      })),
       {
         source: "/r/:path*",
         headers: [
@@ -41,7 +76,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/og/:path*",
+        source: "/og/:path+.:ext(jpg|jpeg|png|webp|svg|gif|avif)",
         headers: [
           { key: "Access-Control-Allow-Origin", value: "*" },
           { key: "Access-Control-Allow-Methods", value: "GET, HEAD, OPTIONS" },

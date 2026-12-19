@@ -3,7 +3,9 @@ import Link from "next/link"
 import { ArrowLeft, ExternalLink } from "lucide-react"
 
 import { CopyCommand, CopySnippetButton } from "@/components/copy-command"
+import { DocsWave3Showcase } from "@/components/docs-wave3-showcase"
 import { WaitlistSection } from "@/components/waitlist-section"
+import { buildDocsJsonLd, serializeJsonLd } from "@/lib/json-ld"
 import {
   ALL_PRIMITIVES_INSTALL_CMD,
   GLASS_PRIMITIVE_ITEMS,
@@ -21,15 +23,23 @@ import { GLASS_DEFAULTS, GLASS_TEXT_DEFAULTS } from "@/registry/twelveux/glass/d
 export const metadata: Metadata = {
   title: "Docs & Quickstart",
   description:
-    "Install all 10 twelveux shadcn/ui registry items (Glass, GlassCard, GlassNav, GlassButton, GlassDialog, GlassTabs, GlassBadge, Max typeface, Catppuccin phi theme, and OG / Glass Kit) via direct live URLs or @twelveux namespace.",
+    "Install all 13 twelveux shadcn/ui registry items (Glass, GlassCard, GlassNav, GlassButton, GlassDialog, GlassTabs, GlassBadge, GlassInput, GlassSwitch, GlassSheet, Max typeface, Catppuccin phi theme, and OG / Glass Kit) via direct live URLs or @twelveux namespace.",
   alternates: {
     canonical: "/docs",
   },
   openGraph: {
+    type: "website",
+    siteName: "twelveux",
     title: "Docs & Quickstart | twelveux",
     description:
-      "Install twelveux shadcn/ui registry items including GlassCard, GlassNav, GlassButton, GlassDialog, GlassTabs, and GlassBadge via direct live URLs or @twelveux namespace.",
+      "Install all 13 twelveux shadcn/ui registry items including GlassCard, GlassNav, GlassButton, GlassDialog, GlassTabs, GlassBadge, GlassInput, GlassSwitch, and GlassSheet via direct URLs or @twelveux namespace.",
     url: `${SITE_URL}/docs`,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Docs & Quickstart | twelveux",
+    description:
+      "Install all 13 twelveux shadcn/ui registry items including GlassInput, GlassSwitch, and GlassSheet via direct live URLs or @twelveux namespace.",
   },
 }
 
@@ -59,6 +69,12 @@ const PRIMITIVE_ITEM_NOTES: Record<GlassPrimitiveName, string> = {
     "Auto-installs glass and @radix-ui/react-tabs. GlassTabsList uses one shared WebGL context for the entire tab bar. GlassTabsContent is plain by default (safe for GlassCard children) or accepts glass / glass={{ ... }} for a standalone refractive panel. Supports orientation=\"vertical\" with rounded-2xl vertical layout.",
   "glass-badge":
     "Auto-installs glass, @radix-ui/react-slot, and lucide-react. Pass staged for zero-extra-context chips inside <GlassStage> or dense tag lists (optical glass overrides apply when staged is false). Non-staged GlassBadge renders a <div> via <Glass> — avoid placing inside <p> or heading elements. When using onDismiss, pass a descriptive dismissLabel; onDismiss is ignored when asChild is true.",
+  "glass-input":
+    "Auto-installs glass and @radix-ui/react-label. Exports GlassInput, GlassTextarea, and GlassLabel with React 18/19 forwardRef support, WCAG AA scrims, unclipped focus rings, aria-invalid and disabled states, and optional staged mode for <GlassStage>. Pair inputs with <GlassLabel htmlFor=\"...\"> and avoid nesting inside another Glass surface.",
+  "glass-switch":
+    "Auto-installs glass with zero extra npm dependencies. Native <button type=\"button\" role=\"switch\"> supporting controlled/uncontrolled state, Space/Enter keyboard toggling, >=44×44px touchTarget wrapper by default, forced-colors state tokens, and staged mode. Associate labels via <GlassLabel htmlFor={id}> rather than wrapping inside <label> or <p>.",
+  "glass-sheet":
+    "Auto-installs glass, @radix-ui/react-dialog, and lucide-react. Consumes 0 WebGL contexts while closed and supports right, left, top, and bottom sides with safe-area insets and a 44×44px close button. Always render GlassSheetTitle and GlassSheetDescription (or aria-describedby={undefined}). Existing glass users upgrading should pass --overwrite so components/ui/glass/capture.ts picks up [data-glass-ignore] portal support.",
 }
 
 const PRIMITIVE_PROPS_ROWS = [
@@ -104,15 +120,41 @@ const PRIMITIVE_PROPS_ROWS = [
     notes:
       'All 6 variants use WCAG AA small-text scrims and a 24×24px dismiss button. Use staged inside <GlassStage> (0 dedicated WebGL contexts; backdrop-blur auto-disables when GlassStage is active). Non-staged badges render a <div> via <Glass> — avoid nesting inside <p> or headings.',
   },
+  {
+    component: "GlassInput / GlassTextarea / GlassLabel",
+    props:
+      'GlassInput: tone?: "dark" | "light" | "surface" · size?: "sm" | "default" | "lg" · htmlSize?: number · staged?: boolean · glass?: Partial<GlassSettings> · glassClassName?: string · GlassTextarea: tone · staged · glass · glassClassName · GlassLabel: tone · disabled',
+    notes:
+      'Forwards refs cleanly to native <input>, <textarea>, and Radix Label. Uses 16px mobile font sizing (preventing iOS Safari auto-zoom), WCAG AA placeholder contrast, tone-specific aria-invalid borders/rings, and forced-colors FieldText/Highlight outlines.',
+  },
+  {
+    component: "GlassSwitch",
+    props:
+      'checked?: boolean · defaultChecked?: boolean · onCheckedChange?: (checked: boolean) => void · tone?: "dark" | "light" | "surface" · size?: "sm" | "default" | "lg" · touchTarget?: boolean · staged?: boolean · name?: string · value?: string · form?: string · required?: boolean · glass?: Partial<GlassSettings>',
+    notes:
+      'Zero extra npm dependencies. Renders a native <button type="button" role="switch"> covering a >=44×44px hit area (when touchTarget is true) with sibling refractive pill track, WCAG 1.4.11 >=3:1 thumb contrast, forced-colors Highlight tokens, and reduced-motion fallbacks.',
+  },
+  {
+    component: "GlassSheet / GlassSheetContent",
+    props:
+      'side?: "right" | "left" | "top" | "bottom" · tone?: "dark" | "light" | "surface" | "clear" · size?: "sm" | "default" | "lg" · backdrop?: "auto" | "scene" | "capture" · showCloseButton?: boolean · closeLabel?: string · container?: HTMLElement | null · overlayClassName?: string · glassClassName?: string · glass?: Partial<GlassSettings>',
+    notes:
+      'Slide-over drawer built on Radix Dialog with 0 WebGL contexts while closed, focus trap, Escape close, safe-area inset padding, scrollable body with scroll-pt-16 (WCAG 2.2 Focus Not Obscured), and a 44×44px close button.',
+  },
 ] as const
 
 export default function DocsPage() {
   const waitlistEnabled = Boolean(process.env.WAITLIST_WEBHOOK_URL?.trim())
   const themeAndGlassCmd = `npx shadcn@latest add ${SITE_URL}/r/theme.json ${SITE_URL}/r/glass.json`
   const primitiveCount = GLASS_PRIMITIVE_ITEMS.length
+  const jsonLd = serializeJsonLd(buildDocsJsonLd())
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd }}
+      />
       <header className="border-b border-white/10 bg-background/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1080px] flex-wrap items-center justify-between gap-4 px-4 py-4 md:px-6">
           <div className="flex items-center gap-4">
@@ -130,6 +172,9 @@ export default function DocsPage() {
           <nav aria-label="Documentation links" className="flex flex-wrap items-center gap-4 font-sans text-[13px]">
             <a href="#quickstart" className="text-muted-foreground hover:text-foreground">
               Quickstart
+            </a>
+            <a href="#live-demo" className="text-muted-foreground hover:text-foreground">
+              Live Demo
             </a>
             <a href="#items" className="text-muted-foreground hover:text-foreground">
               Items ({REGISTRY_ITEMS.length})
@@ -172,7 +217,7 @@ export default function DocsPage() {
               href={REGISTRY_INDEX_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-card px-3 py-1.5 text-foreground hover:bg-white/10"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/15 bg-card px-3 py-1.5 text-foreground hover:bg-white/10"
             >
               <span>registry.json</span>
               <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -181,15 +226,24 @@ export default function DocsPage() {
               href={REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-card px-3 py-1.5 text-foreground hover:bg-white/10"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/15 bg-card px-3 py-1.5 text-foreground hover:bg-white/10"
             >
               <span>GitHub source</span>
+              <ExternalLink className="size-3.5" aria-hidden="true" />
+            </a>
+            <a
+              href={`${SITE_URL}/llms.txt`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/15 bg-card px-3 py-1.5 text-foreground hover:bg-white/10"
+            >
+              <span>llms.txt</span>
               <ExternalLink className="size-3.5" aria-hidden="true" />
             </a>
           </div>
         </section>
 
-        <section id="quickstart" aria-labelledby="quickstart-heading" className="grid gap-6 rounded-[24px] border border-white/10 bg-card p-6 md:p-7">
+        <section id="quickstart" aria-labelledby="quickstart-heading" className="grid min-w-0 grid-cols-1 gap-6 rounded-[24px] border border-white/10 bg-card p-6 md:p-7">
           <div>
             <h2 id="quickstart-heading" className="font-sans text-[24px] font-medium text-foreground">
               Quickstart
@@ -213,7 +267,8 @@ export default function DocsPage() {
                     (auto-installs <code className="font-mono text-[12px]">glass</code>,{" "}
                     <code className="font-mono text-[12px]">@radix-ui/react-slot</code>,{" "}
                     <code className="font-mono text-[12px]">@radix-ui/react-dialog</code>,{" "}
-                    <code className="font-mono text-[12px]">@radix-ui/react-tabs</code> &amp;{" "}
+                    <code className="font-mono text-[12px]">@radix-ui/react-tabs</code>,{" "}
+                    <code className="font-mono text-[12px]">@radix-ui/react-label</code> &amp;{" "}
                     <code className="font-mono text-[12px]">lucide-react</code>)
                   </span>
                 </p>
@@ -281,8 +336,8 @@ export default function DocsPage() {
               Add the <code className="font-mono text-[12px]">@twelveux</code> registry entry to your
               project&apos;s <code className="font-mono text-[12px]">components.json</code> to use short
               names like{" "}
-              <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass-dialog</code>{" "}
-              or <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass-tabs</code>:
+              <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass-input</code>{" "}
+              or <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass-sheet</code>:
             </p>
             <pre className="overflow-x-auto rounded-xl border border-white/10 bg-background p-4 font-mono text-[12px] leading-relaxed text-foreground">
               <code>{NAMESPACE_CONFIG_SNIPPET}</code>
@@ -290,7 +345,9 @@ export default function DocsPage() {
           </div>
         </section>
 
-        <section id="items" aria-labelledby="items-heading" className="grid gap-6">
+        <DocsWave3Showcase />
+
+        <section id="items" aria-labelledby="items-heading" className="grid min-w-0 grid-cols-1 gap-6">
           <div className="space-y-3">
             <div>
               <h2 id="items-heading" className="font-sans text-[24px] font-medium text-foreground">
@@ -352,10 +409,16 @@ export default function DocsPage() {
                   </a>
                 </div>
 
-                <CopyCommand
-                  command={item.installCommand}
-                  label={`Copy ${item.title} install command`}
-                />
+                <div className="grid min-w-0 grid-cols-1 gap-2 lg:grid-cols-2">
+                  <CopyCommand
+                    command={item.installCommand}
+                    label={`Copy ${item.title} direct install command`}
+                  />
+                  <CopyCommand
+                    command={item.namespaceCommand}
+                    label={`Copy ${item.title} @twelveux namespace command`}
+                  />
+                </div>
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
@@ -426,7 +489,7 @@ export default function DocsPage() {
         <section
           id="primitive-props"
           aria-labelledby="primitive-props-heading"
-          className="grid gap-5 rounded-[24px] border border-white/10 bg-card p-6 md:p-7"
+          className="grid min-w-0 grid-cols-1 gap-5 rounded-[24px] border border-white/10 bg-card p-6 md:p-7"
         >
           <div>
             <h2 id="primitive-props-heading" className="font-sans text-[24px] font-medium text-foreground">
@@ -460,7 +523,7 @@ export default function DocsPage() {
           </div>
         </section>
 
-        <section id="glass-api" aria-labelledby="glass-api-heading" className="grid gap-5 rounded-[24px] border border-white/10 bg-card p-6 md:p-7">
+        <section id="glass-api" aria-labelledby="glass-api-heading" className="grid min-w-0 grid-cols-1 gap-5 rounded-[24px] border border-white/10 bg-card p-6 md:p-7">
           <div>
             <h2 id="glass-api-heading" className="font-sans text-[24px] font-medium text-foreground">
               Glass Backdrop Contract &amp; Optical Presets
@@ -499,7 +562,10 @@ export default function DocsPage() {
                 cap active WebGL contexts around 8–16 per tab; for dense controls, wrap them in{" "}
                 <code className="font-mono text-[12px] text-foreground">&lt;GlassStage&gt;</code> and
                 use <code className="font-mono text-[12px] text-foreground">data-glass-face</code> (or{" "}
-                <code className="font-mono text-[12px] text-foreground">&lt;GlassBadge staged /&gt;</code>).
+                <code className="font-mono text-[12px] text-foreground">staged</code> on{" "}
+                <code className="font-mono text-[12px] text-foreground">GlassBadge</code>,{" "}
+                <code className="font-mono text-[12px] text-foreground">GlassInput</code>, or{" "}
+                <code className="font-mono text-[12px] text-foreground">GlassSwitch</code>).
               </p>
             </div>
           </div>
@@ -510,7 +576,7 @@ export default function DocsPage() {
             tabIndex={0}
             className="overflow-x-auto rounded-xl border border-white/10 bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <table className="w-full min-w-[920px] border-collapse text-left font-sans text-[13px]">
+            <table className="w-full min-w-[1160px] border-collapse text-left font-sans text-[13px]">
               <thead>
                 <tr className="border-b border-white/10 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                   <th scope="col" className="sticky left-0 z-10 bg-background px-3.5 py-3">

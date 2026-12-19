@@ -3,19 +3,33 @@ import { dirname, join, posix, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 
-import nextConfig from "@/next.config"
+import * as docsOgRoute from "@/app/docs/opengraph-image"
+import * as docsTwitterRoute from "@/app/docs/twitter-image"
+import * as kitOgRoute from "@/app/kit/opengraph-image"
+import * as kitTwitterRoute from "@/app/kit/twitter-image"
+import * as ogOgRoute from "@/app/og/opengraph-image"
+import * as ogTwitterRoute from "@/app/og/twitter-image"
+import * as rootOgRoute from "@/app/opengraph-image"
+import * as rootTwitterRoute from "@/app/twitter-image"
+import { buildDocsJsonLd, buildHomeJsonLd, serializeJsonLd } from "@/lib/json-ld"
 import {
   ALL_PRIMITIVES_INSTALL_CMD,
   GLASS_PRIMITIVE_ITEMS,
   GLASS_PRIMITIVE_PRESETS,
+  REGISTRY_INDEX_URL,
   REGISTRY_ITEMS,
+  REPO_URL,
   SITE_URL,
 } from "@/lib/registry-meta"
+import nextConfig from "@/next.config"
 import { GLASS_BADGE_DEFAULTS } from "@/registry/twelveux/glass-badge"
 import { GLASS_BUTTON_DEFAULTS } from "@/registry/twelveux/glass-button"
 import { GLASS_CARD_DEFAULTS } from "@/registry/twelveux/glass-card"
 import { GLASS_DIALOG_DEFAULTS } from "@/registry/twelveux/glass-dialog"
+import { GLASS_INPUT_DEFAULTS } from "@/registry/twelveux/glass-input"
 import { GLASS_NAV_DEFAULTS } from "@/registry/twelveux/glass-nav"
+import { GLASS_SHEET_DEFAULTS } from "@/registry/twelveux/glass-sheet"
+import { GLASS_SWITCH_DEFAULTS } from "@/registry/twelveux/glass-switch"
 import { GLASS_TABS_DEFAULTS } from "@/registry/twelveux/glass-tabs"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
@@ -68,8 +82,11 @@ describe("registry build parity and integrity", () => {
   const rootRegistry = readJson<RegistryIndex>("registry.json")
   const publicRegistry = readJson<RegistryIndex>("public/r/registry.json")
 
-  it("uses canonical live site URL and matches public/r/registry.json", () => {
+  it("uses canonical live site URL, has 13 items, and matches public/r/registry.json", () => {
     expect(rootRegistry.homepage).toBe(SITE_URL)
+    expect(rootRegistry.items).toHaveLength(13)
+    expect(REGISTRY_ITEMS).toHaveLength(13)
+    expect(GLASS_PRIMITIVE_ITEMS).toHaveLength(9)
     expect(publicRegistry).toEqual(rootRegistry)
     expect(rootRegistry.items.map((item) => item.name).sort()).toEqual(
       REGISTRY_ITEMS.map((item) => item.name).sort()
@@ -131,6 +148,9 @@ describe("registry build parity and integrity", () => {
     expect(GLASS_PRIMITIVE_PRESETS["glass-dialog"]).toEqual(GLASS_DIALOG_DEFAULTS)
     expect(GLASS_PRIMITIVE_PRESETS["glass-tabs"]).toEqual(GLASS_TABS_DEFAULTS)
     expect(GLASS_PRIMITIVE_PRESETS["glass-badge"]).toEqual(GLASS_BADGE_DEFAULTS)
+    expect(GLASS_PRIMITIVE_PRESETS["glass-input"]).toEqual(GLASS_INPUT_DEFAULTS)
+    expect(GLASS_PRIMITIVE_PRESETS["glass-switch"]).toEqual(GLASS_SWITCH_DEFAULTS)
+    expect(GLASS_PRIMITIVE_PRESETS["glass-sheet"]).toEqual(GLASS_SHEET_DEFAULTS)
 
     for (const item of GLASS_PRIMITIVE_ITEMS) {
       expect(ALL_PRIMITIVES_INSTALL_CMD).toContain(item.registryUrl)
@@ -264,12 +284,16 @@ describe("registry build parity and integrity", () => {
     }
   })
 
-  it("configures CORS and CORP headers for /r/, /max/, and /og/ in next.config.ts", async () => {
+  it("configures CORS, CORP, /llms.txt, and non-immutable OG/Twitter headers in next.config.ts", async () => {
     expect(typeof nextConfig.headers).toBe("function")
     const rules = await nextConfig.headers!()
     const bySource = new Map(rules.map((r) => [r.source, r.headers]))
 
-    for (const source of ["/r/:path*", "/max/:path*", "/og/:path*"]) {
+    for (const source of [
+      "/r/:path*",
+      "/max/:path*",
+      "/og/:path+.:ext(jpg|jpeg|png|webp|svg|gif|avif)",
+    ]) {
       const headers = bySource.get(source)
       expect(headers, `Missing header rule for ${source}`).toBeDefined()
       const headerMap = new Map(headers!.map((h) => [h.key.toLowerCase(), h.value]))
@@ -277,24 +301,166 @@ describe("registry build parity and integrity", () => {
       expect(headerMap.get("cross-origin-resource-policy")).toBe("cross-origin")
     }
 
+    // Must not match /og HTML page with immutable wildcard rule
+    expect(bySource.has("/og/:path*")).toBe(false)
+
     const baseHeaders = bySource.get("/:path*")
     expect(baseHeaders).toBeDefined()
     const baseMap = new Map(baseHeaders!.map((h) => [h.key.toLowerCase(), h.value]))
     expect(baseMap.get("x-content-type-options")).toBe("nosniff")
+
+    const llmsHeaders = bySource.get("/llms.txt")
+    expect(llmsHeaders).toBeDefined()
+    const llmsMap = new Map(llmsHeaders!.map((h) => [h.key.toLowerCase(), h.value]))
+    expect(llmsMap.get("content-type")).toBe("text/plain; charset=utf-8")
+    expect(llmsMap.get("x-content-type-options")).toBe("nosniff")
+    expect(llmsMap.get("access-control-allow-origin")).toBe("*")
+    expect(llmsMap.get("cross-origin-resource-policy")).toBe("cross-origin")
+    expect(llmsMap.get("cache-control")).toMatch(/max-age=\d+/)
+    expect(llmsMap.get("cache-control")).not.toMatch(/immutable/i)
+
+    for (const socialRoute of [
+      "/opengraph-image",
+      "/twitter-image",
+      "/docs/opengraph-image",
+      "/docs/twitter-image",
+      "/kit/opengraph-image",
+      "/kit/twitter-image",
+      "/og/opengraph-image",
+      "/og/twitter-image",
+    ]) {
+      const socialHeaders = bySource.get(socialRoute)
+      expect(socialHeaders, `Missing header rule for ${socialRoute}`).toBeDefined()
+      const socialMap = new Map(socialHeaders!.map((h) => [h.key.toLowerCase(), h.value]))
+      expect(socialMap.get("x-content-type-options")).toBe("nosniff")
+      expect(socialMap.get("cache-control")).toMatch(/max-age=\d+/)
+      expect(socialMap.get("cache-control")).not.toMatch(/immutable/i)
+    }
   })
 })
 
-describe("public pricing and dollar-figure guard", () => {
-  it("contains zero live prices or dollar figures across public app, registry, built JSONs, and README", () => {
-    const textExtensions = /\.(ts|tsx|js|mjs|css|json|md|glsl)$/
+describe("llms.txt parity, JSON-LD XSS safety, and static OG/Twitter PNG routes", () => {
+  it("keeps public/llms.txt in parity with all 13 registry items and core routes", () => {
+    const llmsPath = join(ROOT, "public/llms.txt")
+    expect(existsSync(llmsPath)).toBe(true)
+    const content = readFileSync(llmsPath, "utf8")
+
+    expect(content).toContain("# twelveux")
+    expect(content).toContain(SITE_URL)
+    expect(content).toContain(`${SITE_URL}/docs`)
+    expect(content).toContain(`${SITE_URL}/kit`)
+    expect(content).toContain(`${SITE_URL}/og`)
+    expect(content).toContain(REGISTRY_INDEX_URL)
+    expect(content).toContain(REPO_URL)
+    expect(content).toContain("@twelveux")
+
+    for (const item of REGISTRY_ITEMS) {
+      expect(content, `public/llms.txt missing item name ${item.name}`).toContain(item.name)
+      expect(content, `public/llms.txt missing direct install cmd for ${item.name}`).toContain(
+        item.installCommand
+      )
+      expect(content, `public/llms.txt missing namespace cmd for ${item.name}`).toContain(
+        item.namespaceCommand
+      )
+    }
+  })
+
+  it("escapes XSS breakouts in serializeJsonLd while preserving JSON.parse round-trip fidelity", () => {
+    const payload = {
+      "@context": "https://schema.org",
+      name: "twelveux </script><script>alert(1)</script><!-- --> & \u2028\u2029",
+    }
+    const serialized = serializeJsonLd(payload)
+    expect(serialized).not.toContain("<")
+    expect(serialized).not.toContain(">")
+    expect(serialized).not.toContain("&")
+    expect(serialized).not.toContain("\u2028")
+    expect(serialized).not.toContain("\u2029")
+    expect(serialized).toContain("\\u003c")
+    expect(serialized).toContain("\\u003e")
+    expect(serialized).toContain("\\u0026")
+    expect(serialized).toContain("\\u2028")
+    expect(serialized).toContain("\\u2029")
+    expect(JSON.parse(serialized)).toEqual(payload)
+
+    const homeJson = serializeJsonLd(buildHomeJsonLd())
+    const docsJson = serializeJsonLd(buildDocsJsonLd())
+    expect(JSON.parse(homeJson)).toEqual(buildHomeJsonLd())
+    expect(JSON.parse(docsJson)).toEqual(buildDocsJsonLd())
+    expect(homeJson).toContain("WebApplication")
+    expect(homeJson).toContain("SoftwareSourceCode")
+    expect(homeJson).not.toContain('"offers"')
+    expect(docsJson).toContain("BreadcrumbList")
+    expect(docsJson).toContain("SoftwareSourceCode")
+  })
+
+  it(
+    "renders valid 1200x630 force-static PNGs with bounded non-immutable headers for all OG/Twitter routes",
+    async () => {
+      const routes = [
+        { label: "root-og", mod: rootOgRoute },
+        { label: "root-twitter", mod: rootTwitterRoute },
+        { label: "docs-og", mod: docsOgRoute },
+        { label: "docs-twitter", mod: docsTwitterRoute },
+        { label: "kit-og", mod: kitOgRoute },
+        { label: "kit-twitter", mod: kitTwitterRoute },
+        { label: "og-og", mod: ogOgRoute },
+        { label: "og-twitter", mod: ogTwitterRoute },
+      ] as const
+
+      const pngSignature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
+      const buffersByRoute = new Map<string, Buffer>()
+
+      for (const { label, mod } of routes) {
+        expect(mod.dynamic, `${label} must export dynamic="force-static"`).toBe("force-static")
+        expect(mod.size, `${label} size must be 1200x630`).toEqual({ width: 1200, height: 630 })
+        expect(mod.contentType, `${label} contentType must be image/png`).toBe("image/png")
+        expect(typeof mod.alt).toBe("string")
+        expect(mod.alt.length).toBeGreaterThan(5)
+
+        const response = mod.default()
+        expect(response.status, `${label} response status`).toBe(200)
+        expect(response.headers.get("content-type")).toBe("image/png")
+        expect(response.headers.get("x-content-type-options")).toBe("nosniff")
+        const cacheControl = response.headers.get("cache-control") ?? ""
+        expect(cacheControl, `${label} cache-control`).toMatch(/max-age=\d+/)
+        expect(cacheControl, `${label} must not be immutable`).not.toMatch(/immutable/i)
+
+        const bytes = Buffer.from(await response.arrayBuffer())
+        expect(bytes.byteLength, `${label} PNG byte length`).toBeGreaterThan(1000)
+        for (let i = 0; i < pngSignature.length; i++) {
+          expect(bytes[i], `${label} PNG magic byte ${i}`).toBe(pngSignature[i])
+        }
+        expect(bytes.subarray(12, 16).toString("ascii"), `${label} IHDR chunk`).toBe("IHDR")
+        expect(bytes.readUInt32BE(16), `${label} PNG width`).toBe(1200)
+        expect(bytes.readUInt32BE(20), `${label} PNG height`).toBe(630)
+
+        buffersByRoute.set(label, bytes)
+      }
+
+      // Distinct pages render distinct OG images
+      expect(buffersByRoute.get("root-og")!.equals(buffersByRoute.get("docs-og")!)).toBe(false)
+      expect(buffersByRoute.get("root-og")!.equals(buffersByRoute.get("kit-og")!)).toBe(false)
+      expect(buffersByRoute.get("docs-og")!.equals(buffersByRoute.get("kit-og")!)).toBe(false)
+      expect(buffersByRoute.get("kit-og")!.equals(buffersByRoute.get("og-og")!)).toBe(false)
+    },
+    15_000
+  )
+})
+
+describe("public pricing, excluded client-name, and PII guards", () => {
+  it("contains zero live prices, excluded client names, or PII across public files, registry, llms.txt, and docs", () => {
+    const textExtensions = /\.(ts|tsx|js|mjs|css|json|md|glsl|txt|xml|html|svg)$/
     const filesToScan = [
       "README.md",
       "registry.json",
+      "next.config.ts",
+      "components.json",
       ...walkFiles("app"),
       ...walkFiles("components"),
       ...walkFiles("lib"),
       ...walkFiles("registry/twelveux"),
-      ...walkFiles("public/r"),
+      ...walkFiles("public"),
       ...walkFiles("drafts"),
     ].filter(
       (rel) =>
@@ -303,14 +469,48 @@ describe("public pricing and dollar-figure guard", () => {
         !rel.endsWith(".test.tsx")
     )
 
-    const forbiddenPriceRegex = /\$\d+|\/mo\b/i
+    expect(filesToScan).toContain("public/llms.txt")
+
+    const forbiddenPriceRegex =
+      /\$\d+|€\d+|£\d+|\/(?:mo|month|yr|year)\b|\b(?:per\s+(?:month|year|seat)|usd|eur|gbp|stripe)\b/i
+    const excludedClientsRegex =
+      /\b(?:jennings|mack(?:['’]?s)?[\s_-]*shack|king(?:['’]?s)?[\s_-]*roofing|monarch)\b/i
+    const piiProtocolRegex = /\b(?:mailto|tel):/i
+    const phoneRegex = /(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]\d{3}[-.\s]\d{4}\b/
+    const ssnRegex = /\b\d{3}-\d{2}-\d{4}\b/
+    const emailRegex = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi
 
     for (const rel of filesToScan) {
       const content = readFileSync(join(ROOT, rel), "utf8")
       expect(
         forbiddenPriceRegex.test(content),
-        `Found forbidden price/dollar string in ${rel}`
+        `Found forbidden price/currency string in ${rel}`
       ).toBe(false)
+      expect(
+        excludedClientsRegex.test(content),
+        `Found excluded client name in ${rel}`
+      ).toBe(false)
+      expect(
+        piiProtocolRegex.test(content),
+        `Found mailto:/tel: link in ${rel}`
+      ).toBe(false)
+      expect(
+        phoneRegex.test(content),
+        `Found phone-number pattern in ${rel}`
+      ).toBe(false)
+      expect(
+        ssnRegex.test(content),
+        `Found SSN pattern in ${rel}`
+      ).toBe(false)
+
+      const emails = content.match(emailRegex) ?? []
+      const unexpectedEmails = emails.filter(
+        (email) => !(rel === "components/waitlist-section.tsx" && email === "you@domain.com")
+      )
+      expect(
+        unexpectedEmails,
+        `Found unexpected email address(es) in ${rel}: ${unexpectedEmails.join(", ")}`
+      ).toEqual([])
     }
 
     expect(existsSync(join(ROOT, "public/og/mock-full.jpg"))).toBe(false)

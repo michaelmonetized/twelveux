@@ -72,10 +72,10 @@ describe("cropBackdropFromScene", () => {
 })
 
 describe("RegistryShowcase", () => {
-  it("renders all 10 free registry items and combined primitive command with zero WebGL canvas elements", () => {
+  it("renders all 13 free registry items and combined primitive command with zero WebGL canvas elements", () => {
     const { container } = render(<RegistryShowcase />)
 
-    expect(REGISTRY_ITEMS).toHaveLength(10)
+    expect(REGISTRY_ITEMS).toHaveLength(13)
     expect(screen.getByText(ALL_PRIMITIVES_INSTALL_CMD)).toBeTruthy()
     for (const item of REGISTRY_ITEMS) {
       expect(screen.getByText(item.installCommand)).toBeTruthy()

@@ -1,12 +1,13 @@
 # twelveux
 
-A hosted [shadcn/ui](https://ui.shadcn.com) registry with WebGL liquid **Glass**, 6 drop-in free glass primitives (**GlassCard**, **GlassNav**, **GlassButton**, **GlassDialog**, **GlassTabs**, **GlassBadge**), the **Max** typeface, the **twelveux** Catppuccin phi theme, and the **OG / Glass Kit** control showcase.
+A hosted [shadcn/ui](https://ui.shadcn.com) registry with WebGL liquid **Glass**, 9 drop-in free glass primitives (**GlassCard**, **GlassNav**, **GlassButton**, **GlassDialog**, **GlassTabs**, **GlassBadge**, **GlassInput**, **GlassSwitch**, **GlassSheet**), the **Max** typeface, the **twelveux** Catppuccin phi theme, and the **OG / Glass Kit** control showcase.
 
 - **Playground:** https://twelveux.vercel.app
 - **Docs & API:** https://twelveux.vercel.app/docs
 - **OG Chrome Showcase:** https://twelveux.vercel.app/og
 - **Glass Kit Showcase:** https://twelveux.vercel.app/kit
 - **Registry Index:** https://twelveux.vercel.app/r/registry.json
+- **AI / LLM Index:** https://twelveux.vercel.app/llms.txt
 
 ## Quickstart
 
@@ -15,14 +16,17 @@ Requires **Tailwind CSS v4** and an initialized shadcn/ui project (`npx shadcn@l
 ### Zero-config install (direct registry URLs)
 
 ```bash
-# Install all 6 free glass primitives (auto-installs glass)
+# Install all 9 free glass primitives (auto-installs glass)
 npx shadcn@latest add \
   https://twelveux.vercel.app/r/glass-card.json \
   https://twelveux.vercel.app/r/glass-nav.json \
   https://twelveux.vercel.app/r/glass-button.json \
   https://twelveux.vercel.app/r/glass-dialog.json \
   https://twelveux.vercel.app/r/glass-tabs.json \
-  https://twelveux.vercel.app/r/glass-badge.json
+  https://twelveux.vercel.app/r/glass-badge.json \
+  https://twelveux.vercel.app/r/glass-input.json \
+  https://twelveux.vercel.app/r/glass-switch.json \
+  https://twelveux.vercel.app/r/glass-sheet.json
 
 # Or install individual items
 npx shadcn@latest add https://twelveux.vercel.app/r/glass-card.json
@@ -31,13 +35,16 @@ npx shadcn@latest add https://twelveux.vercel.app/r/glass-button.json
 npx shadcn@latest add https://twelveux.vercel.app/r/glass-dialog.json
 npx shadcn@latest add https://twelveux.vercel.app/r/glass-tabs.json
 npx shadcn@latest add https://twelveux.vercel.app/r/glass-badge.json
+npx shadcn@latest add https://twelveux.vercel.app/r/glass-input.json
+npx shadcn@latest add https://twelveux.vercel.app/r/glass-switch.json
+npx shadcn@latest add https://twelveux.vercel.app/r/glass-sheet.json
 npx shadcn@latest add https://twelveux.vercel.app/r/glass.json
 npx shadcn@latest add https://twelveux.vercel.app/r/theme.json
 npx shadcn@latest add https://twelveux.vercel.app/r/max.json
 npx shadcn@latest add https://twelveux.vercel.app/r/og.json
 ```
 
-> All 6 glass primitives and `og` automatically install `glass`, and `theme` automatically installs `max`. Existing `glass` users upgrading to `glass-dialog` should pass `--overwrite` so `components/ui/glass/capture.ts` receives `[data-glass-ignore]` portal support.
+> All 9 glass primitives and `og` automatically install `glass`, and `theme` automatically installs `max`. Existing `glass` users upgrading to `glass-dialog` or `glass-sheet` should pass `--overwrite` so `components/ui/glass/capture.ts` receives `[data-glass-ignore]` portal support.
 
 ### Optional `@twelveux` namespace
 
@@ -60,14 +67,17 @@ npx shadcn@latest add \
   @twelveux/glass-button \
   @twelveux/glass-dialog \
   @twelveux/glass-tabs \
-  @twelveux/glass-badge
+  @twelveux/glass-badge \
+  @twelveux/glass-input \
+  @twelveux/glass-switch \
+  @twelveux/glass-sheet
 npx shadcn@latest add @twelveux/glass
 npx shadcn@latest add @twelveux/theme
 npx shadcn@latest add @twelveux/max
 npx shadcn@latest add @twelveux/og
 ```
 
-## Registry Items
+## Registry Items (13 Free Items)
 
 | Item | Type | Installed files | Notes |
 | --- | --- | --- | --- |
@@ -77,6 +87,9 @@ npx shadcn@latest add @twelveux/og
 | `glass-dialog` | `registry:ui` | `components/ui/glass-dialog.tsx` | Accessible Radix Dialog modal with automatic portal scene/DOM backdrop resolution, 0 WebGL contexts while closed, and pinned close control. Auto-installs `glass` + `@radix-ui/react-dialog` + `lucide-react`. |
 | `glass-tabs` | `registry:ui` | `components/ui/glass-tabs.tsx` | Accessible Radix Tabs with 1 shared WebGL pill bar, WCAG AA active pills, horizontal/vertical orientations, and optional `glass` panels. Auto-installs `glass` + `@radix-ui/react-tabs`. |
 | `glass-badge` | `registry:ui` | `components/ui/glass-badge.tsx` | Interactive status pill & dismissible chip with 6 WCAG AA variants, optional pulse dot, `asChild`, and zero-context `staged` mode for `GlassStage`. Auto-installs `glass` + `@radix-ui/react-slot` + `lucide-react`. |
+| `glass-input` | `registry:ui` | `components/ui/glass-input.tsx` | Accessible `GlassInput`, `GlassTextarea`, and Radix `GlassLabel` controls with WCAG AA scrims, unclipped focus rings, `aria-invalid` & disabled states, ref forwarding, and optional `staged` mode. Auto-installs `glass` + `@radix-ui/react-label`. |
+| `glass-switch` | `registry:ui` | `components/ui/glass-switch.tsx` | Accessible liquid glass toggle with native `role="switch"`, controlled/uncontrolled state, Space/Enter keyboard support, `>=44px` touch target wrapper, forced-colors tokens, and `staged` mode. Auto-installs `glass` (zero extra npm deps). |
+| `glass-sheet` | `registry:ui` | `components/ui/glass-sheet.tsx` | Accessible Radix Dialog slide-over drawer (`right`, `left`, `top`, `bottom`) with 0 WebGL contexts while closed, portal backdrop capture, safe-area insets, and 44px close button. Auto-installs `glass` + `@radix-ui/react-dialog` + `lucide-react`. |
 | `glass` | `registry:ui` | `components/ui/glass/*` | Official pen.dev `glass.glsl`, `Glass`, `GlassText`, and shared `GlassStage`. Installs `html-to-image`. |
 | `theme` | `registry:theme` | `styles/twelveux-theme.css` (+ `styles/max.css`) | Phi type & spacing scale + Catppuccin Latte (light) & Mocha (dark) tokens for Tailwind CSS v4. |
 | `max` | `registry:style` | `styles/max.css` | Max typeface via CORS-enabled hosted WOFF faces across 8 weights (`100`–`700` and `900`), roman & italic. |
@@ -101,22 +114,24 @@ import {
   GlassCardHeader,
   GlassCardTitle,
 } from "@/components/ui/glass-card"
-import {
-  GlassDialog,
-  GlassDialogClose,
-  GlassDialogContent,
-  GlassDialogDescription,
-  GlassDialogFooter,
-  GlassDialogHeader,
-  GlassDialogTitle,
-  GlassDialogTrigger,
-} from "@/components/ui/glass-dialog"
+import { GlassInput, GlassLabel } from "@/components/ui/glass-input"
 import {
   GlassNav,
   GlassNavBrand,
   GlassNavLink,
   GlassNavLinks,
 } from "@/components/ui/glass-nav"
+import {
+  GlassSheet,
+  GlassSheetClose,
+  GlassSheetContent,
+  GlassSheetDescription,
+  GlassSheetFooter,
+  GlassSheetHeader,
+  GlassSheetTitle,
+  GlassSheetTrigger,
+} from "@/components/ui/glass-sheet"
+import { GlassSwitch } from "@/components/ui/glass-switch"
 import {
   GlassTabs,
   GlassTabsContent,
@@ -147,7 +162,7 @@ export function Hero() {
         <GlassTabs defaultValue="overview" tone="dark">
           <GlassTabsList aria-label="Hero views">
             <GlassTabsTrigger value="overview">Overview</GlassTabsTrigger>
-            <GlassTabsTrigger value="tokens">Tokens</GlassTabsTrigger>
+            <GlassTabsTrigger value="forms">Forms</GlassTabsTrigger>
           </GlassTabsList>
           <GlassTabsContent value="overview">
             <GlassCard tone="dark" interactive className="max-w-md">
@@ -162,34 +177,42 @@ export function Hero() {
               </GlassCardFooter>
             </GlassCard>
           </GlassTabsContent>
+          <GlassTabsContent value="forms" className="grid max-w-md gap-3">
+            <GlassLabel htmlFor="project-slug">Project slug</GlassLabel>
+            <GlassInput id="project-slug" placeholder="twelveux" />
+            <div className="flex items-center gap-3">
+              <GlassSwitch id="live-refraction" defaultChecked />
+              <GlassLabel htmlFor="live-refraction">Live WebGL refraction</GlassLabel>
+            </div>
+          </GlassTabsContent>
         </GlassTabs>
 
         <div className="flex flex-wrap items-center gap-3">
           <GlassBadge variant="success" dot pulse>
-            10 Free Registry Items
+            13 Free Registry Items
           </GlassBadge>
-          <GlassDialog>
-            <GlassDialogTrigger asChild>
+          <GlassSheet>
+            <GlassSheetTrigger asChild>
               <GlassButton variant="primary" radius="full" size="lg">
-                Open GlassDialog
+                Open GlassSheet
               </GlassButton>
-            </GlassDialogTrigger>
-            <GlassDialogContent tone="dark">
-              <GlassDialogHeader>
-                <GlassDialogTitle>Refractive Modal</GlassDialogTitle>
-                <GlassDialogDescription>
+            </GlassSheetTrigger>
+            <GlassSheetContent side="right" tone="dark">
+              <GlassSheetHeader>
+                <GlassSheetTitle>Refractive Drawer</GlassSheetTitle>
+                <GlassSheetDescription>
                   Consumes zero WebGL contexts while closed and traps focus while open.
-                </GlassDialogDescription>
-              </GlassDialogHeader>
-              <GlassDialogFooter>
-                <GlassDialogClose asChild>
+                </GlassSheetDescription>
+              </GlassSheetHeader>
+              <GlassSheetFooter>
+                <GlassSheetClose asChild>
                   <button type="button" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-900">
                     Close
                   </button>
-                </GlassDialogClose>
-              </GlassDialogFooter>
-            </GlassDialogContent>
-          </GlassDialog>
+                </GlassSheetClose>
+              </GlassSheetFooter>
+            </GlassSheetContent>
+          </GlassSheet>
         </div>
       </div>
     </section>
@@ -224,7 +247,7 @@ export function Example() {
 }
 ```
 
-For pages with many glass controls in one viewport (browsers cap WebGL contexts around 8–16 per tab), wrap them in `<GlassStage>` from `@/components/ui/glass/glass-stage` and add `data-glass-face` to each surface (or pass `staged` on `<GlassBadge>`).
+For pages with many glass controls in one viewport (browsers cap WebGL contexts around 8–16 per tab), wrap them in `<GlassStage>` from `@/components/ui/glass/glass-stage` and add `data-glass-face` to each surface (or pass `staged` on `<GlassBadge>`, `<GlassInput>`, `<GlassTextarea>`, or `<GlassSwitch>`).
 
 ### 4. OG & Glass Kit
 

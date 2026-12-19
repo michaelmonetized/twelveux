@@ -12,10 +12,18 @@ export const metadata: Metadata = {
     canonical: "/kit",
   },
   openGraph: {
+    type: "website",
+    siteName: "twelveux",
     title: "Glass Kit Showcase | twelveux",
     description:
       "Live GlassStage shared WebGL showcase rendering the twelve.ux control kit as refractive glass.",
     url: `${SITE_URL}/kit`,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Glass Kit Showcase | twelveux",
+    description:
+      "Live GlassStage shared WebGL showcase rendering the twelve.ux control kit as refractive glass.",
   },
 }
 

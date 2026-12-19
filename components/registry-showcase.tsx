@@ -45,6 +45,9 @@ export function RegistryShowcase() {
   const glassDialogItem = REGISTRY_ITEMS.find((item) => item.name === "glass-dialog")!
   const glassTabsItem = REGISTRY_ITEMS.find((item) => item.name === "glass-tabs")!
   const glassBadgeItem = REGISTRY_ITEMS.find((item) => item.name === "glass-badge")!
+  const glassInputItem = REGISTRY_ITEMS.find((item) => item.name === "glass-input")!
+  const glassSwitchItem = REGISTRY_ITEMS.find((item) => item.name === "glass-switch")!
+  const glassSheetItem = REGISTRY_ITEMS.find((item) => item.name === "glass-sheet")!
   const glassItem = REGISTRY_ITEMS.find((item) => item.name === "glass")!
   const maxItem = REGISTRY_ITEMS.find((item) => item.name === "max")!
   const themeItem = REGISTRY_ITEMS.find((item) => item.name === "theme")!
@@ -82,7 +85,7 @@ export function RegistryShowcase() {
         </div>
       </div>
 
-      {/* Band 1: Drop-in Free Glass Primitives (2x3 balanced grid, zero extra WebGL contexts) */}
+      {/* Band 1: Drop-in Free Glass Primitives (3x3 balanced grid, zero extra WebGL contexts) */}
       <div className="grid gap-4">
         <div className="flex flex-col gap-3 rounded-2xl border border-primary/20 bg-background/60 p-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -446,6 +449,180 @@ export function RegistryShowcase() {
             <CopyCommand
               command={glassBadgeItem.installCommand}
               label="Copy Glass Badge install command"
+            />
+          </article>
+
+          {/* 7. GlassInput */}
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-sans text-[19px] font-semibold text-foreground">
+                      {glassInputItem.title}
+                    </h4>
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      {glassInputItem.type}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
+                    {glassInputItem.summary}
+                  </p>
+                </div>
+                <Link
+                  href="/docs#item-glass-input"
+                  className="inline-flex shrink-0 items-center gap-1 font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  <span>Docs</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-[#162238] via-[#2b1742] to-[#113136] p-4">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-5 -top-5 size-24 rounded-full bg-[#89b4fa]/45 blur-sm"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-6 left-4 size-24 rounded-full bg-[#94e2d5]/45 blur-sm"
+                />
+                <div className="relative space-y-1.5">
+                  <span className="block font-sans text-[11px] font-medium text-white">
+                    Workspace slug
+                  </span>
+                  <div className="rounded-xl border border-white/25 bg-black/70 px-3 py-2 font-sans text-[12px] text-white/90 shadow backdrop-blur-md">
+                    twelveux-app
+                  </div>
+                </div>
+                <p className="relative mt-2.5 font-mono text-[10px] text-white/80">
+                  Input · Textarea · Radix Label · aria-invalid
+                </p>
+              </div>
+            </div>
+
+            <CopyCommand
+              command={glassInputItem.installCommand}
+              label="Copy Glass Input install command"
+            />
+          </article>
+
+          {/* 8. GlassSwitch */}
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-sans text-[19px] font-semibold text-foreground">
+                      {glassSwitchItem.title}
+                    </h4>
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      {glassSwitchItem.type}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
+                    {glassSwitchItem.summary}
+                  </p>
+                </div>
+                <Link
+                  href="/docs#item-glass-switch"
+                  className="inline-flex shrink-0 items-center gap-1 font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  <span>Docs</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-tr from-[#131929] via-[#1f294a] to-[#0f383a] p-4">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-4 -top-5 size-24 rounded-full bg-[#cba6f7]/45 blur-sm"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-6 right-4 size-24 rounded-full bg-[#2ad4c9]/45 blur-sm"
+                />
+                <div className="relative flex items-center justify-between gap-3 rounded-xl border border-white/20 bg-black/55 px-3 py-2 text-white shadow backdrop-blur-md">
+                  <span className="font-sans text-[12px] font-medium">Live WebGL</span>
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-6 w-11 items-center rounded-full border border-white/30 bg-primary/95 p-0.5"
+                  >
+                    <span className="size-4.5 translate-x-5 rounded-full bg-primary-foreground shadow-xs" />
+                  </span>
+                </div>
+                <p className="relative mt-2.5 font-mono text-[10px] text-white/80">
+                  role=&quot;switch&quot; · 44px touchTarget · 0 extra deps
+                </p>
+              </div>
+            </div>
+
+            <CopyCommand
+              command={glassSwitchItem.installCommand}
+              label="Copy Glass Switch install command"
+            />
+          </article>
+
+          {/* 9. GlassSheet */}
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-sans text-[19px] font-semibold text-foreground">
+                      {glassSheetItem.title}
+                    </h4>
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      {glassSheetItem.type}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
+                    {glassSheetItem.summary}
+                  </p>
+                </div>
+                <Link
+                  href="/docs#item-glass-sheet"
+                  className="inline-flex shrink-0 items-center gap-1 font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  <span>Docs</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-[#231942] via-[#13293d] to-[#1a1333] p-4">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -left-4 -top-4 size-24 rounded-full bg-[#ff3d8b]/45 blur-sm"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-6 right-4 size-24 rounded-full bg-[#89b4fa]/45 blur-sm"
+                />
+                <div className="relative flex justify-end">
+                  <div className="w-[78%] rounded-xl border border-white/25 bg-black/68 p-3 text-white shadow-xl backdrop-blur-md">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-sans text-[12px] font-semibold">Inspector Sheet</span>
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex size-5 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/80"
+                      >
+                        <X className="size-3" />
+                      </span>
+                    </div>
+                    <p className="mt-1 font-mono text-[10px] text-white/80">
+                      right · left · top · bottom
+                    </p>
+                  </div>
+                </div>
+                <p className="relative mt-2.5 font-mono text-[10px] text-white/80">
+                  0 WebGL closed · safe-area insets · 44px close
+                </p>
+              </div>
+            </div>
+
+            <CopyCommand
+              command={glassSheetItem.installCommand}
+              label="Copy Glass Sheet install command"
             />
           </article>
         </div>

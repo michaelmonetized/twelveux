@@ -1,0 +1,78 @@
+# twelveux
+
+> Free hosted shadcn/ui registry featuring pen.dev WebGL liquid glass (`glass.glsl`), 9 drop-in refractive Glass primitives, the hosted Max typeface, the Catppuccin Latte & Mocha phi Tailwind CSS v4 theme, and the OG / Glass Kit control showcase.
+
+## Quickstart
+
+- **Homepage & Live Playground:** [https://twelveux.vercel.app](https://twelveux.vercel.app)
+- **Docs & Quickstart:** [https://twelveux.vercel.app/docs](https://twelveux.vercel.app/docs)
+- **Glass Kit Showcase:** [https://twelveux.vercel.app/kit](https://twelveux.vercel.app/kit)
+- **OG Chrome Showcase:** [https://twelveux.vercel.app/og](https://twelveux.vercel.app/og)
+- **Registry Index (JSON):** [https://twelveux.vercel.app/r/registry.json](https://twelveux.vercel.app/r/registry.json)
+- **GitHub Repository:** [https://github.com/michaelmonetized/twelveux](https://github.com/michaelmonetized/twelveux)
+
+### Prerequisites
+
+- React 18 or React 19
+- Tailwind CSS v4
+- An initialized shadcn/ui project (`npx shadcn@latest init`)
+
+### Namespace Configuration (`components.json`)
+
+```json
+{
+  "registries": {
+    "@twelveux": "https://twelveux.vercel.app/r/{name}.json"
+  }
+}
+```
+
+## Registry Items (13 Free Items)
+
+All 9 glass primitives and `og` automatically install `glass`. `theme` automatically installs `max`.
+
+1. **glass-card** (`registry:ui`) — Composable liquid glass card with 4 tones (`dark`, `light`, `surface`, `clear`) and header/title/description/action/content/footer slots.
+   - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-card.json`
+   - Namespace: `npx shadcn@latest add @twelveux/glass-card`
+2. **glass-nav** (`registry:ui`) — Floating or sticky refractive pill navigation bar with semantic `<nav>`, `aria-current`, and `asChild` links.
+   - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-nav.json`
+   - Namespace: `npx shadcn@latest add @twelveux/glass-nav`
+3. **glass-button** (`registry:ui`) — Refractive button with 4 variants, 4 sizes, matching SDF corner radii, unclipped focus rings, and Radix Slot `asChild`.
+   - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-button.json`
+   - Namespace: `npx shadcn@latest add @twelveux/glass-button`
+4. **glass-dialog** (`registry:ui`) — Accessible Radix Dialog modal with automatic portal backdrop resolution, zero WebGL contexts while closed, and focus trapping.
+   - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-dialog.json`
+   - Namespace: `npx shadcn@latest add @twelveux/glass-dialog`
+5. **glass-tabs** (`registry:ui`) — Accessible Radix Tabs with a single shared WebGL pill tab bar, WCAG AA active pills, horizontal/vertical orientations, and optional glass panels.
+   - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-tabs.json`
+   - Namespace: `npx shadcn@latest add @twelveux/glass-tabs`
+6. **glass-badge** (`registry:ui`) — Interactive status pill and dismissible filter chip with 6 WCAG AA variants, optional pulse dot, `asChild`, and zero-context `staged` mode for `GlassStage`.
+   - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-badge.json`
+   - Namespace: `npx shadcn@latest add @twelveux/glass-badge`
+7. **glass-input** (`registry:ui`) — Refractive `GlassInput`, `GlassTextarea`, and Radix `GlassLabel` controls with WCAG AA scrims, unclipped focus rings, `aria-invalid` and disabled states, ref forwarding, and optional `staged` mode.
+   - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-input.json`
+   - Namespace: `npx shadcn@latest add @twelveux/glass-input`
+8. **glass-switch** (`registry:ui`) — Accessible liquid glass toggle switch with native `role="switch"`, controlled/uncontrolled state, keyboard Space/Enter support, `>=44px` touch target wrapper, forced-colors tokens, and reduced-motion fallbacks.
+   - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-switch.json`
+   - Namespace: `npx shadcn@latest add @twelveux/glass-switch`
+9. **glass-sheet** (`registry:ui`) — Accessible Radix Dialog slide-over drawer/sheet with `right`/`left`/`top`/`bottom` sides, zero WebGL contexts while closed, portal backdrop resolution, safe-area insets, and 44px close button.
+   - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-sheet.json`
+   - Namespace: `npx shadcn@latest add @twelveux/glass-sheet`
+10. **glass** (`registry:ui`) — Core pen.dev WebGL liquid glass shader (`glass.glsl`) exporting `Glass`, `GlassText`, and shared `GlassStage`.
+    - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass.json`
+    - Namespace: `npx shadcn@latest add @twelveux/glass`
+11. **theme** (`registry:theme`) — Phi type and spacing scale with Catppuccin Latte (light) and Mocha (dark) semantic tokens for Tailwind CSS v4.
+    - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/theme.json`
+    - Namespace: `npx shadcn@latest add @twelveux/theme`
+12. **max** (`registry:style`) — Hosted CORS-enabled Max typeface WOFF faces across 8 weights (`100`–`700` and `900`), roman and italic.
+    - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/max.json`
+    - Namespace: `npx shadcn@latest add @twelveux/max`
+13. **og** (`registry:block`) — Interactive 2009–2012 twelve.ux chrome and live `GlassStage` lens control kit showcase.
+    - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/og.json`
+    - Namespace: `npx shadcn@latest add @twelveux/og`
+
+## Backdrop & Performance Notes
+
+- Place Glass primitives inside a `data-glass-over-scene` container with an `<img data-glass-scene />` (fast photo crop) or a `data-glass-capture` container (DOM capture via `html-to-image`).
+- Avoid nesting `<Glass>` inside another `<Glass>` surface.
+- For dense control grids, wrap surfaces in `<GlassStage>` and pass `staged` on `GlassBadge`, `GlassInput`, `GlassTextarea`, or `GlassSwitch` (or use `data-glass-face`).

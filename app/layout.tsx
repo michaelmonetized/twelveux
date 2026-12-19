@@ -11,20 +11,20 @@ export const metadata: Metadata = {
     template: "%s | twelveux",
   },
   description:
-    "Hosted shadcn/ui registry featuring pen.dev WebGL liquid Glass, 6 drop-in Glass primitives (Card, Nav, Button, Dialog, Tabs, Badge), Max typeface, Catppuccin phi theme, and OG / Glass Kit.",
+    "Hosted shadcn/ui registry featuring pen.dev WebGL liquid Glass, 9 drop-in Glass primitives (Card, Nav, Button, Dialog, Tabs, Badge, Input, Switch, Sheet), Max typeface, Catppuccin phi theme, and OG / Glass Kit.",
   openGraph: {
     type: "website",
     siteName: "twelveux",
     title: "twelveux — Free shadcn/ui Registry",
     description:
-      "Install WebGL liquid Glass, GlassCard, GlassNav, GlassButton, GlassDialog, GlassTabs, GlassBadge, Max typeface, Catppuccin phi theme, and OG / Glass Kit directly with shadcn add.",
+      "Install WebGL liquid Glass, 9 Glass primitives (Card, Nav, Button, Dialog, Tabs, Badge, Input, Switch, Sheet), Max typeface, Catppuccin phi theme, and OG / Glass Kit directly with shadcn add.",
     url: SITE_URL,
   },
   twitter: {
     card: "summary_large_image",
     title: "twelveux — Free shadcn/ui Registry",
     description:
-      "Install WebGL liquid Glass, GlassCard, GlassNav, GlassButton, GlassDialog, GlassTabs, GlassBadge, Max typeface, Catppuccin phi theme, and OG / Glass Kit directly with shadcn add.",
+      "Install WebGL liquid Glass, 9 Glass primitives (Card, Nav, Button, Dialog, Tabs, Badge, Input, Switch, Sheet), Max typeface, Catppuccin phi theme, and OG / Glass Kit directly with shadcn add.",
   },
 }
 

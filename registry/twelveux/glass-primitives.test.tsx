@@ -63,6 +63,12 @@ import {
   GlassDialogTrigger,
 } from "./glass-dialog"
 import {
+  GLASS_INPUT_DEFAULTS,
+  GlassInput,
+  GlassLabel,
+  GlassTextarea,
+} from "./glass-input"
+import {
   GLASS_NAV_DEFAULTS,
   GlassNav,
   GlassNavActions,
@@ -70,6 +76,18 @@ import {
   GlassNavLink,
   GlassNavLinks,
 } from "./glass-nav"
+import {
+  GLASS_SHEET_DEFAULTS,
+  GlassSheet,
+  GlassSheetClose,
+  GlassSheetContent,
+  GlassSheetDescription,
+  GlassSheetFooter,
+  GlassSheetHeader,
+  GlassSheetTitle,
+  GlassSheetTrigger,
+} from "./glass-sheet"
+import { GLASS_SWITCH_DEFAULTS, GlassSwitch } from "./glass-switch"
 import {
   GLASS_TABS_DEFAULTS,
   GlassTabs,
@@ -125,7 +143,7 @@ afterEach(() => {
 })
 
 describe("glass primitive optical presets", () => {
-  it("keeps all 6 preset defaults within the exact @range bounds declared in glass.glsl", () => {
+  it("keeps all 9 preset defaults within the exact @range bounds declared in glass.glsl", () => {
     const ranges = parseShaderRanges()
     const presets: Array<[string, GlassSettings]> = [
       ["GLASS_CARD_DEFAULTS", GLASS_CARD_DEFAULTS],
@@ -134,6 +152,9 @@ describe("glass primitive optical presets", () => {
       ["GLASS_DIALOG_DEFAULTS", GLASS_DIALOG_DEFAULTS],
       ["GLASS_TABS_DEFAULTS", GLASS_TABS_DEFAULTS],
       ["GLASS_BADGE_DEFAULTS", GLASS_BADGE_DEFAULTS],
+      ["GLASS_INPUT_DEFAULTS", GLASS_INPUT_DEFAULTS],
+      ["GLASS_SWITCH_DEFAULTS", GLASS_SWITCH_DEFAULTS],
+      ["GLASS_SHEET_DEFAULTS", GLASS_SHEET_DEFAULTS],
     ]
 
     expect(Object.keys(ranges).length).toBe(10)
@@ -1162,5 +1183,367 @@ describe("capture.ts scene selection and portal DOM capture", () => {
     outer.remove()
     partialCapture.remove()
     portalWrapper.remove()
+  })
+})
+
+describe("GlassInput, GlassTextarea, and GlassLabel", () => {
+  it("forwards refs, associates labels, distinguishes aria-invalid='false' from true, handles disabled & htmlSize, and supports WebGL fallback", () => {
+    const inputRef = React.createRef<HTMLInputElement>()
+    const textareaRef = React.createRef<HTMLTextAreaElement>()
+    const labelRef = React.createRef<HTMLLabelElement>()
+
+    const { container, rerender } = render(
+      <div>
+        <GlassLabel ref={labelRef} htmlFor="slug-field" tone="dark">
+          Project slug
+        </GlassLabel>
+        <GlassInput
+          ref={inputRef}
+          id="slug-field"
+          tone="dark"
+          size="lg"
+          htmlSize={24}
+          aria-invalid="false"
+          placeholder="twelveux"
+        />
+        <GlassTextarea
+          ref={textareaRef}
+          aria-label="Notes"
+          tone="surface"
+          aria-invalid={true}
+          placeholder="Describe surface"
+        />
+      </div>
+    )
+
+    expect(labelRef.current?.tagName).toBe("LABEL")
+    expect(inputRef.current?.tagName).toBe("INPUT")
+    expect(textareaRef.current?.tagName).toBe("TEXTAREA")
+
+    const input = screen.getByLabelText("Project slug") as HTMLInputElement
+    expect(input).toBe(inputRef.current)
+    // size="lg" must not leak to native HTML size; htmlSize=24 must forward cleanly
+    expect(input.getAttribute("size")).toBe("24")
+    expect(input.getAttribute("data-invalid")).toBeNull()
+    expect(
+      container.querySelector("[data-glass-primitive='input']")?.getAttribute("data-invalid")
+    ).toBeNull()
+
+    const textarea = screen.getByLabelText("Notes") as HTMLTextAreaElement
+    expect(textarea.getAttribute("aria-invalid")).toBe("true")
+    expect(textarea.getAttribute("data-invalid")).toBe("")
+    expect(input.className).toContain("forced-colors:focus-visible:outline-solid")
+    expect(textarea.className).toContain("forced-colors:focus-visible:outline-solid")
+    expect(
+      container.querySelector("[data-glass-primitive='input']")?.className
+    ).toContain("border-white/40")
+    expect(
+      container.querySelector("[data-glass-primitive='textarea']")?.getAttribute("data-invalid")
+    ).toBe("")
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(2)
+
+    rerender(
+      <div>
+        <GlassLabel ref={labelRef} htmlFor="slug-field" tone="light" disabled>
+          Project slug
+        </GlassLabel>
+        <GlassInput
+          ref={inputRef}
+          id="slug-field"
+          tone="light"
+          aria-invalid="true"
+          disabled
+        />
+      </div>
+    )
+    expect(input.disabled).toBe(true)
+    expect(input.getAttribute("data-disabled")).toBe("")
+    expect(input.getAttribute("data-invalid")).toBe("")
+    expect(labelRef.current?.getAttribute("data-disabled")).toBe("")
+
+    // WebGL fallback + staged mode
+    cleanup()
+    createGlassRendererMock.mockImplementation(() => {
+      throw new Error("WebGL unavailable")
+    })
+    const { container: fb } = render(<GlassInput aria-label="Fallback field" />)
+    expect(
+      fb.querySelector("[data-glass-primitive='input']")?.getAttribute("data-glass-fallback")
+    ).toBe("true")
+
+    cleanup()
+    createGlassRendererMock.mockReset()
+    createGlassRendererMock.mockImplementation(() => mockRenderer)
+    const { container: stagedContainer } = render(
+      <GlassStage>
+        <GlassInput staged aria-label="Staged input" />
+        <GlassTextarea staged aria-label="Staged textarea" />
+      </GlassStage>
+    )
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(1)
+    expect(stagedContainer.querySelectorAll("[data-glass-face]")).toHaveLength(2)
+  })
+})
+
+describe("GlassSwitch", () => {
+  it("supports native button role='switch', controlled/uncontrolled state, touchTarget, disabled/repeat guards, hidden form input, ref forwarding, and fallback", () => {
+    const switchRef = React.createRef<HTMLButtonElement>()
+    const onCheckedChange = vi.fn()
+
+    const { container, rerender } = render(
+      <GlassSwitch
+        ref={switchRef}
+        aria-label="Enable refraction"
+        name="refraction"
+        value="enabled"
+        onCheckedChange={onCheckedChange}
+      />
+    )
+
+    const sw = screen.getByRole("switch", { name: "Enable refraction" }) as HTMLButtonElement
+    expect(sw).toBe(switchRef.current)
+    expect(sw.tagName).toBe("BUTTON")
+    expect(sw.getAttribute("type")).toBe("button")
+    expect(sw.getAttribute("aria-checked")).toBe("false")
+    expect(sw.getAttribute("data-state")).toBe("unchecked")
+
+    // Default touchTarget >= 44px wrapper
+    const wrapper = container.querySelector("[data-slot='glass-switch-wrapper']")!
+    expect(wrapper.tagName).toBe("DIV")
+    expect(wrapper.className).toContain("min-h-11")
+    expect(wrapper.className).toContain("min-w-11")
+
+    // Hidden input is disabled while unchecked so unchecked switches do not submit
+    const hiddenInput = container.querySelector("input[type='hidden'][name='refraction']") as HTMLInputElement
+    expect(hiddenInput).not.toBeNull()
+    expect(hiddenInput.disabled).toBe(true)
+
+    // Uncontrolled toggle via click
+    fireEvent.click(sw)
+    expect(sw.getAttribute("aria-checked")).toBe("true")
+    expect(sw.getAttribute("data-state")).toBe("checked")
+    expect(onCheckedChange).toHaveBeenCalledWith(true)
+    expect(hiddenInput.disabled).toBe(false)
+
+    // Key repeat on Space/Enter is prevented
+    const repeatSpace = new KeyboardEvent("keydown", {
+      key: " ",
+      repeat: true,
+      bubbles: true,
+      cancelable: true,
+    })
+    sw.dispatchEvent(repeatSpace)
+    expect(repeatSpace.defaultPrevented).toBe(true)
+
+    // Controlled mode + checked + disabled + touchTarget={false}: GrayText wins in WHCM
+    onCheckedChange.mockClear()
+    rerender(
+      <GlassSwitch
+        ref={switchRef}
+        aria-label="Enable refraction"
+        checked={true}
+        disabled
+        touchTarget={false}
+        size="lg"
+        onCheckedChange={onCheckedChange}
+      />
+    )
+    expect(sw.disabled).toBe(true)
+    expect(sw.className).toContain("data-[disabled]:cursor-not-allowed")
+    expect(wrapper.className).not.toContain("min-h-11")
+    expect(wrapper.className).toContain("forced-colors:opacity-100")
+    fireEvent.click(sw)
+    expect(onCheckedChange).not.toHaveBeenCalled()
+
+    // Reduced-motion & disabled forced-colors state classes present on track & thumb (no Highlight collision)
+    const track = container.querySelector("[data-slot='glass-switch-track']")!
+    const thumb = container.querySelector("[data-slot='glass-switch-thumb']")!
+    expect(track.className).toContain("motion-reduce:transition-none")
+    expect(track.className).toContain("forced-colors:bg-[ButtonFace]")
+    expect(track.className).not.toContain("forced-colors:bg-[Highlight]")
+    expect(thumb.className).toContain("motion-reduce:transition-none")
+    expect(thumb.className).toContain("forced-colors:bg-[GrayText]")
+    expect(thumb.className).not.toContain("forced-colors:bg-[HighlightText]")
+
+    // Staged mode inside GlassStage uses 0 dedicated WebGL contexts
+    cleanup()
+    createGlassRendererMock.mockClear()
+    const { container: stageHost } = render(
+      <GlassStage>
+        <GlassSwitch staged aria-label="Staged switch" defaultChecked />
+      </GlassStage>
+    )
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole("switch", { name: "Staged switch" }).getAttribute("aria-checked")).toBe("true")
+    expect(stageHost.querySelectorAll("[data-glass-face][data-glass-primitive='switch']")).toHaveLength(1)
+
+    // WebGL fallback
+    cleanup()
+    createGlassRendererMock.mockImplementation(() => {
+      throw new Error("WebGL unavailable")
+    })
+    const { container: fb } = render(<GlassSwitch aria-label="Fallback switch" />)
+    expect(
+      fb.querySelector("[data-glass-primitive='switch']")?.getAttribute("data-glass-fallback")
+    ).toBe("true")
+  })
+})
+
+describe("GlassSheet", () => {
+  it("mounts 0 WebGL contexts while closed, opens with ARIA semantics across all 4 sides, closes via Escape/button, forwards ref + React 19 cleanup, checks scene intersection, and destroys WebGL on close", async () => {
+    const contentRef = React.createRef<HTMLDivElement>()
+
+    render(
+      <GlassSheet>
+        <GlassSheetTrigger asChild>
+          <button type="button">Open drawer</button>
+        </GlassSheetTrigger>
+        <GlassSheetContent ref={contentRef} side="right" tone="dark" backdrop="scene">
+          <GlassSheetHeader>
+            <GlassSheetTitle>Inspector Sheet</GlassSheetTitle>
+            <GlassSheetDescription>Refractive slide-over drawer.</GlassSheetDescription>
+          </GlassSheetHeader>
+          <GlassSheetFooter>
+            <GlassSheetClose asChild>
+              <button type="button">Done</button>
+            </GlassSheetClose>
+          </GlassSheetFooter>
+        </GlassSheetContent>
+      </GlassSheet>
+    )
+
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(createGlassRendererMock).not.toHaveBeenCalled()
+
+    const trigger = screen.getByRole("button", { name: "Open drawer" })
+    trigger.focus()
+    fireEvent.click(trigger)
+
+    const sheet = screen.getByRole("dialog", { name: "Inspector Sheet" })
+    expect(contentRef.current).toBe(sheet)
+    expect(sheet.getAttribute("data-side")).toBe("right")
+    expect(sheet.getAttribute("aria-describedby")).toBeTruthy()
+    expect(sheet.getAttribute("data-glass-ignore")).toBe("")
+    expect(sheet.getAttribute("data-glass-over-scene")).toBe("")
+    expect(
+      document.querySelector("[data-slot='glass-sheet-overlay']")?.getAttribute("data-glass-ignore")
+    ).toBe("")
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(1)
+
+    const closeBtn = screen.getByRole("button", { name: "Close sheet" })
+    expect(closeBtn.className).toContain("size-11")
+
+    // Close via Escape -> destroys WebGL and restores focus
+    fireEvent.keyDown(sheet, { key: "Escape" })
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(mockRenderer.destroy).toHaveBeenCalledTimes(1)
+    expect(document.activeElement).toBe(trigger)
+
+    // Verify all 4 sides & max-h parity on vertical sides + fallback
+    cleanup()
+    const portalHost = document.createElement("div")
+    document.body.appendChild(portalHost)
+    createGlassRendererMock.mockImplementation(() => {
+      throw new Error("WebGL unavailable")
+    })
+
+    const { rerender: rerenderControlled } = render(
+      <GlassSheet open>
+        <GlassSheetContent container={portalHost} side="right" tone="light" backdrop="capture">
+          <GlassSheetHeader>
+            <GlassSheetTitle>Side right</GlassSheetTitle>
+            <GlassSheetDescription>Testing right drawer.</GlassSheetDescription>
+          </GlassSheetHeader>
+        </GlassSheetContent>
+      </GlassSheet>
+    )
+
+    for (const side of ["right", "left", "top", "bottom"] as const) {
+      rerenderControlled(
+        <GlassSheet open>
+          <GlassSheetContent container={portalHost} side={side} tone="light" backdrop="capture">
+            <GlassSheetHeader>
+              <GlassSheetTitle>Side {side}</GlassSheetTitle>
+              <GlassSheetDescription>Testing {side} drawer.</GlassSheetDescription>
+            </GlassSheetHeader>
+          </GlassSheetContent>
+        </GlassSheet>
+      )
+      const activeSheet = portalHost.querySelector("[role='dialog']")!
+      expect(activeSheet.getAttribute("data-side")).toBe(side)
+      expect(activeSheet.getAttribute("data-glass-over-scene")).toBeNull()
+      const glassEl = portalHost.querySelector("[data-glass-primitive='sheet']")!
+      const surfaceEl = portalHost.querySelector("[data-slot='glass-sheet-surface']")!
+      expect(glassEl.getAttribute("data-glass-fallback")).toBe("true")
+      if (side === "top" || side === "bottom") {
+        expect(glassEl.className).toContain("max-h-[65dvh]")
+        expect(surfaceEl.className).toContain("max-h-[65dvh]")
+      } else {
+        expect(glassEl.className).toContain("h-full")
+        expect(surfaceEl.className).toContain("h-full")
+      }
+    }
+
+    // backdrop="auto" checks intersection with mounted sheet bounds (non-overlapping scene -> DOM capture, not blank scene)
+    cleanup()
+    const sceneImg = document.createElement("img")
+    sceneImg.setAttribute("data-glass-scene", "")
+    vi.spyOn(sceneImg, "getBoundingClientRect").mockReturnValue(makeRect(0, 0, 400, 400))
+    document.body.appendChild(sceneImg)
+
+    const origGetBCR = HTMLElement.prototype.getBoundingClientRect
+    const bcrSpy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.getAttribute("data-slot") === "glass-sheet-content") {
+        return makeRect(900, 0, 380, 800)
+      }
+      return origGetBCR.call(this)
+    })
+
+    const cleanupSpy = vi.fn()
+    const sheetCallbackRef = (node: HTMLDivElement | null) => {
+      if (node) return cleanupSpy
+    }
+    const { rerender: rerenderAuto } = render(
+      <GlassSheet open>
+        <GlassSheetContent
+          container={portalHost}
+          side="right"
+          backdrop="auto"
+          ref={sheetCallbackRef}
+        >
+          <GlassSheetHeader>
+            <GlassSheetTitle>Non-overlapping scene</GlassSheetTitle>
+            <GlassSheetDescription>Falls back to DOM capture cleanly.</GlassSheetDescription>
+          </GlassSheetHeader>
+        </GlassSheetContent>
+      </GlassSheet>
+    )
+    expect(portalHost.querySelector("[role='dialog']")?.getAttribute("data-glass-over-scene")).toBeNull()
+
+    // Closing invokes React 19 ref cleanup and unmounts dialog cleanly via Radix Presence
+    rerenderAuto(
+      <GlassSheet open={false}>
+        <GlassSheetContent
+          container={portalHost}
+          side="right"
+          backdrop="auto"
+          ref={sheetCallbackRef}
+        >
+          <GlassSheetHeader>
+            <GlassSheetTitle>Non-overlapping scene</GlassSheetTitle>
+            <GlassSheetDescription>Falls back to DOM capture cleanly.</GlassSheetDescription>
+          </GlassSheetHeader>
+        </GlassSheetContent>
+      </GlassSheet>
+    )
+    expect(cleanupSpy).toHaveBeenCalledTimes(1)
+    expect(portalHost.querySelector("[role='dialog']")).toBeNull()
+
+    bcrSpy.mockRestore()
+    sceneImg.remove()
+    portalHost.remove()
   })
 })
