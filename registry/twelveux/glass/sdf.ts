@@ -17,32 +17,6 @@ function clampRadii(width: number, height: number, radii: CornerRadii): CornerRa
   }
 }
 
-function sdRoundBox(px: number, py: number, hx: number, hy: number, radii: CornerRadii) {
-  let rx: number
-  let ry: number
-  if (px > 0) {
-    rx = radii.tr
-    ry = radii.br
-  } else {
-    rx = radii.tl
-    ry = radii.bl
-  }
-  const r = py > 0 ? rx : ry
-  const qx = Math.abs(px) - hx + r
-  const qy = Math.abs(py) - hy + r
-  return (
-    Math.min(Math.max(qx, qy), 0) +
-    Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) -
-    r
-  )
-}
-
-function field(px: number, py: number, width: number, height: number, radii: CornerRadii) {
-  const hx = width * 0.5
-  const hy = height * 0.5
-  return -sdRoundBox(px - hx, py - hy, hx, hy, radii)
-}
-
 const EDT_INF = 1e12
 
 function edt1d(f: Float64Array, n: number) {
@@ -157,22 +131,57 @@ export function writeShapeSdf(
   height: number,
   radii: CornerRadii
 ) {
-  const r = clampRadii(width, height, radii)
-  const eps = 0.5
+  const { tl, tr, br, bl } = clampRadii(width, height, radii)
+  const hx = width * 0.5
+  const hy = height * 0.5
+  const invSqrt2 = Math.SQRT1_2
+  let i = 0
 
   for (let y = 0; y < height; y++) {
+    const dy = y + 0.5 - hy
+    const pyPos = dy > 0
+    const ay = dy < 0 ? -dy : dy
+    const sy = dy >= 0 ? 1 : -1
+    const rLeft = pyPos ? tl : bl
+    const rRight = pyPos ? tr : br
+
     for (let x = 0; x < width; x++) {
-      const px = x + 0.5
-      const py = y + 0.5
-      const d = field(px, py, width, height, r)
-      const gx = (field(px + eps, py, width, height, r) - field(px - eps, py, width, height, r)) / (2 * eps)
-      const gy = (field(px, py + eps, width, height, r) - field(px, py - eps, width, height, r)) / (2 * eps)
-      const len = Math.hypot(gx, gy) || 1
-      const i = (y * width + x) * 4
+      const dx = x + 0.5 - hx
+      const ax = dx < 0 ? -dx : dx
+      const sx = dx >= 0 ? 1 : -1
+      const r = dx > 0 ? rRight : rLeft
+      const qx = ax - hx + r
+      const qy = ay - hy + r
+
+      let d: number
+      let gx: number
+      let gy: number
+
+      if (qx > 0 && qy > 0) {
+        const m = Math.sqrt(qx * qx + qy * qy)
+        const invM = 1 / m
+        d = r - m
+        gx = -qx * invM * sx
+        gy = -qy * invM * sy
+      } else if (qx > qy) {
+        d = r - qx
+        gx = -sx
+        gy = 0
+      } else if (qy > qx) {
+        d = r - qy
+        gx = 0
+        gy = -sy
+      } else {
+        d = r - qx
+        gx = -sx * invSqrt2
+        gy = -sy * invSqrt2
+      }
+
       out[i] = d
-      out[i + 1] = gx / len
-      out[i + 2] = gy / len
+      out[i + 1] = gx
+      out[i + 2] = gy
       out[i + 3] = 1
+      i += 4
     }
   }
 }
