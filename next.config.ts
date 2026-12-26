@@ -13,6 +13,9 @@ const STATIC_SOCIAL_IMAGE_ROUTES = [
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
   async headers() {
     return [
       {
