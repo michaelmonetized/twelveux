@@ -19,10 +19,13 @@ function clampRadii(width: number, height: number, radii: CornerRadii): CornerRa
 
 const EDT_INF = 1e12
 
-function edt1d(f: Float64Array, n: number) {
-  const d = new Float64Array(n)
-  const v = new Int32Array(n)
-  const z = new Float64Array(n + 1)
+function edt1d(
+  f: Float64Array,
+  d: Float64Array,
+  v: Int32Array,
+  z: Float64Array,
+  n: number
+) {
   let k = 0
   v[0] = 0
   z[0] = Number.NEGATIVE_INFINITY
@@ -46,38 +49,32 @@ function edt1d(f: Float64Array, n: number) {
   for (let q = 0; q < n; q++) {
     while (z[k + 1] < q) k += 1
     const r = v[k]
-    d[q] = (q - r) * (q - r) + f[r]
-  }
-  return d
-}
-
-function edt2d(grid: Float64Array, width: number, height: number) {
-  const column = new Float64Array(height)
-  for (let x = 0; x < width; x++) {
-    for (let y = 0; y < height; y++) column[y] = grid[y * width + x]
-    const dt = edt1d(column, height)
-    for (let y = 0; y < height; y++) grid[y * width + x] = dt[y]
-  }
-
-  const row = new Float64Array(width)
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) row[x] = grid[y * width + x]
-    const dt = edt1d(row, width)
-    for (let x = 0; x < width; x++) grid[y * width + x] = dt[x]
+    const diff = q - r
+    d[q] = diff * diff + f[r]
   }
 }
 
-function alphaAt(
-  pixels: ArrayLike<number>,
+function edt2d(
+  grid: Float64Array,
   width: number,
   height: number,
-  x: number,
-  y: number,
-  rgba: boolean
+  f: Float64Array,
+  d: Float64Array,
+  v: Int32Array,
+  z: Float64Array
 ) {
-  const srcY = height - 1 - y
-  if (rgba) return pixels[(srcY * width + x) * 4 + 3] ?? 0
-  return pixels[srcY * width + x] ?? 0
+  for (let x = 0; x < width; x++) {
+    for (let y = 0; y < height; y++) f[y] = grid[y * width + x]
+    edt1d(f, d, v, z, height)
+    for (let y = 0; y < height; y++) grid[y * width + x] = d[y]
+  }
+
+  for (let y = 0; y < height; y++) {
+    const rowOffset = y * width
+    for (let x = 0; x < width; x++) f[x] = grid[rowOffset + x]
+    edt1d(f, d, v, z, width)
+    for (let x = 0; x < width; x++) grid[rowOffset + x] = d[x]
+  }
 }
 
 export function writeAlphaSdf(
@@ -87,40 +84,68 @@ export function writeAlphaSdf(
   pixels: ArrayLike<number>,
   threshold = 128
 ) {
-  const rgba = pixels.length === width * height * 4
-  const inside = new Float64Array(width * height)
-  const outside = new Float64Array(width * height)
+  const total = width * height
+  const rgba = pixels.length === total * 4
+  const inside = new Float64Array(total)
+  const outside = new Float64Array(total)
 
   for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const filled = alphaAt(pixels, width, height, x, y, rgba) >= threshold
-      const i = y * width + x
-      inside[i] = filled ? 0 : EDT_INF
-      outside[i] = filled ? EDT_INF : 0
+    const dstRow = y * width
+    const srcRow = (height - 1 - y) * width
+    if (rgba) {
+      for (let x = 0; x < width; x++) {
+        const filled = (pixels[(srcRow + x) * 4 + 3] ?? 0) >= threshold
+        const i = dstRow + x
+        inside[i] = filled ? 0 : EDT_INF
+        outside[i] = filled ? EDT_INF : 0
+      }
+    } else {
+      for (let x = 0; x < width; x++) {
+        const filled = (pixels[srcRow + x] ?? 0) >= threshold
+        const i = dstRow + x
+        inside[i] = filled ? 0 : EDT_INF
+        outside[i] = filled ? EDT_INF : 0
+      }
     }
   }
 
-  edt2d(inside, width, height)
-  edt2d(outside, width, height)
+  const maxDim = Math.max(width, height)
+  const f = new Float64Array(maxDim)
+  const dBuf = new Float64Array(maxDim)
+  const v = new Int32Array(maxDim)
+  const z = new Float64Array(maxDim + 1)
 
-  const fieldAt = (x: number, y: number) => {
-    const cx = Math.min(Math.max(x, 0), width - 1)
-    const cy = Math.min(Math.max(y, 0), height - 1)
-    const i = cy * width + cx
-    return Math.sqrt(outside[i]) - Math.sqrt(inside[i])
+  edt2d(inside, width, height, f, dBuf, v, z)
+  edt2d(outside, width, height, f, dBuf, v, z)
+
+  // Compute signed distance once per pixel in-place into `outside`.
+  for (let i = 0; i < total; i++) {
+    const outSq = outside[i]
+    outside[i] = outSq > 0 ? Math.sqrt(outSq) : -Math.sqrt(inside[i])
   }
 
+  const maxX = width - 1
+  const maxY = height - 1
+  let outIdx = 0
+
   for (let y = 0; y < height; y++) {
+    const row = y * width
+    const rowPrev = (y > 0 ? y - 1 : 0) * width
+    const rowNext = (y < maxY ? y + 1 : maxY) * width
+
     for (let x = 0; x < width; x++) {
-      const d = fieldAt(x, y)
-      const gx = fieldAt(x + 1, y) - fieldAt(x - 1, y)
-      const gy = fieldAt(x, y + 1) - fieldAt(x, y - 1)
-      const len = Math.hypot(gx, gy) || 1
-      const i = (y * width + x) * 4
-      out[i] = d
-      out[i + 1] = gx / len
-      out[i + 2] = gy / len
-      out[i + 3] = 1
+      const xm = x > 0 ? x - 1 : 0
+      const xp = x < maxX ? x + 1 : maxX
+      const dist = outside[row + x]
+      const gx = outside[row + xp] - outside[row + xm]
+      const gy = outside[rowNext + x] - outside[rowPrev + x]
+      const len = Math.sqrt(gx * gx + gy * gy) || 1
+      const invLen = 1 / len
+      out[outIdx] = dist
+      out[outIdx + 1] = gx * invLen
+      out[outIdx + 2] = gy * invLen
+      out[outIdx + 3] = 1
+      outIdx += 4
     }
   }
 }
