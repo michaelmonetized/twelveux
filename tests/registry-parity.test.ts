@@ -409,34 +409,35 @@ describe("llms.txt parity, JSON-LD XSS safety, and static OG/Twitter PNG routes"
       ] as const
 
       const pngSignature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
-      const buffersByRoute = new Map<string, Buffer>()
+      const renderedRoutes = await Promise.all(
+        routes.map(async ({ label, mod }) => {
+          expect(mod.dynamic, `${label} must export dynamic="force-static"`).toBe("force-static")
+          expect(mod.size, `${label} size must be 1200x630`).toEqual({ width: 1200, height: 630 })
+          expect(mod.contentType, `${label} contentType must be image/png`).toBe("image/png")
+          expect(typeof mod.alt).toBe("string")
+          expect(mod.alt.length).toBeGreaterThan(5)
 
-      for (const { label, mod } of routes) {
-        expect(mod.dynamic, `${label} must export dynamic="force-static"`).toBe("force-static")
-        expect(mod.size, `${label} size must be 1200x630`).toEqual({ width: 1200, height: 630 })
-        expect(mod.contentType, `${label} contentType must be image/png`).toBe("image/png")
-        expect(typeof mod.alt).toBe("string")
-        expect(mod.alt.length).toBeGreaterThan(5)
+          const response = mod.default()
+          expect(response.status, `${label} response status`).toBe(200)
+          expect(response.headers.get("content-type")).toBe("image/png")
+          expect(response.headers.get("x-content-type-options")).toBe("nosniff")
+          const cacheControl = response.headers.get("cache-control") ?? ""
+          expect(cacheControl, `${label} cache-control`).toMatch(/max-age=\d+/)
+          expect(cacheControl, `${label} must not be immutable`).not.toMatch(/immutable/i)
 
-        const response = mod.default()
-        expect(response.status, `${label} response status`).toBe(200)
-        expect(response.headers.get("content-type")).toBe("image/png")
-        expect(response.headers.get("x-content-type-options")).toBe("nosniff")
-        const cacheControl = response.headers.get("cache-control") ?? ""
-        expect(cacheControl, `${label} cache-control`).toMatch(/max-age=\d+/)
-        expect(cacheControl, `${label} must not be immutable`).not.toMatch(/immutable/i)
+          const bytes = Buffer.from(await response.arrayBuffer())
+          expect(bytes.byteLength, `${label} PNG byte length`).toBeGreaterThan(1000)
+          for (let i = 0; i < pngSignature.length; i++) {
+            expect(bytes[i], `${label} PNG magic byte ${i}`).toBe(pngSignature[i])
+          }
+          expect(bytes.subarray(12, 16).toString("ascii"), `${label} IHDR chunk`).toBe("IHDR")
+          expect(bytes.readUInt32BE(16), `${label} PNG width`).toBe(1200)
+          expect(bytes.readUInt32BE(20), `${label} PNG height`).toBe(630)
 
-        const bytes = Buffer.from(await response.arrayBuffer())
-        expect(bytes.byteLength, `${label} PNG byte length`).toBeGreaterThan(1000)
-        for (let i = 0; i < pngSignature.length; i++) {
-          expect(bytes[i], `${label} PNG magic byte ${i}`).toBe(pngSignature[i])
-        }
-        expect(bytes.subarray(12, 16).toString("ascii"), `${label} IHDR chunk`).toBe("IHDR")
-        expect(bytes.readUInt32BE(16), `${label} PNG width`).toBe(1200)
-        expect(bytes.readUInt32BE(20), `${label} PNG height`).toBe(630)
-
-        buffersByRoute.set(label, bytes)
-      }
+          return [label, bytes] as const
+        })
+      )
+      const buffersByRoute = new Map<string, Buffer>(renderedRoutes)
 
       // Distinct pages render distinct OG images
       expect(buffersByRoute.get("root-og")!.equals(buffersByRoute.get("docs-og")!)).toBe(false)

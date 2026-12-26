@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 
 import * as React from "react"
 import { cleanup, render, screen } from "@testing-library/react"

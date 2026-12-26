@@ -6,6 +6,8 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: "node",
+    pool: "threads",
+    setupFiles: ["./tests/vitest.setup.ts"],
     include: [
       "registry/**/*.test.{ts,tsx}",
       "app/**/*.test.{ts,tsx}",
