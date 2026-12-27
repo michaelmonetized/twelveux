@@ -70,7 +70,7 @@ export function DocsWave3Showcase() {
 
   return (
     <section
-      id="live-demo"
+      id="wave3-demo"
       aria-labelledby="wave3-demo-heading"
       className="grid min-w-0 grid-cols-1 gap-6 rounded-[24px] border border-white/10 bg-card p-5 md:p-7"
     >

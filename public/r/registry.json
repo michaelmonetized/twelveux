@@ -327,6 +327,88 @@
       ]
     },
     {
+      "name": "glass-popover",
+      "type": "registry:ui",
+      "title": "Glass Popover",
+      "description": "Accessible anchored floating liquid glass popover built on Glass with aria-expanded/aria-controls, viewport flip and clamping, window-capture Escape dismiss, outside-click and focus-out dismiss, and 0 WebGL contexts while closed.",
+      "dependencies": [
+        "@radix-ui/react-slot"
+      ],
+      "registryDependencies": [
+        "https://twelveux.vercel.app/r/glass.json"
+      ],
+      "docs": "Import { GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassPopoverClose } from \"@/components/ui/glass-popover\". Mounts 0 WebGL contexts while closed and portals safely into the nearest [role=\"dialog\"] or document.body. Existing glass users upgrading should pass --overwrite so components/ui/glass/capture.ts picks up data-glass-over-scene=\"false\" portal opt-out support.",
+      "files": [
+        {
+          "path": "registry/twelveux/glass-popover.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/glass-popover.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-select",
+      "type": "registry:ui",
+      "title": "Glass Select",
+      "description": "Accessible liquid glass select combobox and portaled listbox built on Glass with full ArrowUp/ArrowDown/Home/End/Enter/Space/Escape and typeahead keyboard navigation, label htmlFor/id association, aria-invalid and disabled states, >=44px mobile tap targets, and optional staged mode.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://twelveux.vercel.app/r/glass.json"
+      ],
+      "docs": "Import { GlassSelect, GlassSelectTrigger, GlassSelectValue, GlassSelectContent, GlassSelectGroup, GlassSelectLabel, GlassSelectItem } from \"@/components/ui/glass-select\". Pair with <GlassLabel htmlFor={id}> or <label htmlFor={id}>. Pass staged inside <GlassStage> or inside another Glass surface (such as GlassSheet) for zero nested WebGL contexts. Existing glass users upgrading should pass --overwrite so components/ui/glass/capture.ts picks up data-glass-over-scene=\"false\" portal opt-out support.",
+      "files": [
+        {
+          "path": "registry/twelveux/glass-select.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/glass-select.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-tooltip",
+      "type": "registry:ui",
+      "title": "Glass Tooltip",
+      "description": "Accessible WCAG 1.4.13 liquid glass tooltip built on Glass with role=\"tooltip\", merged aria-describedby, hover and keyboard focus/blur triggers, hoverable persistence, Escape dismiss, 0 WebGL contexts while closed, and zero layout shift.",
+      "dependencies": [
+        "@radix-ui/react-slot"
+      ],
+      "registryDependencies": [
+        "https://twelveux.vercel.app/r/glass.json"
+      ],
+      "docs": "Import { GlassTooltip, GlassTooltipTrigger, GlassTooltipContent, GlassTooltipProvider } from \"@/components/ui/glass-tooltip\". GlassTooltipProvider is optional. Uses 0 WebGL contexts while closed and fixed portaled coordinates for 0.0px CLS. Existing glass users upgrading should pass --overwrite so components/ui/glass/capture.ts picks up data-glass-over-scene=\"false\" portal opt-out support.",
+      "files": [
+        {
+          "path": "registry/twelveux/glass-tooltip.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/glass-tooltip.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-form-drawer",
+      "type": "registry:block",
+      "title": "Glass Form Drawer",
+      "description": "Copy-paste Form+Drawer starter block composing GlassSheet, GlassInput, GlassSelect, GlassSwitch, GlassButton, and GlassBadge with client-side validation, polite live status announcements, and zero nested WebGL contexts.",
+      "registryDependencies": [
+        "https://twelveux.vercel.app/r/glass-sheet.json",
+        "https://twelveux.vercel.app/r/glass-input.json",
+        "https://twelveux.vercel.app/r/glass-select.json",
+        "https://twelveux.vercel.app/r/glass-switch.json",
+        "https://twelveux.vercel.app/r/glass-button.json",
+        "https://twelveux.vercel.app/r/glass-badge.json"
+      ],
+      "docs": "Import { GlassFormDrawer } from \"@/components/ui/blocks/glass-form-drawer\". Composes GlassSheet, GlassInput, GlassTextarea, GlassLabel, GlassSelect, GlassSwitch, GlassButton, and GlassBadge using staged inner controls so no nested WebGL contexts are created inside the drawer.",
+      "files": [
+        {
+          "path": "registry/twelveux/blocks/glass-form-drawer.tsx",
+          "type": "registry:component",
+          "target": "components/ui/blocks/glass-form-drawer.tsx"
+        }
+      ]
+    },
+    {
       "name": "og",
       "type": "registry:block",
       "title": "OG",

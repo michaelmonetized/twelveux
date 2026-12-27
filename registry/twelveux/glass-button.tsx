@@ -53,7 +53,7 @@ const SIZE_CLASSES: Record<GlassButtonSize, string> = {
   icon: "size-10 p-0",
 }
 
-export type GlassButtonProps = React.ComponentProps<"button"> & {
+export type GlassButtonProps = React.ComponentPropsWithoutRef<"button"> & {
   asChild?: boolean
   variant?: GlassButtonVariant
   size?: GlassButtonSize
@@ -63,23 +63,27 @@ export type GlassButtonProps = React.ComponentProps<"button"> & {
   glassClassName?: string
 }
 
-export function GlassButton({
-  className,
-  glassClassName,
-  variant = "default",
-  size = "default",
-  radius = "xl",
-  fullWidth = false,
-  asChild = false,
-  glass,
-  disabled,
-  type,
-  tabIndex,
-  onClick,
-  onClickCapture,
-  "aria-disabled": ariaDisabled,
-  ...props
-}: GlassButtonProps) {
+export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>(
+  function GlassButton(
+    {
+      className,
+      glassClassName,
+      variant = "default",
+      size = "default",
+      radius = "xl",
+      fullWidth = false,
+      asChild = false,
+      glass,
+      disabled,
+      type,
+      tabIndex,
+      onClick,
+      onClickCapture,
+      "aria-disabled": ariaDisabled,
+      ...props
+    },
+    ref
+  ) {
   const Comp = asChild ? Slot : "button"
   const settings = mergeGlassSettings(GLASS_BUTTON_DEFAULTS, glass)
   const isDisabled = Boolean(disabled || ariaDisabled === true || ariaDisabled === "true")
@@ -121,6 +125,7 @@ export function GlassButton({
       )}
     >
       <Comp
+        ref={ref}
         data-slot="glass-button"
         data-variant={variant}
         data-disabled={isDisabled ? "" : undefined}
@@ -142,4 +147,5 @@ export function GlassButton({
       />
     </Glass>
   )
-}
+})
+GlassButton.displayName = "GlassButton"

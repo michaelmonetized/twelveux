@@ -16,10 +16,14 @@ export type GlassPrimitiveName =
   | "glass-input"
   | "glass-switch"
   | "glass-sheet"
+  | "glass-popover"
+  | "glass-select"
+  | "glass-tooltip"
 
 export type RegistryItemName =
   | "glass"
   | GlassPrimitiveName
+  | "glass-form-drawer"
   | "theme"
   | "max"
   | "og"
@@ -27,7 +31,7 @@ export type RegistryItemName =
 export type RegistryItemMeta = {
   name: RegistryItemName
   title: string
-  category: "primitive" | "core" | "theme" | "showcase"
+  category: "primitive" | "block" | "core" | "theme" | "showcase"
   type: "registry:ui" | "registry:theme" | "registry:style" | "registry:block"
   summary: string
   registryUrl: string
@@ -147,6 +151,42 @@ export const GLASS_PRIMITIVE_PRESETS: Record<GlassPrimitiveName, GlassSettings> 
     split: 0.08,
     splitAngle: 130,
     falloff: 104,
+  },
+  "glass-popover": {
+    ior: 1.75,
+    chromatic: 0.08,
+    edgeWidth: 28,
+    specPower: 50,
+    specIntensity: 0.85,
+    fresnelIntensity: 1.05,
+    blur: 2.0,
+    split: 0.08,
+    splitAngle: 130,
+    falloff: 72,
+  },
+  "glass-select": {
+    ior: 1.6,
+    chromatic: 0.06,
+    edgeWidth: 16,
+    specPower: 50,
+    specIntensity: 0.8,
+    fresnelIntensity: 0.95,
+    blur: 1.4,
+    split: 0.08,
+    splitAngle: 130,
+    falloff: 36,
+  },
+  "glass-tooltip": {
+    ior: 1.7,
+    chromatic: 0.06,
+    edgeWidth: 10,
+    specPower: 48,
+    specIntensity: 0.85,
+    fresnelIntensity: 0.95,
+    blur: 1.0,
+    split: 0.08,
+    splitAngle: 130,
+    falloff: 24,
   },
 }
 
@@ -493,6 +533,148 @@ export function SettingsDrawer() {
         </GlassSheetFooter>
       </GlassSheetContent>
     </GlassSheet>
+  )
+}`,
+  },
+  {
+    name: "glass-popover",
+    title: "Glass Popover",
+    category: "primitive",
+    type: "registry:ui",
+    summary:
+      "Accessible anchored floating liquid glass popover with aria-expanded/aria-controls, viewport flip & clamping, Escape and outside-click dismiss, keyboard focus management, and 0 WebGL contexts while closed.",
+    registryUrl: `${SITE_URL}/r/glass-popover.json`,
+    installCommand: `npx shadcn@latest add ${SITE_URL}/r/glass-popover.json`,
+    namespaceCommand: "npx shadcn@latest add @twelveux/glass-popover",
+    installedTargets: ["components/ui/glass-popover.tsx"],
+    autoInstalls: ["glass"],
+    usageSnippet: `import {
+  GlassPopover,
+  GlassPopoverClose,
+  GlassPopoverContent,
+  GlassPopoverTrigger,
+} from "@/components/ui/glass-popover"
+
+export function QuickSettingsPopover() {
+  return (
+    <GlassPopover>
+      <GlassPopoverTrigger className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+        Surface options
+      </GlassPopoverTrigger>
+      <GlassPopoverContent tone="dark" side="bottom" align="start">
+        <p className="font-semibold">Refractive Popover</p>
+        <p className="text-xs opacity-90">
+          Press Escape or click outside to dismiss cleanly and restore focus.
+        </p>
+        <GlassPopoverClose className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold">
+          Done
+        </GlassPopoverClose>
+      </GlassPopoverContent>
+    </GlassPopover>
+  )
+}`,
+  },
+  {
+    name: "glass-select",
+    title: "Glass Select",
+    category: "primitive",
+    type: "registry:ui",
+    summary:
+      "Accessible liquid glass select combobox and portaled listbox with full ArrowUp/ArrowDown/Home/End/Enter/Space/Escape and typeahead keyboard navigation, htmlFor/id label association, aria-invalid/disabled states, >=44px mobile tap targets, and staged mode.",
+    registryUrl: `${SITE_URL}/r/glass-select.json`,
+    installCommand: `npx shadcn@latest add ${SITE_URL}/r/glass-select.json`,
+    namespaceCommand: "npx shadcn@latest add @twelveux/glass-select",
+    installedTargets: ["components/ui/glass-select.tsx"],
+    autoInstalls: ["glass"],
+    usageSnippet: `import { GlassLabel } from "@/components/ui/glass-input"
+import {
+  GlassSelect,
+  GlassSelectContent,
+  GlassSelectItem,
+  GlassSelectTrigger,
+  GlassSelectValue,
+} from "@/components/ui/glass-select"
+
+export function ChannelSelect() {
+  return (
+    <div className="grid gap-1.5">
+      <GlassLabel htmlFor="release-channel">Release channel</GlassLabel>
+      <GlassSelect defaultValue="production" name="channel">
+        <GlassSelectTrigger id="release-channel">
+          <GlassSelectValue placeholder="Choose channel" />
+        </GlassSelectTrigger>
+        <GlassSelectContent>
+          <GlassSelectItem value="production">Production</GlassSelectItem>
+          <GlassSelectItem value="preview">Preview</GlassSelectItem>
+          <GlassSelectItem value="canary">Canary</GlassSelectItem>
+        </GlassSelectContent>
+      </GlassSelect>
+    </div>
+  )
+}`,
+  },
+  {
+    name: "glass-tooltip",
+    title: "Glass Tooltip",
+    category: "primitive",
+    type: "registry:ui",
+    summary:
+      "Accessible WCAG 1.4.13 liquid glass tooltip with role=\"tooltip\", merged aria-describedby, hover and keyboard focus/blur triggers, hoverable persistence, Escape dismiss, 0 WebGL contexts while closed, and 0.0px CLS.",
+    registryUrl: `${SITE_URL}/r/glass-tooltip.json`,
+    installCommand: `npx shadcn@latest add ${SITE_URL}/r/glass-tooltip.json`,
+    namespaceCommand: "npx shadcn@latest add @twelveux/glass-tooltip",
+    installedTargets: ["components/ui/glass-tooltip.tsx"],
+    autoInstalls: ["glass"],
+    usageSnippet: `import {
+  GlassTooltip,
+  GlassTooltipContent,
+  GlassTooltipTrigger,
+} from "@/components/ui/glass-tooltip"
+
+export function OpticalHint() {
+  return (
+    <GlassTooltip delayDuration={200}>
+      <GlassTooltipTrigger className="inline-flex min-h-11 items-center rounded-full border border-white/25 bg-black/60 px-4 py-2 text-sm font-medium text-white">
+        Hover or focus me
+      </GlassTooltipTrigger>
+      <GlassTooltipContent side="top" tone="dark">
+        Zero WebGL contexts while hidden · press Escape to dismiss.
+      </GlassTooltipContent>
+    </GlassTooltip>
+  )
+}`,
+  },
+  {
+    name: "glass-form-drawer",
+    title: "Glass Form Drawer",
+    category: "block",
+    type: "registry:block",
+    summary:
+      "Copy-paste Form+Drawer starter block composing GlassSheet, GlassInput, GlassSelect, GlassSwitch, GlassButton, and GlassBadge with client-side validation, polite live status announcements, and zero nested WebGL contexts.",
+    registryUrl: `${SITE_URL}/r/glass-form-drawer.json`,
+    installCommand: `npx shadcn@latest add ${SITE_URL}/r/glass-form-drawer.json`,
+    namespaceCommand: "npx shadcn@latest add @twelveux/glass-form-drawer",
+    installedTargets: ["components/ui/blocks/glass-form-drawer.tsx"],
+    autoInstalls: [
+      "glass-sheet",
+      "glass-input",
+      "glass-select",
+      "glass-switch",
+      "glass-button",
+      "glass-badge",
+    ],
+    usageSnippet: `import { GlassFormDrawer } from "@/components/ui/blocks/glass-form-drawer"
+
+export function WorkspaceSettingsAction() {
+  return (
+    <GlassFormDrawer
+      side="right"
+      tone="dark"
+      triggerLabel="Edit workspace"
+      onSubmit={(values) => {
+        console.log("Saved workspace settings", values)
+      }}
+    />
   )
 }`,
   },

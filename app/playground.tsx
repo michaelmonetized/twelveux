@@ -45,6 +45,9 @@ import {
   GlassDialogTrigger,
 } from "@/registry/twelveux/glass-dialog";
 import {
+  GlassFormDrawer,
+} from "@/registry/twelveux/blocks/glass-form-drawer";
+import {
   GlassInput,
   GlassLabel,
 } from "@/registry/twelveux/glass-input";
@@ -56,6 +59,19 @@ import {
   GlassNavLinks,
   type GlassNavTone,
 } from "@/registry/twelveux/glass-nav";
+import {
+  GlassPopover,
+  GlassPopoverClose,
+  GlassPopoverContent,
+  GlassPopoverTrigger,
+} from "@/registry/twelveux/glass-popover";
+import {
+  GlassSelect,
+  GlassSelectContent,
+  GlassSelectItem,
+  GlassSelectTrigger,
+  GlassSelectValue,
+} from "@/registry/twelveux/glass-select";
 import {
   GlassSheet,
   GlassSheetClose,
@@ -74,6 +90,11 @@ import {
   GlassTabsTrigger,
   type GlassTabsTone,
 } from "@/registry/twelveux/glass-tabs";
+import {
+  GlassTooltip,
+  GlassTooltipContent,
+  GlassTooltipTrigger,
+} from "@/registry/twelveux/glass-tooltip";
 import {
   GLASS_DEFAULTS,
   GLASS_TEXT_DEFAULTS,
@@ -131,7 +152,7 @@ export function Playground({ waitlistEnabled }: { waitlistEnabled: boolean }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <nav aria-label="Primary" className="flex flex-wrap items-center gap-x-4 gap-y-1 font-sans text-[13px]">
+            <nav aria-label="Primary" className="flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-[13px] sm:gap-x-4">
               <a href="#primitives" className="text-muted-foreground hover:text-foreground">
                 Primitives
               </a>
@@ -172,7 +193,7 @@ export function Playground({ waitlistEnabled }: { waitlistEnabled: boolean }) {
                     Glass &amp; the twelveux registry
                   </h1>
                   <p className="mt-1 max-w-2xl font-sans text-[14px] leading-relaxed text-white/75">
-                    Real pen.dev WebGL liquid glass, 9 drop-in Glass primitives (Card, Nav, Button, Dialog, Tabs, Badge, Input, Switch, Sheet), Max typeface, and Catppuccin phi theme — installable with{" "}
+                    Real pen.dev WebGL liquid glass, 12 drop-in Glass primitives, a Form+Drawer starter block, Max typeface, and Catppuccin phi theme — installable with{" "}
                     <code className="font-mono text-[12px] text-white/95">shadcn add</code>.
                   </p>
                 </div>
@@ -216,7 +237,7 @@ export function Playground({ waitlistEnabled }: { waitlistEnabled: boolean }) {
 
       <footer className="relative z-10 bg-background">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-white/10 px-4 py-6 font-sans text-[12px] leading-relaxed text-muted-foreground md:px-6">
-          <p>twelveux — hosted shadcn/ui registry (9 Glass primitives, Glass, Max, Theme, OG)</p>
+          <p>twelveux — hosted shadcn/ui registry (12 Glass primitives, Form+Drawer block, Glass, Max, Theme, OG)</p>
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/docs" className="hover:text-foreground">
               Docs
@@ -317,7 +338,7 @@ function Scene({ settings }: { settings: GlassSettings }) {
             It sits on everything.
           </GlassCardTitle>
           <GlassCardDescription className="max-w-[32ch] text-[13px] md:text-[15px]">
-            Official glass.glsl wrapper with 9 composable primitives: Card, Nav, Button, Dialog, Tabs, Badge, Input, Switch, and Sheet. Move your pointer to shift specular light.
+            Official glass.glsl wrapper with 12 composable primitives (including Popover, Select &amp; Tooltip) plus a Form+Drawer starter block. Move your pointer to shift specular light.
           </GlassCardDescription>
         </GlassCardHeader>
         <GlassCardFooter>
@@ -435,8 +456,8 @@ function Controls({
   );
 }
 
-type DemoTab = "overview" | "dialog" | "forms" | "tokens";
-type InstallTarget = "all" | GlassPrimitiveName;
+type DemoTab = "overview" | "overlays" | "forms" | "tokens";
+type InstallTarget = "all" | GlassPrimitiveName | "glass-form-drawer";
 
 const PRIMITIVE_TAB_COPY: Record<
   DemoTab,
@@ -444,19 +465,19 @@ const PRIMITIVE_TAB_COPY: Record<
 > = {
   overview: {
     label: "Overview",
-    eyebrow: "9 FREE GLASS PRIMITIVES",
+    eyebrow: "12 FREE GLASS PRIMITIVES + BLOCK",
     title: "Drop-in liquid glass primitives.",
-    body: "Card, Nav, Button, Dialog, Tabs, Badge, Input, Switch, and Sheet — tuned optical presets, WCAG AA contrast scrims, and full keyboard/fallback safety built directly on Glass.",
-    pill: "9 free items",
+    body: "Card, Nav, Button, Dialog, Tabs, Badge, Input, Switch, Sheet, Popover, Select, and Tooltip — plus the GlassFormDrawer starter block with zero new npm dependencies.",
+    pill: "17 free items",
     docsHash: "/docs#items",
   },
-  dialog: {
-    label: "Dialog & Sheet",
-    eyebrow: "PORTAL & STAGE READY",
-    title: "Zero WebGL contexts until opened.",
-    body: "GlassDialog and GlassSheet portal cleanly with automatic scene/DOM backdrop resolution and mount WebGL only while open. GlassBadge supports dismissible chips and staged faces.",
-    pill: "Radix + Slot",
-    docsHash: "/docs#item-glass-sheet",
+  overlays: {
+    label: "Wave 4 Overlays",
+    eyebrow: "WAVE 4 PRIMITIVES & STARTER BLOCK",
+    title: "Popover, Select, Tooltip & Form Drawer.",
+    body: "Anchored refractive overlays with 0 WebGL contexts while closed, full keyboard listbox nav, WCAG 1.4.13 hover/focus tooltips, and a composed Form+Drawer starter block.",
+    pill: "Wave 4",
+    docsHash: "/docs#live-demo",
   },
   forms: {
     label: "Input & Switch",
@@ -464,7 +485,7 @@ const PRIMITIVE_TAB_COPY: Record<
     title: "Refractive inputs & toggles.",
     body: "GlassInput, GlassTextarea, GlassLabel, and GlassSwitch deliver WCAG AA scrims, unclipped focus rings, Space/Enter toggling, and 44px touch targets with zero new runtime dependencies.",
     pill: "Wave 3",
-    docsHash: "/docs#live-demo",
+    docsHash: "/docs#wave3-demo",
   },
   tokens: {
     label: "Tokens",
@@ -482,6 +503,8 @@ const FORM_PANEL_TONE_CLASSES: Record<GlassTabsTone, string> = {
   surface: "border-border bg-card/94 text-card-foreground",
 };
 
+const FORM_DRAWER_ITEM = REGISTRY_ITEMS.find((item) => item.name === "glass-form-drawer")!;
+
 const INSTALL_TARGETS: Array<{ id: InstallTarget; label: string; command: string }> = [
   {
     id: "all",
@@ -493,6 +516,11 @@ const INSTALL_TARGETS: Array<{ id: InstallTarget; label: string; command: string
     label: item.title.replace("Glass ", ""),
     command: item.installCommand,
   })),
+  {
+    id: "glass-form-drawer",
+    label: "Form Drawer",
+    command: FORM_DRAWER_ITEM.installCommand,
+  },
 ];
 
 function PrimitivesShowcase() {
@@ -504,8 +532,9 @@ function PrimitivesShowcase() {
   const [badgeVisible, setBadgeVisible] = React.useState(true);
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [sheetOpen, setSheetOpen] = React.useState(false);
-  const [demoQuery, setDemoQuery] = React.useState("twelveux-wave3");
+  const [demoQuery, setDemoQuery] = React.useState("twelveux-wave4");
   const [demoSwitch, setDemoSwitch] = React.useState(true);
+  const [demoSelect, setDemoSelect] = React.useState("liquid-prism");
   const [installTarget, setInstallTarget] = React.useState<InstallTarget>("all");
 
   const restoreBadgeBtnRef = React.useRef<HTMLButtonElement>(null);
@@ -524,16 +553,28 @@ function PrimitivesShowcase() {
   }
 
   const tabPanelJsx =
-    activeTab === "forms"
+    activeTab === "overlays"
       ? `      <div className="grid max-w-lg gap-3 rounded-[28px] border border-white/20 bg-black/65 p-6">
+        <GlassLabel htmlFor="glass-preset" tone="${tabsTone}">Optical preset</GlassLabel>
+        <GlassSelect defaultValue="liquid-prism" tone="${tabsTone}">
+          <GlassSelectTrigger id="glass-preset"><GlassSelectValue /></GlassSelectTrigger>
+          <GlassSelectContent tone="${tabsTone}">
+            <GlassSelectItem value="liquid-prism">Liquid Prism</GlassSelectItem>
+            <GlassSelectItem value="soft-frost">Soft Frost</GlassSelectItem>
+          </GlassSelectContent>
+        </GlassSelect>
+        <GlassFormDrawer tone="${tabsTone}" />
+      </div>`
+      : activeTab === "forms"
+        ? `      <div className="grid max-w-lg gap-3 rounded-[28px] border border-white/20 bg-black/65 p-6">
         <GlassLabel htmlFor="project-slug" tone="${tabsTone}">Project slug</GlassLabel>
-        <GlassInput id="project-slug" tone="${tabsTone}" defaultValue="twelveux-wave3" />
+        <GlassInput id="project-slug" tone="${tabsTone}" defaultValue="twelveux-wave4" />
         <div className="flex items-center justify-between gap-3">
           <GlassLabel htmlFor="live-refraction" tone="${tabsTone}">Specular refraction</GlassLabel>
           <GlassSwitch id="live-refraction" tone="${tabsTone}" defaultChecked />
         </div>
       </div>`
-      : `      <GlassCard tone="${cardTone}" interactive className="max-w-lg">
+        : `      <GlassCard tone="${cardTone}" interactive className="max-w-lg">
         <GlassCardHeader>
           <GlassCardTitle as="h3">${tabCopy.title}</GlassCardTitle>
           <GlassCardDescription>${tabCopy.body}</GlassCardDescription>
@@ -554,7 +595,7 @@ function PrimitivesShowcase() {
   <GlassTabs defaultValue="${activeTab}" tone="${tabsTone}">
     <GlassTabsList aria-label="Showcase views">
       <GlassTabsTrigger value="overview">Overview</GlassTabsTrigger>
-      <GlassTabsTrigger value="dialog">Dialog & Sheet</GlassTabsTrigger>
+      <GlassTabsTrigger value="overlays">Wave 4 Overlays</GlassTabsTrigger>
       <GlassTabsTrigger value="forms">Input & Switch</GlassTabsTrigger>
       <GlassTabsTrigger value="tokens">Tokens</GlassTabsTrigger>
     </GlassTabsList>
@@ -654,7 +695,7 @@ ${tabPanelJsx}
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <GlassTabsList aria-label="Glass primitives walkthrough">
-                {(["overview", "dialog", "forms", "tokens"] as const).map((tabKey) => (
+                {(["overview", "overlays", "forms", "tokens"] as const).map((tabKey) => (
                   <GlassTabsTrigger key={tabKey} value={tabKey}>
                     {PRIMITIVE_TAB_COPY[tabKey].label}
                   </GlassTabsTrigger>
@@ -686,7 +727,7 @@ ${tabPanelJsx}
             </div>
 
             <div className="grid min-w-0 grid-cols-1 items-end gap-6 lg:grid-cols-[minmax(0,540px)_1fr]">
-              {(["overview", "dialog", "tokens"] as const).map((tabKey) => {
+              {(["overview", "tokens"] as const).map((tabKey) => {
                 const copy = PRIMITIVE_TAB_COPY[tabKey];
                 return (
                   <GlassTabsContent key={tabKey} value={tabKey}>
@@ -720,6 +761,86 @@ ${tabPanelJsx}
                   </GlassTabsContent>
                 );
               })}
+
+              {/* Non-glass backing container for Wave 4 live GlassSelect + GlassPopover + GlassTooltip + GlassFormDrawer (<=1 WebGL context closed) */}
+              <GlassTabsContent value="overlays">
+                <div
+                  className={`grid min-w-0 grid-cols-1 gap-4 rounded-[28px] border p-5 shadow-[0_22px_56px_-8px_rgba(0,0,0,0.45)] backdrop-blur-md sm:p-6 ${FORM_PANEL_TONE_CLASSES[tabsTone]}`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] opacity-80">
+                        {PRIMITIVE_TAB_COPY.overlays.eyebrow}
+                      </p>
+                      <h3 className="mt-0.5 font-sans text-[20px] font-semibold leading-snug tracking-tight">
+                        {PRIMITIVE_TAB_COPY.overlays.title}
+                      </h3>
+                    </div>
+                    <span className="rounded-full border border-current/25 bg-current/10 px-2.5 py-0.5 font-mono text-[11px] font-medium">
+                      {PRIMITIVE_TAB_COPY.overlays.pill}
+                    </span>
+                  </div>
+
+                  <div className="grid min-w-0 grid-cols-1 gap-1.5">
+                    <GlassLabel htmlFor="playground-wave4-select" tone={tabsTone}>
+                      Optical preset
+                    </GlassLabel>
+                    <GlassSelect
+                      value={demoSelect}
+                      onValueChange={setDemoSelect}
+                      tone={tabsTone}
+                    >
+                      <GlassSelectTrigger id="playground-wave4-select">
+                        <GlassSelectValue placeholder="Choose a preset" />
+                      </GlassSelectTrigger>
+                      <GlassSelectContent tone={tabsTone}>
+                        <GlassSelectItem value="liquid-prism">Liquid Prism</GlassSelectItem>
+                        <GlassSelectItem value="soft-frost">Soft Frost</GlassSelectItem>
+                        <GlassSelectItem value="deep-lens">Deep Lens</GlassSelectItem>
+                      </GlassSelectContent>
+                    </GlassSelect>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <GlassPopover>
+                      <GlassPopoverTrigger className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-current/25 bg-current/10 px-3.5 py-1.5 font-sans text-[12px] font-semibold text-current transition-colors hover:bg-current/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+                        Open Popover
+                      </GlassPopoverTrigger>
+                      <GlassPopoverContent tone={tabsTone} side="top" align="start">
+                        <p className="font-sans text-[13px] font-semibold">Anchored GlassPopover</p>
+                        <p className="font-sans text-[12px] opacity-85">
+                          Active preset: <strong>{demoSelect}</strong>. Press Escape to restore focus.
+                        </p>
+                        <GlassPopoverClose className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-current/25 bg-current/10 px-3 py-1 font-sans text-[12px] font-semibold text-current hover:bg-current/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+                          Close
+                        </GlassPopoverClose>
+                      </GlassPopoverContent>
+                    </GlassPopover>
+
+                    <GlassTooltip delayDuration={150}>
+                      <GlassTooltipTrigger className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-current/25 bg-current/10 px-3.5 py-1.5 font-sans text-[12px] font-medium text-current transition-colors hover:bg-current/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+                        Hover Tooltip
+                      </GlassTooltipTrigger>
+                      <GlassTooltipContent side="top" tone={tabsTone}>
+                        Zero layout shift · WCAG 1.4.13 hoverable tooltip.
+                      </GlassTooltipContent>
+                    </GlassTooltip>
+
+                    <GlassFormDrawer
+                      side="right"
+                      tone={tabsTone}
+                      trigger={
+                        <button
+                          type="button"
+                          className={`inline-flex min-h-11 cursor-pointer items-center rounded-full bg-primary px-4 py-1.5 font-sans text-[12px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 ${tabsTone === "light" ? "focus-visible:outline-slate-900" : "focus-visible:outline-primary"} forced-colors:border forced-colors:border-[ButtonText]`}
+                        >
+                          Form Drawer
+                        </button>
+                      }
+                    />
+                  </div>
+                </div>
+              </GlassTabsContent>
 
               {/* Non-glass backing container for Wave 3 live GlassInput + GlassSwitch (zero Glass nesting) */}
               <GlassTabsContent value="forms">
@@ -767,7 +888,7 @@ ${tabPanelJsx}
 
                   <div className="flex flex-wrap items-center gap-3">
                     <Link
-                      href="/docs#live-demo"
+                      href="/docs#wave3-demo"
                       className="inline-flex min-h-11 items-center rounded-full border border-current/25 bg-current/15 px-3.5 py-1.5 font-sans text-[12px] font-semibold text-current transition-colors hover:bg-current/25 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current"
                     >
                       Open full Wave 3 demo →
@@ -868,7 +989,7 @@ ${tabPanelJsx}
                   </Link>
                 </div>
                 <p className="max-w-xs rounded-xl bg-black/60 px-3 py-1.5 font-sans text-[12px] leading-relaxed text-white/90 backdrop-blur-sm lg:text-right">
-                  Open live GlassDialog or GlassSheet drawers, switch to the Input &amp; Switch tab, or dismiss &amp; restore GlassBadge.
+                  Try Wave 4 Overlays (Popover, Select, Tooltip &amp; Form Drawer), open GlassDialog/GlassSheet, or dismiss &amp; restore GlassBadge.
                 </p>
               </div>
             </div>

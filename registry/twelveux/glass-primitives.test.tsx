@@ -39,6 +39,7 @@ vi.mock("html-to-image", () => ({
     toCanvasMock(...(args as [HTMLElement, { pixelRatio?: number; filter?: (node: Node) => boolean }?])),
 }))
 
+import { GlassFormDrawer } from "./blocks/glass-form-drawer"
 import { GLASS_BADGE_DEFAULTS, GlassBadge } from "./glass-badge"
 import { GLASS_BUTTON_DEFAULTS, GlassButton } from "./glass-button"
 import {
@@ -77,6 +78,23 @@ import {
   GlassNavLinks,
 } from "./glass-nav"
 import {
+  GLASS_POPOVER_DEFAULTS,
+  GlassPopover,
+  GlassPopoverClose,
+  GlassPopoverContent,
+  GlassPopoverTrigger,
+} from "./glass-popover"
+import {
+  GLASS_SELECT_DEFAULTS,
+  GlassSelect,
+  GlassSelectContent,
+  GlassSelectGroup,
+  GlassSelectItem,
+  GlassSelectLabel,
+  GlassSelectTrigger,
+  GlassSelectValue,
+} from "./glass-select"
+import {
   GLASS_SHEET_DEFAULTS,
   GlassSheet,
   GlassSheetClose,
@@ -95,6 +113,13 @@ import {
   GlassTabsList,
   GlassTabsTrigger,
 } from "./glass-tabs"
+import {
+  GLASS_TOOLTIP_DEFAULTS,
+  GlassTooltip,
+  GlassTooltipContent,
+  GlassTooltipProvider,
+  GlassTooltipTrigger,
+} from "./glass-tooltip"
 import * as captureModule from "./glass/capture"
 import { glassUniforms, mergeGlassSettings, type GlassSettings } from "./glass/defaults"
 import { Glass } from "./glass/glass"
@@ -143,7 +168,7 @@ afterEach(() => {
 })
 
 describe("glass primitive optical presets", () => {
-  it("keeps all 9 preset defaults within the exact @range bounds declared in glass.glsl", () => {
+  it("keeps all 12 preset defaults within the exact @range bounds declared in glass.glsl", () => {
     const ranges = parseShaderRanges()
     const presets: Array<[string, GlassSettings]> = [
       ["GLASS_CARD_DEFAULTS", GLASS_CARD_DEFAULTS],
@@ -155,6 +180,9 @@ describe("glass primitive optical presets", () => {
       ["GLASS_INPUT_DEFAULTS", GLASS_INPUT_DEFAULTS],
       ["GLASS_SWITCH_DEFAULTS", GLASS_SWITCH_DEFAULTS],
       ["GLASS_SHEET_DEFAULTS", GLASS_SHEET_DEFAULTS],
+      ["GLASS_POPOVER_DEFAULTS", GLASS_POPOVER_DEFAULTS],
+      ["GLASS_SELECT_DEFAULTS", GLASS_SELECT_DEFAULTS],
+      ["GLASS_TOOLTIP_DEFAULTS", GLASS_TOOLTIP_DEFAULTS],
     ]
 
     expect(Object.keys(ranges).length).toBe(10)
@@ -1545,5 +1573,587 @@ describe("GlassSheet", () => {
     bcrSpy.mockRestore()
     sceneImg.remove()
     portalHost.remove()
+  })
+})
+
+describe("GlassButton forwardRef & findSceneHost opt-out barrier", () => {
+  it("forwards refs on GlassButton and respects data-glass-over-scene='false' portal opt-out in capture.ts", () => {
+    const btnRef = React.createRef<HTMLButtonElement>()
+    render(<GlassButton ref={btnRef}>Ref button</GlassButton>)
+    expect(btnRef.current?.tagName).toBe("BUTTON")
+    expect(btnRef.current?.textContent).toBe("Ref button")
+
+    const sceneHost = document.createElement("div")
+    sceneHost.setAttribute("data-glass-over-scene", "")
+    const sceneImg = document.createElement("img")
+    sceneImg.setAttribute("data-glass-scene", "")
+    Object.defineProperty(sceneImg, "complete", { value: true, configurable: true })
+    Object.defineProperty(sceneImg, "naturalWidth", { value: 800, configurable: true })
+    const optOutPortal = document.createElement("div")
+    optOutPortal.setAttribute("data-glass-over-scene", "false")
+    const childGlass = document.createElement("div")
+    optOutPortal.appendChild(childGlass)
+    sceneHost.append(sceneImg, optOutPortal)
+    document.body.appendChild(sceneHost)
+
+    expect(captureModule.findSceneHost(sceneHost)).toBe(sceneHost)
+    expect(captureModule.findSceneHost(childGlass)).toBeNull()
+    expect(captureModule.findSceneImage(childGlass)).toBeNull()
+
+    sceneHost.remove()
+  })
+})
+
+describe("GlassPopover", () => {
+  it("mounts 0 WebGL contexts closed, manages aria-expanded/aria-controls/focus, dismisses on Escape/outside/close, blocks disabled trigger, and isolates Escape inside GlassSheet", () => {
+    const triggerRef = React.createRef<HTMLButtonElement>()
+    const contentRef = React.createRef<HTMLDivElement>()
+    const outsideBtn = document.createElement("button")
+    outsideBtn.type = "button"
+    outsideBtn.textContent = "Outside control"
+    document.body.appendChild(outsideBtn)
+
+    render(
+      <div>
+        <GlassPopover>
+          <GlassPopoverTrigger ref={triggerRef}>Open options</GlassPopoverTrigger>
+          <GlassPopoverContent ref={contentRef} tone="dark" backdrop="capture">
+            <button type="button">First action</button>
+            <GlassPopoverClose>Dismiss</GlassPopoverClose>
+          </GlassPopoverContent>
+        </GlassPopover>
+        <GlassPopover>
+          <GlassPopoverTrigger disabled>Disabled trigger</GlassPopoverTrigger>
+          <GlassPopoverContent>Should not open</GlassPopoverContent>
+        </GlassPopover>
+      </div>
+    )
+
+    const trigger = screen.getByRole("button", { name: "Open options" })
+    expect(triggerRef.current).toBe(trigger)
+    expect(trigger.getAttribute("aria-expanded")).toBe("false")
+    expect(trigger.getAttribute("aria-controls")).toBeNull()
+    expect(createGlassRendererMock).not.toHaveBeenCalled()
+
+    // Disabled trigger does not open
+    fireEvent.click(screen.getByRole("button", { name: "Disabled trigger" }))
+    expect(screen.queryByText("Should not open")).toBeNull()
+
+    // Click opens, emits aria-controls & aria-labelledby, moves focus inside, mounts 1 WebGL context
+    fireEvent.click(trigger)
+    const popover = screen.getByRole("dialog", { name: "Open options" })
+    expect(contentRef.current).toBe(popover)
+    expect(trigger.getAttribute("aria-expanded")).toBe("true")
+    expect(trigger.getAttribute("aria-controls")).toBe(popover.id)
+    expect(popover.getAttribute("data-glass-ignore")).toBe("")
+    // Top-level document.body portals omit data-glass-over-scene for Wave 1-3 compat
+    expect(popover.getAttribute("data-glass-over-scene")).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "First action" }))
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(1)
+
+    // Shift+Tab on first focusable closes popover and restores focus to trigger
+    fireEvent.keyDown(window, { key: "Tab", shiftKey: true })
+    expect(screen.queryByRole("dialog", { name: "Open options" })).toBeNull()
+    expect(document.activeElement).toBe(trigger)
+    expect(mockRenderer.destroy).toHaveBeenCalledTimes(1)
+
+    // Re-open -> Tab on last focusable closes popover and advances focus to next focusable
+    fireEvent.click(trigger)
+    const dismissBtn = screen.getByRole("button", { name: "Dismiss" })
+    dismissBtn.focus()
+    fireEvent.keyDown(window, { key: "Tab" })
+    expect(screen.queryByRole("dialog", { name: "Open options" })).toBeNull()
+
+    // Re-open -> Escape closes and restores focus to trigger
+    fireEvent.click(trigger)
+    fireEvent.keyDown(window, { key: "Escape" })
+    expect(screen.queryByRole("dialog", { name: "Open options" })).toBeNull()
+    expect(trigger.getAttribute("aria-expanded")).toBe("false")
+    expect(trigger.getAttribute("aria-controls")).toBeNull()
+    expect(document.activeElement).toBe(trigger)
+
+    // Re-open -> outside pointerdown dismisses cleanly
+    fireEvent.click(trigger)
+    expect(screen.getByRole("dialog", { name: "Open options" })).toBeTruthy()
+    fireEvent.pointerDown(outsideBtn)
+    expect(screen.queryByRole("dialog", { name: "Open options" })).toBeNull()
+
+    // Re-open -> outside focusin dismisses cleanly
+    fireEvent.click(trigger)
+    expect(screen.getByRole("dialog", { name: "Open options" })).toBeTruthy()
+    outsideBtn.focus()
+    fireEvent.focusIn(outsideBtn)
+    expect(screen.queryByRole("dialog", { name: "Open options" })).toBeNull()
+
+    // Re-open -> GlassPopoverClose dismisses and restores focus
+    fireEvent.click(trigger)
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }))
+    expect(screen.queryByRole("dialog", { name: "Open options" })).toBeNull()
+    expect(document.activeElement).toBe(trigger)
+
+    // asChild child id syncs to aria-labelledby + viewport flip (bottom -> top)
+    cleanup()
+    const origInnerHeight = window.innerHeight
+    Object.defineProperty(window, "innerHeight", { value: 400, configurable: true })
+    const bcrSpy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.id === "custom-popover-btn") return makeRect(40, 350, 120, 40)
+      if (this.getAttribute("data-slot") === "glass-popover-content") return makeRect(0, 0, 240, 140)
+      return makeRect(0, 0, 0, 0)
+    })
+    render(
+      <GlassPopover>
+        <GlassPopoverTrigger asChild>
+          <GlassButton id="custom-popover-btn">Custom Trigger</GlassButton>
+        </GlassPopoverTrigger>
+        <GlassPopoverContent side="bottom">
+          <p>Flipped popover</p>
+        </GlassPopoverContent>
+      </GlassPopover>
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Custom Trigger" }))
+    const flipped = screen.getByRole("dialog", { name: "Custom Trigger" })
+    expect(flipped.getAttribute("aria-labelledby")).toBe("custom-popover-btn")
+    expect(flipped.getAttribute("data-side")).toBe("top")
+    bcrSpy.mockRestore()
+    Object.defineProperty(window, "innerHeight", { value: origInnerHeight, configurable: true })
+
+    // Popover inside GlassSheet portals inside [role='dialog'] and Escape closes ONLY the popover
+    cleanup()
+    render(
+      <GlassSheet defaultOpen>
+        <GlassSheetContent side="right" backdrop="scene">
+          <GlassSheetHeader>
+            <GlassSheetTitle>Host Sheet</GlassSheetTitle>
+            <GlassSheetDescription>Contains nested popover.</GlassSheetDescription>
+          </GlassSheetHeader>
+          <GlassPopover>
+            <GlassPopoverTrigger>Nested trigger</GlassPopoverTrigger>
+            <GlassPopoverContent backdrop="capture">
+              <p>Inside popover</p>
+            </GlassPopoverContent>
+          </GlassPopover>
+        </GlassSheetContent>
+      </GlassSheet>
+    )
+
+    fireEvent.click(screen.getByRole("button", { name: "Nested trigger" }))
+    const sheetEl = document.querySelector("[data-slot='glass-sheet-content']")!
+    const nestedPopover = document.querySelector("[data-slot='glass-popover-content']")!
+    expect(sheetEl.contains(nestedPopover)).toBe(true)
+    expect(nestedPopover.getAttribute("data-glass-over-scene")).toBe("false")
+
+    fireEvent.keyDown(window, { key: "Escape" })
+    expect(document.querySelector("[data-slot='glass-popover-content']")).toBeNull()
+    expect(document.querySelector("[data-slot='glass-sheet-content']")).not.toBeNull()
+
+    // WebGL fallback
+    cleanup()
+    createGlassRendererMock.mockImplementation(() => {
+      throw new Error("WebGL unavailable")
+    })
+    render(
+      <GlassPopover defaultOpen>
+        <GlassPopoverTrigger>Fallback trigger</GlassPopoverTrigger>
+        <GlassPopoverContent>Fallback popover</GlassPopoverContent>
+      </GlassPopover>
+    )
+    expect(
+      document
+        .querySelector("[data-glass-primitive='popover']")
+        ?.getAttribute("data-glass-fallback")
+    ).toBe("true")
+
+    outsideBtn.remove()
+  })
+})
+
+describe("GlassSelect", () => {
+  it("associates labels via htmlFor/id, displays initial label before open, supports full keyboard & typeahead nav, skips disabled items, enforces >=44px tap targets, invalid/disabled/staged/fallback states, and isolates Escape inside GlassSheet", () => {
+    const triggerRef = React.createRef<HTMLButtonElement>()
+    const onValueChange = vi.fn()
+
+    const { container } = render(
+      <div>
+        <GlassLabel htmlFor="channel-select">Release channel</GlassLabel>
+        <GlassSelect
+          defaultValue="preview"
+          name="channel"
+          required
+          onValueChange={onValueChange}
+        >
+          <GlassSelectTrigger ref={triggerRef} id="channel-select" aria-invalid="false">
+            <GlassSelectValue placeholder="Choose channel" />
+          </GlassSelectTrigger>
+          <GlassSelectContent backdrop="capture">
+            <GlassSelectGroup>
+              <GlassSelectLabel>Channels</GlassSelectLabel>
+              <GlassSelectItem value="production">Production</GlassSelectItem>
+              <GlassSelectItem value="preview">Preview Build</GlassSelectItem>
+              <GlassSelectItem value="disabled-opt" disabled>
+                Deprecated
+              </GlassSelectItem>
+              <GlassSelectItem value="__proto__">Canary Edge</GlassSelectItem>
+            </GlassSelectGroup>
+          </GlassSelectContent>
+        </GlassSelect>
+      </div>
+    )
+
+    const trigger = screen.getByLabelText("Release channel") as HTMLButtonElement
+    expect(trigger).toBe(triggerRef.current)
+    expect(trigger.getAttribute("role")).toBe("combobox")
+    expect(trigger.getAttribute("aria-expanded")).toBe("false")
+    expect(trigger.getAttribute("aria-controls")).toBeNull()
+    expect(trigger.getAttribute("aria-required")).toBe("true")
+    expect(trigger.className).toContain("min-h-11")
+    expect(trigger.getAttribute("data-invalid")).toBeNull()
+    // Displays human-readable label synchronously BEFORE first open (0 WebGL popups)
+    expect(trigger.textContent).toContain("Preview Build")
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(1)
+
+    const hiddenInput = container.querySelector("input[type='hidden'][name='channel']") as HTMLInputElement
+    expect(hiddenInput.value).toBe("preview")
+
+    // Keyboard open with ArrowDown -> skips disabled option -> lands on "__proto__" ("Canary Edge")
+    trigger.focus()
+    fireEvent.keyDown(trigger, { key: "ArrowDown" })
+    const listbox = screen.getByRole("listbox")
+    expect(trigger.getAttribute("aria-expanded")).toBe("true")
+    expect(trigger.getAttribute("aria-controls")).toBe(listbox.id)
+    expect(listbox.getAttribute("aria-labelledby")).toBe("channel-select")
+    expect(
+      document.querySelector("[data-slot='glass-select-content']")?.getAttribute("data-glass-over-scene")
+    ).toBeNull()
+
+    // GlassSelectGroup aria-labelledby links to GlassSelectLabel (role="presentation")
+    const groupEl = screen.getByRole("group")
+    const groupLabelEl = document.querySelector("[data-slot='glass-select-label']")!
+    expect(groupLabelEl.getAttribute("role")).toBe("presentation")
+    expect(groupEl.getAttribute("aria-labelledby")).toBe(groupLabelEl.id)
+
+    // Move down from "preview" (idx 1) -> skips "disabled-opt" (idx 2) -> highlights "__proto__" (idx 3)
+    fireEvent.keyDown(trigger, { key: "ArrowDown" })
+    const canaryOpt = screen.getByRole("option", { name: "Canary Edge" })
+    expect(trigger.getAttribute("aria-activedescendant")).toBe(canaryOpt.id)
+    expect(canaryOpt.className).toContain("min-h-11")
+
+    // Home jumps to first ("Production"), End jumps to last ("Canary Edge")
+    fireEvent.keyDown(trigger, { key: "Home" })
+    expect(trigger.getAttribute("aria-activedescendant")).toBe(
+      screen.getByRole("option", { name: "Production" }).id
+    )
+    fireEvent.keyDown(trigger, { key: "End" })
+    expect(trigger.getAttribute("aria-activedescendant")).toBe(canaryOpt.id)
+
+    // ArrowUp moves back to "Preview Build", skipping disabled item
+    fireEvent.keyDown(trigger, { key: "ArrowUp" })
+    expect(trigger.getAttribute("aria-activedescendant")).toBe(
+      screen.getByRole("option", { name: "Preview Build" }).id
+    )
+
+    // Typeahead "pro" jumps to "Production" and Enter selects it
+    fireEvent.keyDown(trigger, { key: "p" })
+    fireEvent.keyDown(trigger, { key: "r" })
+    fireEvent.keyDown(trigger, { key: "o" })
+    expect(trigger.getAttribute("aria-activedescendant")).toBe(
+      screen.getByRole("option", { name: "Production" }).id
+    )
+    fireEvent.keyDown(trigger, { key: "Enter" })
+    expect(onValueChange).toHaveBeenCalledWith("production")
+    expect(trigger.textContent).toContain("Production")
+    expect(screen.queryByRole("listbox")).toBeNull()
+    expect(hiddenInput.value).toBe("production")
+
+    // Re-open via Space -> move to Canary -> Escape -> click-reopen resets stale activeIndex to Production
+    fireEvent.keyDown(trigger, { key: " " })
+    expect(screen.getByRole("listbox")).toBeTruthy()
+    fireEvent.keyDown(trigger, { key: "End" })
+    expect(trigger.getAttribute("aria-activedescendant")).toBe(
+      screen.getByRole("option", { name: "Canary Edge" }).id
+    )
+    fireEvent.keyDown(window, { key: "Escape" })
+    expect(screen.queryByRole("listbox")).toBeNull()
+    expect(trigger.textContent).toContain("Production")
+
+    // Click-reopen focuses trigger (macOS WebKit/Firefox) and resets highlight to selected option ("Production")
+    trigger.blur()
+    fireEvent.click(trigger)
+    expect(document.activeElement).toBe(trigger)
+    expect(trigger.getAttribute("aria-activedescendant")).toBe(
+      screen.getByRole("option", { name: "Production" }).id
+    )
+    fireEvent.keyDown(window, { key: "Escape" })
+
+    // Local tone="light" override on GlassSelectContent applies light active-option contrast
+    cleanup()
+    render(
+      <GlassSelect defaultValue="a" tone="dark">
+        <GlassSelectTrigger aria-label="Tone override select" tone="light">
+          <GlassSelectValue placeholder="Choose" />
+        </GlassSelectTrigger>
+        <GlassSelectContent tone="light">
+          <GlassSelectItem value="a">Alpha</GlassSelectItem>
+        </GlassSelectContent>
+      </GlassSelect>
+    )
+    fireEvent.click(screen.getByRole("combobox", { name: "Tone override select" }))
+    const alphaOpt = screen.getByRole("option", { name: "Alpha" })
+    expect(alphaOpt.className).toContain("bg-slate-900/12")
+    expect(alphaOpt.className).not.toContain("bg-white/18")
+
+    // Invalid & disabled state
+    cleanup()
+    render(
+      <div>
+        <GlassLabel htmlFor="channel-select" disabled>
+          Release channel
+        </GlassLabel>
+        <GlassSelect value="production" disabled>
+          <GlassSelectTrigger ref={triggerRef} id="channel-select" aria-invalid="true">
+            <GlassSelectValue />
+          </GlassSelectTrigger>
+          <GlassSelectContent>
+            <GlassSelectItem value="production">Production</GlassSelectItem>
+          </GlassSelectContent>
+        </GlassSelect>
+      </div>
+    )
+    const disabledTrigger = screen.getByLabelText("Release channel") as HTMLButtonElement
+    expect(disabledTrigger.disabled).toBe(true)
+    expect(disabledTrigger.getAttribute("data-invalid")).toBe("")
+    expect(disabledTrigger.getAttribute("data-disabled")).toBe("")
+    fireEvent.click(disabledTrigger)
+    expect(screen.queryByRole("listbox")).toBeNull()
+
+    // Staged mode inside GlassStage uses 0 dedicated WebGL contexts even when open
+    cleanup()
+    createGlassRendererMock.mockClear()
+    const { container: stageHost } = render(
+      <GlassStage>
+        <GlassSelect defaultValue="a" staged>
+          <GlassSelectTrigger aria-label="Staged select">
+            <GlassSelectValue />
+          </GlassSelectTrigger>
+          <GlassSelectContent>
+            <GlassSelectItem value="a">Alpha</GlassSelectItem>
+            <GlassSelectItem value="b">Beta</GlassSelectItem>
+          </GlassSelectContent>
+        </GlassSelect>
+      </GlassStage>
+    )
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole("combobox", { name: "Staged select" }))
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(1)
+    expect(stageHost.querySelectorAll("[data-glass-face][data-glass-primitive='select']")).toHaveLength(1)
+
+    // WebGL fallback
+    cleanup()
+    createGlassRendererMock.mockImplementation(() => {
+      throw new Error("WebGL unavailable")
+    })
+    const { container: fb } = render(
+      <GlassSelect defaultValue="a">
+        <GlassSelectTrigger aria-label="Fallback select">
+          <GlassSelectValue />
+        </GlassSelectTrigger>
+        <GlassSelectContent>
+          <GlassSelectItem value="a">Alpha</GlassSelectItem>
+        </GlassSelectContent>
+      </GlassSelect>
+    )
+    expect(
+      fb.querySelector("[data-glass-primitive='select']")?.getAttribute("data-glass-fallback")
+    ).toBe("true")
+  })
+})
+
+describe("GlassTooltip", () => {
+  it("mounts 0 WebGL contexts closed, merges aria-describedby in asChild mode, opens on focus & hover with WCAG 1.4.13 hoverable persistence, suppresses touch tap focus, and dismisses on Escape without moving focus", () => {
+    vi.useFakeTimers()
+    try {
+      const onOpenChange = vi.fn()
+      render(
+        <GlassTooltipProvider delayDuration={100}>
+          <GlassTooltip onOpenChange={onOpenChange}>
+            <GlassTooltipTrigger asChild>
+              <button type="button" aria-describedby="existing-hint">
+                Optical help
+              </button>
+            </GlassTooltipTrigger>
+            <GlassTooltipContent side="top" backdrop="capture">
+              Index of refraction controls lens bending.
+            </GlassTooltipContent>
+          </GlassTooltip>
+        </GlassTooltipProvider>
+      )
+
+      const trigger = screen.getByRole("button", { name: "Optical help" })
+      expect(trigger.getAttribute("aria-describedby")).toBe("existing-hint")
+      expect(screen.queryByRole("tooltip")).toBeNull()
+      expect(createGlassRendererMock).not.toHaveBeenCalled()
+
+      // Mouse pointerdown -> focus must NOT flash tooltip open or fire redundant onOpenChange(false)
+      fireEvent.pointerDown(trigger, { pointerType: "mouse" })
+      trigger.focus()
+      fireEvent.focus(trigger)
+      expect(screen.queryByRole("tooltip")).toBeNull()
+      expect(onOpenChange).not.toHaveBeenCalled()
+      fireEvent.click(trigger)
+      fireEvent.blur(trigger)
+
+      // Keyboard focus opens immediately and merges aria-describedby without clobbering existing-hint
+      trigger.focus()
+      fireEvent.focus(trigger)
+      const tooltip = screen.getByRole("tooltip")
+      expect(tooltip.textContent).toContain("Index of refraction")
+      expect(trigger.getAttribute("aria-describedby")).toBe(`existing-hint ${tooltip.id}`)
+      expect(tooltip.getAttribute("data-glass-ignore")).toBe("")
+      expect(tooltip.getAttribute("data-glass-over-scene")).toBeNull()
+      expect(createGlassRendererMock).toHaveBeenCalledTimes(1)
+      expect(onOpenChange).toHaveBeenCalledTimes(1)
+      expect(onOpenChange).toHaveBeenLastCalledWith(true)
+
+      // WCAG 1.4.13 Persistence: brushing pointer off trigger while focused keeps tooltip open
+      fireEvent.pointerLeave(trigger, { pointerType: "mouse" })
+      act(() => {
+        vi.advanceTimersByTime(200)
+      })
+      expect(screen.getByRole("tooltip")).toBeTruthy()
+
+      // Escape dismisses tooltip without stealing focus from trigger
+      fireEvent.keyDown(window, { key: "Escape" })
+      expect(screen.queryByRole("tooltip")).toBeNull()
+      expect(trigger.getAttribute("aria-describedby")).toBe("existing-hint")
+      expect(document.activeElement).toBe(trigger)
+      expect(onOpenChange).toHaveBeenLastCalledWith(false)
+
+      // Hover opens after delayDuration and stays open when pointer enters tooltip content
+      fireEvent.pointerEnter(trigger, { pointerType: "mouse" })
+      act(() => {
+        vi.advanceTimersByTime(100)
+      })
+      const hoverTooltip = screen.getByRole("tooltip")
+      expect(hoverTooltip.className).toContain("pointer-events-auto")
+      fireEvent.pointerLeave(trigger, { pointerType: "mouse" })
+      fireEvent.pointerEnter(hoverTooltip, { pointerType: "mouse" })
+      act(() => {
+        vi.advanceTimersByTime(200)
+      })
+      expect(screen.getByRole("tooltip")).toBeTruthy()
+      fireEvent.pointerLeave(hoverTooltip, { pointerType: "mouse" })
+      act(() => {
+        vi.advanceTimersByTime(150)
+      })
+      expect(screen.queryByRole("tooltip")).toBeNull()
+
+      // Touch tap suppresses sticky tooltip on focus; pointercancel / later keyboard Tab still opens
+      fireEvent.pointerDown(trigger, { pointerType: "touch" })
+      fireEvent.focus(trigger)
+      expect(screen.queryByRole("tooltip")).toBeNull()
+      fireEvent.pointerCancel(trigger, { pointerType: "touch" })
+      act(() => {
+        vi.advanceTimersByTime(700)
+      })
+      fireEvent.focus(trigger)
+      expect(screen.getByRole("tooltip")).toBeTruthy()
+      fireEvent.blur(trigger)
+      expect(screen.queryByRole("tooltip")).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+
+    // WebGL fallback
+    cleanup()
+    createGlassRendererMock.mockImplementation(() => {
+      throw new Error("WebGL unavailable")
+    })
+    render(
+      <GlassTooltip defaultOpen>
+        <GlassTooltipTrigger>Fallback info</GlassTooltipTrigger>
+        <GlassTooltipContent>Fallback tooltip</GlassTooltipContent>
+      </GlassTooltip>
+    )
+    expect(
+      document
+        .querySelector("[data-glass-primitive='tooltip']")
+        ?.getAttribute("data-glass-fallback")
+    ).toBe("true")
+  })
+})
+
+describe("GlassFormDrawer starter block", () => {
+  it("composes all 6 primitives with zero nested active Glass surfaces, validates empty name, isolates GlassSelect Escape inside GlassSheet, submits updated values, and announces status outside the closing sheet", async () => {
+    const onSubmit = vi.fn()
+    render(<GlassFormDrawer onSubmit={onSubmit} />)
+
+    // Closed: 1 WebGL context (GlassButton trigger), sheet unmounted
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole("dialog")).toBeNull()
+
+    const trigger = screen.getByRole("button", { name: "Open form drawer" })
+    fireEvent.click(trigger)
+
+    const sheet = screen.getByRole("dialog", { name: "Workspace settings" })
+    // Open: strictly 1 additional active Glass (GlassSheetContent), zero nested non-staged Glass inside sheet
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(2)
+    expect(
+      sheet.querySelectorAll("[data-slot='glass']:not([data-staged='true'])")
+    ).toHaveLength(1)
+
+    // Validation on empty workspace name
+    const nameInput = screen.getByLabelText("Workspace slug") as HTMLInputElement
+    fireEvent.change(nameInput, { target: { value: "   " } })
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
+    expect(screen.getByRole("alert").textContent).toContain("Enter a workspace slug")
+    expect(nameInput.getAttribute("aria-invalid")).toBe("true")
+    expect(document.activeElement).toBe(nameInput)
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    // Fix name, open GlassSelect inside sheet, press Escape -> closes ONLY select, sheet stays open
+    fireEvent.change(nameInput, { target: { value: "glass-lab" } })
+    const selectTrigger = screen.getByLabelText("Release channel")
+    fireEvent.click(selectTrigger)
+    expect(screen.getByRole("listbox")).toBeTruthy()
+    expect(sheet.contains(document.querySelector("[data-slot='glass-select-content']")!)).toBe(true)
+
+    fireEvent.keyDown(window, { key: "Escape" })
+    expect(screen.queryByRole("listbox")).toBeNull()
+    expect(screen.getByRole("dialog", { name: "Workspace settings" })).toBeTruthy()
+
+    // Re-open GlassSelect and pick "Canary" -> sheet stays open!
+    fireEvent.click(selectTrigger)
+    fireEvent.click(screen.getByRole("option", { name: "Canary" }))
+    expect(screen.queryByRole("listbox")).toBeNull()
+    expect(screen.getByRole("dialog", { name: "Workspace settings" })).toBeTruthy()
+    expect(selectTrigger.textContent).toContain("Canary")
+
+    // Toggle GlassSwitch
+    const sw = screen.getByRole("switch", { name: "Live WebGL refraction" })
+    fireEvent.click(sw)
+    expect(sw.getAttribute("aria-checked")).toBe("false")
+
+    // Submit valid form -> closes sheet & announces in persistent outer live status region
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+
+    expect(onSubmit).toHaveBeenCalledWith({
+      workspaceName: "glass-lab",
+      channel: "canary",
+      notes: "Refractive slide-over form block with zero nested WebGL contexts.",
+      liveRefraction: false,
+    })
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getByRole("status").textContent).toContain("Saved settings for glass-lab (canary)")
+
+    // Reopening clears statusMessage so saving identical values twice still announces cleanly
+    fireEvent.click(trigger)
+    expect(screen.getByRole("status").textContent).toBe("")
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(screen.getByRole("status").textContent).toContain("Saved settings for glass-lab (canary)")
   })
 })

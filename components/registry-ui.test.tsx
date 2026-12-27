@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 
 import * as React from "react"
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { DocsWave4Showcase } from "@/components/docs-wave4-showcase"
 import { OpenInV0Button } from "@/components/open-in-v0-button"
 import { RegistryShowcase } from "@/components/registry-showcase"
 import { ALL_PRIMITIVES_INSTALL_CMD, REGISTRY_ITEMS, SITE_URL } from "@/lib/registry-meta"
@@ -72,15 +73,46 @@ describe("cropBackdropFromScene", () => {
 })
 
 describe("RegistryShowcase", () => {
-  it("renders all 13 free registry items and combined primitive command with zero WebGL canvas elements", () => {
+  it("renders all 17 free registry items and combined primitive command with zero WebGL canvas elements", () => {
     const { container } = render(<RegistryShowcase />)
 
-    expect(REGISTRY_ITEMS).toHaveLength(13)
+    expect(REGISTRY_ITEMS).toHaveLength(17)
     expect(screen.getByText(ALL_PRIMITIVES_INSTALL_CMD)).toBeTruthy()
     for (const item of REGISTRY_ITEMS) {
       expect(screen.getByText(item.installCommand)).toBeTruthy()
     }
 
     expect(container.querySelectorAll("canvas")).toHaveLength(0)
+  })
+})
+
+describe("DocsWave4Showcase", () => {
+  it("renders interactive Wave 4 controls and install commands with <=2 WebGL surfaces closed", () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null)
+    const { container } = render(<DocsWave4Showcase />)
+
+    expect(screen.getByRole("combobox", { name: "Refractive material preset" })).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Open GlassPopover" })).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Hover or focus tooltip" })).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Launch GlassFormDrawer" })).toBeTruthy()
+
+    for (const name of [
+      "glass-popover",
+      "glass-select",
+      "glass-tooltip",
+      "glass-form-drawer",
+    ] as const) {
+      expect(screen.getByText(`npx shadcn@latest add ${SITE_URL}/r/${name}.json`)).toBeTruthy()
+      expect(screen.getByText(`npx shadcn@latest add @twelveux/${name}`)).toBeTruthy()
+    }
+
+    // Closed budget: strictly 2 Glass instances (GlassSelectTrigger + GlassFormDrawer trigger)
+    expect(container.querySelectorAll("[data-slot='glass']:not([data-staged='true'])")).toHaveLength(2)
+
+    // Popover opens and closes cleanly
+    fireEvent.click(screen.getByRole("button", { name: "Open GlassPopover" }))
+    expect(screen.getByText("Anchored surface density")).toBeTruthy()
+    fireEvent.click(screen.getByRole("button", { name: "Close popover" }))
+    expect(screen.queryByText("Anchored surface density")).toBeNull()
   })
 })

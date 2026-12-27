@@ -4,6 +4,7 @@ import { ArrowLeft, ExternalLink } from "lucide-react"
 
 import { CopyCommand, CopySnippetButton } from "@/components/copy-command"
 import { DocsWave3Showcase } from "@/components/docs-wave3-showcase"
+import { DocsWave4Showcase } from "@/components/docs-wave4-showcase"
 import { WaitlistSection } from "@/components/waitlist-section"
 import { buildDocsJsonLd, serializeJsonLd } from "@/lib/json-ld"
 import {
@@ -23,7 +24,7 @@ import { GLASS_DEFAULTS, GLASS_TEXT_DEFAULTS } from "@/registry/twelveux/glass/d
 export const metadata: Metadata = {
   title: "Docs & Quickstart",
   description:
-    "Install all 13 twelveux shadcn/ui registry items (Glass, GlassCard, GlassNav, GlassButton, GlassDialog, GlassTabs, GlassBadge, GlassInput, GlassSwitch, GlassSheet, Max typeface, Catppuccin phi theme, and OG / Glass Kit) via direct live URLs or @twelveux namespace.",
+    "Install all 17 twelveux shadcn/ui registry items (Glass, 12 Glass primitives including Popover, Select, and Tooltip, GlassFormDrawer starter block, Max typeface, Catppuccin phi theme, and OG / Glass Kit) via direct live URLs or @twelveux namespace.",
   alternates: {
     canonical: "/docs",
   },
@@ -32,14 +33,14 @@ export const metadata: Metadata = {
     siteName: "twelveux",
     title: "Docs & Quickstart | twelveux",
     description:
-      "Install all 13 twelveux shadcn/ui registry items including GlassCard, GlassNav, GlassButton, GlassDialog, GlassTabs, GlassBadge, GlassInput, GlassSwitch, and GlassSheet via direct URLs or @twelveux namespace.",
+      "Install all 17 twelveux shadcn/ui registry items including GlassPopover, GlassSelect, GlassTooltip, and the GlassFormDrawer starter block via direct URLs or @twelveux namespace.",
     url: `${SITE_URL}/docs`,
   },
   twitter: {
     card: "summary_large_image",
     title: "Docs & Quickstart | twelveux",
     description:
-      "Install all 13 twelveux shadcn/ui registry items including GlassInput, GlassSwitch, and GlassSheet via direct live URLs or @twelveux namespace.",
+      "Install all 17 twelveux shadcn/ui registry items including GlassPopover, GlassSelect, GlassTooltip, and GlassFormDrawer via direct live URLs or @twelveux namespace.",
   },
 }
 
@@ -75,6 +76,12 @@ const PRIMITIVE_ITEM_NOTES: Record<GlassPrimitiveName, string> = {
     "Auto-installs glass with zero extra npm dependencies. Native <button type=\"button\" role=\"switch\"> supporting controlled/uncontrolled state, Space/Enter keyboard toggling, >=44×44px touchTarget wrapper by default, forced-colors state tokens, and staged mode. Associate labels via <GlassLabel htmlFor={id}> rather than wrapping inside <label> or <p>.",
   "glass-sheet":
     "Auto-installs glass, @radix-ui/react-dialog, and lucide-react. Consumes 0 WebGL contexts while closed and supports right, left, top, and bottom sides with safe-area insets and a 44×44px close button. Always render GlassSheetTitle and GlassSheetDescription (or aria-describedby={undefined}). Existing glass users upgrading should pass --overwrite so components/ui/glass/capture.ts picks up [data-glass-ignore] portal support.",
+  "glass-popover":
+    "Auto-installs glass and @radix-ui/react-slot with zero extra npm dependencies. Mounts 0 WebGL contexts while closed, portals into the nearest [role=\"dialog\"] or document.body, flips/clamps within the viewport, and intercepts Escape on window capture so nested popovers never close parent sheets. Existing glass users upgrading should pass --overwrite for data-glass-over-scene=\"false\" opt-out support.",
+  "glass-select":
+    "Auto-installs glass and lucide-react with zero extra npm dependencies. Native <button role=\"combobox\"> supports <GlassLabel htmlFor={id}> and <label htmlFor={id}>, full ArrowUp/ArrowDown/Home/End/Enter/Space/Escape + typeahead navigation, >=44px mobile tap targets, aria-invalid/disabled states, hidden form input, and staged mode for <GlassStage> or GlassSheet.",
+  "glass-tooltip":
+    "Auto-installs glass and @radix-ui/react-slot with zero extra npm dependencies. WCAG 1.4.13 hoverable, dismissible, and persistent tooltip with merged aria-describedby, instant keyboard focus open, touch tap suppression, Escape dismiss, 0 WebGL contexts while closed, and 0.0px CLS.",
 }
 
 const PRIMITIVE_PROPS_ROWS = [
@@ -140,6 +147,34 @@ const PRIMITIVE_PROPS_ROWS = [
       'side?: "right" | "left" | "top" | "bottom" · tone?: "dark" | "light" | "surface" | "clear" · size?: "sm" | "default" | "lg" · backdrop?: "auto" | "scene" | "capture" · showCloseButton?: boolean · closeLabel?: string · container?: HTMLElement | null · overlayClassName?: string · glassClassName?: string · glass?: Partial<GlassSettings>',
     notes:
       'Slide-over drawer built on Radix Dialog with 0 WebGL contexts while closed, focus trap, Escape close, safe-area inset padding, scrollable body with scroll-pt-16 (WCAG 2.2 Focus Not Obscured), and a 44×44px close button.',
+  },
+  {
+    component: "GlassPopover / GlassPopoverContent",
+    props:
+      'GlassPopover: open · defaultOpen · onOpenChange · GlassPopoverTrigger: asChild · GlassPopoverContent: tone?: "dark" | "light" | "surface" | "clear" · side?: "top" | "right" | "bottom" | "left" · align?: "start" | "center" | "end" · sideOffset?: number · backdrop?: "auto" | "scene" | "capture" · container?: HTMLElement | null · glass?: Partial<GlassSettings>',
+    notes:
+      'Zero extra npm dependencies. Mounts 0 WebGL contexts while closed, emits aria-controls only when open, moves focus inside on open, restores focus on Escape or GlassPopoverClose, dismisses on outside click or focus-out, and portals cleanly inside GlassSheet/GlassDialog.',
+  },
+  {
+    component: "GlassSelect / GlassSelectTrigger / GlassSelectContent",
+    props:
+      'GlassSelect: value · defaultValue · onValueChange · open · disabled · required · name · form · tone?: "dark" | "light" | "surface" · size?: "sm" | "default" | "lg" · staged?: boolean · GlassSelectTrigger: id · aria-invalid · glass · GlassSelectContent: backdrop · container · staged · GlassSelectItem: value · disabled · textValue',
+    notes:
+      'Accessible select-only combobox + portaled listbox with Map-backed option lookup, synchronous SSR display labels, >=44px mobile tap targets, ArrowUp/ArrowDown/Home/End/Enter/Space/Escape + typeahead nav, hidden form input, and staged mode for zero nested WebGL inside GlassSheet or GlassStage.',
+  },
+  {
+    component: "GlassTooltip / GlassTooltipTrigger / GlassTooltipContent",
+    props:
+      'GlassTooltipProvider: delayDuration?: number · GlassTooltip: open · defaultOpen · onOpenChange · delayDuration?: number · GlassTooltipTrigger: asChild · GlassTooltipContent: tone?: "dark" | "light" | "surface" · side?: "top" | "right" | "bottom" | "left" · align?: "start" | "center" | "end" · sideOffset?: number · backdrop?: "auto" | "scene" | "capture"',
+    notes:
+      'WCAG 1.4.13 compliant (hoverable, dismissible via Escape, persistent on hover/focus). Composes existing child aria-describedby in asChild mode, ignores touch taps, uses 0 WebGL contexts while closed, and anchors via fixed viewport coordinates for 0.0px CLS.',
+  },
+  {
+    component: "GlassFormDrawer (Starter Block)",
+    props:
+      'open · defaultOpen · onOpenChange · side?: GlassSheetSide · tone?: GlassSheetTone · title · description · badgeLabel · triggerLabel · trigger?: ReactNode · defaultValues?: Partial<GlassFormDrawerValues> · onSubmit?: (values: GlassFormDrawerValues) => void · container?: HTMLElement | null',
+    notes:
+      'Copy-paste registry:block composing GlassSheet, GlassInput, GlassTextarea, GlassLabel, GlassSelect, GlassSwitch, GlassButton, and GlassBadge. Inner form controls use staged mode so no nested WebGL contexts mount inside the drawer, and polite status announcements mount outside the sheet.',
   },
 ] as const
 
@@ -336,14 +371,16 @@ export default function DocsPage() {
               Add the <code className="font-mono text-[12px]">@twelveux</code> registry entry to your
               project&apos;s <code className="font-mono text-[12px]">components.json</code> to use short
               names like{" "}
-              <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass-input</code>{" "}
-              or <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass-sheet</code>:
+              <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass-select</code>{" "}
+              or <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass-form-drawer</code>:
             </p>
             <pre className="overflow-x-auto rounded-xl border border-white/10 bg-background p-4 font-mono text-[12px] leading-relaxed text-foreground">
               <code>{NAMESPACE_CONFIG_SNIPPET}</code>
             </pre>
           </div>
         </section>
+
+        <DocsWave4Showcase />
 
         <DocsWave3Showcase />
 
@@ -439,6 +476,20 @@ export default function DocsPage() {
                     {item.category === "primitive" ? (
                       <p className="pt-1 font-sans text-[12px] leading-relaxed text-muted-foreground">
                         {PRIMITIVE_ITEM_NOTES[item.name as GlassPrimitiveName]}
+                      </p>
+                    ) : null}
+                    {item.name === "glass-form-drawer" ? (
+                      <p className="pt-1 font-sans text-[12px] leading-relaxed text-muted-foreground">
+                        Automatically installs{" "}
+                        <code className="font-mono text-[11px]">glass-sheet</code>,{" "}
+                        <code className="font-mono text-[11px]">glass-input</code>,{" "}
+                        <code className="font-mono text-[11px]">glass-select</code>,{" "}
+                        <code className="font-mono text-[11px]">glass-switch</code>,{" "}
+                        <code className="font-mono text-[11px]">glass-button</code>, and{" "}
+                        <code className="font-mono text-[11px]">glass-badge</code> (plus{" "}
+                        <code className="font-mono text-[11px]">glass</code>). Inner form fields
+                        run in <code className="font-mono text-[11px]">staged</code> mode so the
+                        drawer never nests WebGL contexts.
                       </p>
                     ) : null}
                     {item.name === "max" ? (
@@ -564,7 +615,8 @@ export default function DocsPage() {
                 use <code className="font-mono text-[12px] text-foreground">data-glass-face</code> (or{" "}
                 <code className="font-mono text-[12px] text-foreground">staged</code> on{" "}
                 <code className="font-mono text-[12px] text-foreground">GlassBadge</code>,{" "}
-                <code className="font-mono text-[12px] text-foreground">GlassInput</code>, or{" "}
+                <code className="font-mono text-[12px] text-foreground">GlassInput</code>,{" "}
+                <code className="font-mono text-[12px] text-foreground">GlassSelect</code>, or{" "}
                 <code className="font-mono text-[12px] text-foreground">GlassSwitch</code>).
               </p>
             </div>
@@ -576,7 +628,7 @@ export default function DocsPage() {
             tabIndex={0}
             className="overflow-x-auto rounded-xl border border-white/10 bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <table className="w-full min-w-[1160px] border-collapse text-left font-sans text-[13px]">
+            <table className="w-full min-w-[1440px] border-collapse text-left font-sans text-[13px]">
               <thead>
                 <tr className="border-b border-white/10 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                   <th scope="col" className="sticky left-0 z-10 bg-background px-3.5 py-3">

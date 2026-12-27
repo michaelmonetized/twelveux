@@ -28,9 +28,12 @@ import { GLASS_CARD_DEFAULTS } from "@/registry/twelveux/glass-card"
 import { GLASS_DIALOG_DEFAULTS } from "@/registry/twelveux/glass-dialog"
 import { GLASS_INPUT_DEFAULTS } from "@/registry/twelveux/glass-input"
 import { GLASS_NAV_DEFAULTS } from "@/registry/twelveux/glass-nav"
+import { GLASS_POPOVER_DEFAULTS } from "@/registry/twelveux/glass-popover"
+import { GLASS_SELECT_DEFAULTS } from "@/registry/twelveux/glass-select"
 import { GLASS_SHEET_DEFAULTS } from "@/registry/twelveux/glass-sheet"
 import { GLASS_SWITCH_DEFAULTS } from "@/registry/twelveux/glass-switch"
 import { GLASS_TABS_DEFAULTS } from "@/registry/twelveux/glass-tabs"
+import { GLASS_TOOLTIP_DEFAULTS } from "@/registry/twelveux/glass-tooltip"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 
@@ -82,15 +85,26 @@ describe("registry build parity and integrity", () => {
   const rootRegistry = readJson<RegistryIndex>("registry.json")
   const publicRegistry = readJson<RegistryIndex>("public/r/registry.json")
 
-  it("uses canonical live site URL, has 13 items, and matches public/r/registry.json", () => {
+  it("uses canonical live site URL, has 17 items, and matches public/r/registry.json", () => {
     expect(rootRegistry.homepage).toBe(SITE_URL)
-    expect(rootRegistry.items).toHaveLength(13)
-    expect(REGISTRY_ITEMS).toHaveLength(13)
-    expect(GLASS_PRIMITIVE_ITEMS).toHaveLength(9)
+    expect(rootRegistry.items).toHaveLength(17)
+    expect(REGISTRY_ITEMS).toHaveLength(17)
+    expect(GLASS_PRIMITIVE_ITEMS).toHaveLength(12)
     expect(publicRegistry).toEqual(rootRegistry)
     expect(rootRegistry.items.map((item) => item.name).sort()).toEqual(
       REGISTRY_ITEMS.map((item) => item.name).sort()
     )
+
+    const formDrawer = rootRegistry.items.find((item) => item.name === "glass-form-drawer")
+    expect(formDrawer?.type).toBe("registry:block")
+    expect(formDrawer?.registryDependencies?.slice().sort()).toEqual([
+      `${SITE_URL}/r/glass-badge.json`,
+      `${SITE_URL}/r/glass-button.json`,
+      `${SITE_URL}/r/glass-input.json`,
+      `${SITE_URL}/r/glass-select.json`,
+      `${SITE_URL}/r/glass-sheet.json`,
+      `${SITE_URL}/r/glass-switch.json`,
+    ])
   })
 
   it("configures a valid @twelveux registry namespace in components.json", () => {
@@ -151,6 +165,9 @@ describe("registry build parity and integrity", () => {
     expect(GLASS_PRIMITIVE_PRESETS["glass-input"]).toEqual(GLASS_INPUT_DEFAULTS)
     expect(GLASS_PRIMITIVE_PRESETS["glass-switch"]).toEqual(GLASS_SWITCH_DEFAULTS)
     expect(GLASS_PRIMITIVE_PRESETS["glass-sheet"]).toEqual(GLASS_SHEET_DEFAULTS)
+    expect(GLASS_PRIMITIVE_PRESETS["glass-popover"]).toEqual(GLASS_POPOVER_DEFAULTS)
+    expect(GLASS_PRIMITIVE_PRESETS["glass-select"]).toEqual(GLASS_SELECT_DEFAULTS)
+    expect(GLASS_PRIMITIVE_PRESETS["glass-tooltip"]).toEqual(GLASS_TOOLTIP_DEFAULTS)
 
     for (const item of GLASS_PRIMITIVE_ITEMS) {
       expect(ALL_PRIMITIVES_INSTALL_CMD).toContain(item.registryUrl)
@@ -340,7 +357,7 @@ describe("registry build parity and integrity", () => {
 })
 
 describe("llms.txt parity, JSON-LD XSS safety, and static OG/Twitter PNG routes", () => {
-  it("keeps public/llms.txt in parity with all 13 registry items and core routes", () => {
+  it("keeps public/llms.txt in parity with all 17 registry items and core routes", () => {
     const llmsPath = join(ROOT, "public/llms.txt")
     expect(existsSync(llmsPath)).toBe(true)
     const content = readFileSync(llmsPath, "utf8")

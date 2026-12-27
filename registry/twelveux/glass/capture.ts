@@ -30,11 +30,19 @@ function isSceneLoaded(img: HTMLImageElement) {
   return img.complete && img.naturalWidth >= 1
 }
 
+export function findSceneHost(el: HTMLElement): HTMLElement | null {
+  const host = el.closest<HTMLElement>("[data-glass-over-scene]")
+  if (!host || host.getAttribute("data-glass-over-scene") === "false") {
+    return null
+  }
+  return host
+}
+
 export function findSceneImage(
   el: HTMLElement,
   options?: { requireLoaded?: boolean }
 ): HTMLImageElement | null {
-  const host = el.closest("[data-glass-over-scene]")
+  const host = findSceneHost(el)
   if (!host) return null
 
   const requireLoaded = options?.requireLoaded ?? false

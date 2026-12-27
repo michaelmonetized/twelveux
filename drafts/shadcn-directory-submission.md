@@ -21,7 +21,7 @@ Validated against [`shadcn-ui/ui`'s `apps/v4/lib/registry-directory.ts`](https:/
     "name": "@twelveux",
     "homepage": "https://twelveux.vercel.app",
     "url": "https://twelveux.vercel.app/r/{name}.json",
-    "description": "WebGL liquid glass primitives (Card, Nav, Button, Dialog, Tabs, Badge, Input, Switch, Sheet), GlassText, shared GlassStage, Max typeface, Catppuccin phi theme, and OG chrome kit for Tailwind CSS v4.",
+    "description": "WebGL liquid glass primitives (Card, Nav, Button, Dialog, Tabs, Badge, Input, Switch, Sheet, Popover, Select, Tooltip), Form+Drawer starter block, GlassText, shared GlassStage, Max typeface, Catppuccin phi theme, and OG chrome kit for Tailwind CSS v4.",
     "author": "Michael C. Hurley",
     "logo": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='var(--foreground)' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='2.5' y='2.5' width='19' height='19' rx='6'/><circle cx='12' cy='12' r='4.5'/><path d='M7.5 6.5h2.5'/></svg>"
   }
@@ -44,7 +44,7 @@ Inserted alphabetically between `@twelfth` and `@typedora-ui` on `shadcn-ui/ui` 
 +    "name": "@twelveux",
 +    "homepage": "https://twelveux.vercel.app",
 +    "url": "https://twelveux.vercel.app/r/{name}.json",
-+    "description": "WebGL liquid glass primitives (Card, Nav, Button, Dialog, Tabs, Badge, Input, Switch, Sheet), GlassText, shared GlassStage, Max typeface, Catppuccin phi theme, and OG chrome kit for Tailwind CSS v4.",
++    "description": "WebGL liquid glass primitives (Card, Nav, Button, Dialog, Tabs, Badge, Input, Switch, Sheet, Popover, Select, Tooltip), Form+Drawer starter block, GlassText, shared GlassStage, Max typeface, Catppuccin phi theme, and OG chrome kit for Tailwind CSS v4.",
 +    "author": "Michael C. Hurley",
 +    "logo": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='var(--foreground)' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='2.5' y='2.5' width='19' height='19' rx='6'/><circle cx='12' cy='12' r='4.5'/><path d='M7.5 6.5h2.5'/></svg>"
 +  },
@@ -77,17 +77,21 @@ Adds the open-source [`@twelveux`](https://twelveux.vercel.app) registry to `app
 - **Registry Index:** https://twelveux.vercel.app/r/registry.json
 - **URL template:** `https://twelveux.vercel.app/r/{name}.json`
 
-### Included free items (13)
+### Included free items (17)
 - `glass` (`registry:ui`) — WebGL liquid glass shader (`Glass`, `GlassText`, shared `GlassStage`)
 - `glass-card` (`registry:ui`) — Composable liquid glass card primitive
 - `glass-nav` (`registry:ui`) — Floating/sticky refractive pill navigation bar
-- `glass-button` (`registry:ui`) — Refractive button with live SDF corner radius & `asChild`
+- `glass-button` (`registry:ui`) — Refractive button with live SDF corner radius, ref forwarding & `asChild`
 - `glass-dialog` (`registry:ui`) — Accessible Radix Dialog modal with automatic portal backdrop capture
 - `glass-tabs` (`registry:ui`) — Accessible Radix Tabs with shared WebGL pill bar & optional glass panels
 - `glass-badge` (`registry:ui`) — Interactive status pill & dismissible chip with zero-context `staged` mode
 - `glass-input` (`registry:ui`) — Refractive `GlassInput`, `GlassTextarea`, and Radix `GlassLabel` controls with WCAG AA scrims & `aria-invalid`
 - `glass-switch` (`registry:ui`) — Accessible liquid glass toggle (`role="switch"`, Space/Enter keyboard, 44px touch target, forced-colors)
 - `glass-sheet` (`registry:ui`) — Accessible Radix Dialog slide-over drawer (`right`/`left`/`top`/`bottom`) with safe-area padding & 0 WebGL contexts while closed
+- `glass-popover` (`registry:ui`) — Accessible anchored floating popover with viewport flip/clamping, Escape & outside-click/focus-out dismiss, and 0 WebGL contexts while closed
+- `glass-select` (`registry:ui`) — Accessible select combobox & portaled listbox with Arrow/Home/End/Enter/Space/Escape + typeahead keyboard nav, `>=44px` tap targets & `staged` mode
+- `glass-tooltip` (`registry:ui`) — Accessible WCAG 1.4.13 hoverable/dismissible tooltip (`role="tooltip"`, merged `aria-describedby`, hover + keyboard focus, `0.0px` CLS)
+- `glass-form-drawer` (`registry:block`) — Copy-paste Form+Drawer starter block composing `glass-sheet`, `glass-input`, `glass-select`, `glass-switch`, `glass-button`, and `glass-badge`
 - `theme` (`registry:theme`) — Phi type/spacing scale + Catppuccin Latte & Mocha Tailwind v4 tokens
 - `max` (`registry:style`) — Hosted CORS-enabled Max typeface (8 weights, roman & italic)
 - `og` (`registry:block`) — 2009–2012 twelve.ux chrome & live `GlassStage` control kit showcase
@@ -114,5 +118,5 @@ Adds the open-source [`@twelveux`](https://twelveux.vercel.app) registry to `app
 4. Commit on a branch (e.g. `add-twelveux-registry`), push to your fork, and open the PR against `shadcn-ui/ui` `main` using the title and description in Section 3.
 5. Once merged, users can install any item globally with zero config:
    ```bash
-   npx shadcn@latest add @twelveux/glass-input @twelveux/glass-switch @twelveux/glass-sheet
+   npx shadcn@latest add @twelveux/glass-popover @twelveux/glass-select @twelveux/glass-tooltip @twelveux/glass-form-drawer
    ```

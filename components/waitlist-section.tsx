@@ -94,7 +94,7 @@ export function WaitlistSection({
             <ul className="space-y-2 pt-1 font-sans text-[13px] leading-relaxed text-foreground/90">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="size-4 shrink-0 text-[#a6e3a1]" aria-hidden="true" />
-                <span>9 primitives: Card, Nav, Button, Dialog, Tabs, Badge, Input, Switch &amp; Sheet</span>
+                <span>12 primitives + Form+Drawer starter block (Popover, Select, Tooltip &amp; more)</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="size-4 shrink-0 text-[#a6e3a1]" aria-hidden="true" />

@@ -1,6 +1,6 @@
 # twelveux
 
-> Free hosted shadcn/ui registry featuring pen.dev WebGL liquid glass (`glass.glsl`), 9 drop-in refractive Glass primitives, the hosted Max typeface, the Catppuccin Latte & Mocha phi Tailwind CSS v4 theme, and the OG / Glass Kit control showcase.
+> Free hosted shadcn/ui registry featuring pen.dev WebGL liquid glass (`glass.glsl`), 12 drop-in refractive Glass primitives, the copy-paste `glass-form-drawer` starter block, the hosted Max typeface, the Catppuccin Latte & Mocha phi Tailwind CSS v4 theme, and the OG / Glass Kit control showcase.
 
 ## Quickstart
 
@@ -27,9 +27,9 @@
 }
 ```
 
-## Registry Items (13 Free Items)
+## Registry Items (17 Free Items)
 
-All 9 glass primitives and `og` automatically install `glass`. `theme` automatically installs `max`.
+All 12 glass primitives and `og` automatically install `glass`. `glass-form-drawer` automatically installs `glass-sheet`, `glass-input`, `glass-select`, `glass-switch`, `glass-button`, and `glass-badge`. `theme` automatically installs `max`.
 
 1. **glass-card** (`registry:ui`) — Composable liquid glass card with 4 tones (`dark`, `light`, `surface`, `clear`) and header/title/description/action/content/footer slots.
    - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-card.json`
@@ -37,7 +37,7 @@ All 9 glass primitives and `og` automatically install `glass`. `theme` automatic
 2. **glass-nav** (`registry:ui`) — Floating or sticky refractive pill navigation bar with semantic `<nav>`, `aria-current`, and `asChild` links.
    - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-nav.json`
    - Namespace: `npx shadcn@latest add @twelveux/glass-nav`
-3. **glass-button** (`registry:ui`) — Refractive button with 4 variants, 4 sizes, matching SDF corner radii, unclipped focus rings, and Radix Slot `asChild`.
+3. **glass-button** (`registry:ui`) — Refractive button with 4 variants, 4 sizes, matching SDF corner radii, unclipped focus rings, ref forwarding, and Radix Slot `asChild`.
    - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-button.json`
    - Namespace: `npx shadcn@latest add @twelveux/glass-button`
 4. **glass-dialog** (`registry:ui`) — Accessible Radix Dialog modal with automatic portal backdrop resolution, zero WebGL contexts while closed, and focus trapping.
@@ -58,16 +58,28 @@ All 9 glass primitives and `og` automatically install `glass`. `theme` automatic
 9. **glass-sheet** (`registry:ui`) — Accessible Radix Dialog slide-over drawer/sheet with `right`/`left`/`top`/`bottom` sides, zero WebGL contexts while closed, portal backdrop resolution, safe-area insets, and 44px close button.
    - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-sheet.json`
    - Namespace: `npx shadcn@latest add @twelveux/glass-sheet`
-10. **glass** (`registry:ui`) — Core pen.dev WebGL liquid glass shader (`glass.glsl`) exporting `Glass`, `GlassText`, and shared `GlassStage`.
+10. **glass-popover** (`registry:ui`) — Accessible anchored floating liquid glass popover with `aria-expanded`/`aria-controls`, viewport flip & clamping, Escape/outside-click/focus-out dismiss, keyboard focus management, and zero WebGL contexts while closed.
+    - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-popover.json`
+    - Namespace: `npx shadcn@latest add @twelveux/glass-popover`
+11. **glass-select** (`registry:ui`) — Accessible liquid glass select combobox and portaled listbox with full `ArrowUp`/`ArrowDown`/`Home`/`End`/`Enter`/`Space`/`Escape` and typeahead keyboard navigation, `htmlFor`/`id` label association, `aria-invalid`/disabled states, `>=44px` mobile tap targets, and `staged` mode.
+    - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-select.json`
+    - Namespace: `npx shadcn@latest add @twelveux/glass-select`
+12. **glass-tooltip** (`registry:ui`) — Accessible WCAG 1.4.13 liquid glass tooltip with `role="tooltip"`, merged `aria-describedby`, hover and keyboard `focus`/`blur` triggers, hoverable persistence, `Escape` dismiss, zero WebGL contexts while closed, and `0.0px` CLS.
+    - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-tooltip.json`
+    - Namespace: `npx shadcn@latest add @twelveux/glass-tooltip`
+13. **glass-form-drawer** (`registry:block`) — Copy-paste Form+Drawer starter block composing `glass-sheet`, `glass-input`, `glass-select`, `glass-switch`, `glass-button`, and `glass-badge` with client-side validation, polite live status announcements, and zero nested WebGL contexts.
+    - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-form-drawer.json`
+    - Namespace: `npx shadcn@latest add @twelveux/glass-form-drawer`
+14. **glass** (`registry:ui`) — Core pen.dev WebGL liquid glass shader (`glass.glsl`) exporting `Glass`, `GlassText`, and shared `GlassStage`.
     - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass.json`
     - Namespace: `npx shadcn@latest add @twelveux/glass`
-11. **theme** (`registry:theme`) — Phi type and spacing scale with Catppuccin Latte (light) and Mocha (dark) semantic tokens for Tailwind CSS v4.
+15. **theme** (`registry:theme`) — Phi type and spacing scale with Catppuccin Latte (light) and Mocha (dark) semantic tokens for Tailwind CSS v4.
     - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/theme.json`
     - Namespace: `npx shadcn@latest add @twelveux/theme`
-12. **max** (`registry:style`) — Hosted CORS-enabled Max typeface WOFF faces across 8 weights (`100`–`700` and `900`), roman and italic.
+16. **max** (`registry:style`) — Hosted CORS-enabled Max typeface WOFF faces across 8 weights (`100`–`700` and `900`), roman and italic.
     - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/max.json`
     - Namespace: `npx shadcn@latest add @twelveux/max`
-13. **og** (`registry:block`) — Interactive 2009–2012 twelve.ux chrome and live `GlassStage` lens control kit showcase.
+17. **og** (`registry:block`) — Interactive 2009–2012 twelve.ux chrome and live `GlassStage` lens control kit showcase.
     - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/og.json`
     - Namespace: `npx shadcn@latest add @twelveux/og`
 
@@ -75,4 +87,4 @@ All 9 glass primitives and `og` automatically install `glass`. `theme` automatic
 
 - Place Glass primitives inside a `data-glass-over-scene` container with an `<img data-glass-scene />` (fast photo crop) or a `data-glass-capture` container (DOM capture via `html-to-image`).
 - Avoid nesting `<Glass>` inside another `<Glass>` surface.
-- For dense control grids, wrap surfaces in `<GlassStage>` and pass `staged` on `GlassBadge`, `GlassInput`, `GlassTextarea`, or `GlassSwitch` (or use `data-glass-face`).
+- For dense control grids or controls inside `GlassSheet`, wrap surfaces in `<GlassStage>` and pass `staged` on `GlassBadge`, `GlassInput`, `GlassTextarea`, `GlassSelect`, or `GlassSwitch` (or use `data-glass-face`).

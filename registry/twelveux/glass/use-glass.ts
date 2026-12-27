@@ -2,7 +2,12 @@
 
 import * as React from "react"
 
-import { captureBackdrop, cropBackdropFromScene, findSceneImage } from "./capture"
+import {
+  captureBackdrop,
+  cropBackdropFromScene,
+  findSceneHost,
+  findSceneImage,
+} from "./capture"
 import type { GlassSettings } from "./defaults"
 import { readRadii } from "./radii"
 import { createGlassRenderer } from "./webgl"
@@ -182,7 +187,7 @@ export function useGlassRuntime(
       const rect = root.getBoundingClientRect()
       const key = `${Math.round(rect.left)},${Math.round(rect.top)},${Math.round(rect.width)},${Math.round(rect.height)}:${canvas.width}x${canvas.height}`
       if (!force && key === lastBackdropKey) {
-        return Boolean(root.closest("[data-glass-over-scene]"))
+        return Boolean(findSceneHost(root))
       }
       const shot = cropBackdropFromScene(root, canvas.width, canvas.height, scratchCanvas)
       if (!shot) return false
@@ -240,7 +245,7 @@ export function useGlassRuntime(
 
     async function recapture() {
       if (disposed || capturing || contextLost) return
-      if (root.closest("[data-glass-over-scene]")) {
+      if (findSceneHost(root)) {
         if (applySceneBackdrop(true)) {
           scheduleDraw()
         } else {
@@ -276,7 +281,7 @@ export function useGlassRuntime(
     function onScroll(event: Event) {
       if (disposed || contextLost) return
       if (event.target instanceof Node && root.contains(event.target)) return
-      if (root.closest("[data-glass-over-scene]")) {
+      if (findSceneHost(root)) {
         lastBackdropKey = ""
         scheduleDraw()
         return
@@ -289,7 +294,7 @@ export function useGlassRuntime(
 
     function onWindowResize() {
       if (disposed || contextLost) return
-      if (root.closest("[data-glass-over-scene]")) {
+      if (findSceneHost(root)) {
         lastBackdropKey = ""
         if (applySceneBackdrop(true)) scheduleDraw()
         else waitForSceneImage()
@@ -356,7 +361,7 @@ export function useGlassRuntime(
     const settled = window.setTimeout(() => {
       if (disposed || contextLost) return
       if (applySdf()) scheduleDraw()
-      if (root.closest("[data-glass-over-scene]")) {
+      if (findSceneHost(root)) {
         if (applySceneBackdrop()) scheduleDraw()
       } else {
         void recapture()
@@ -376,7 +381,7 @@ export function useGlassRuntime(
         ? new ResizeObserver(() => {
             if (disposed || contextLost) return
             if (!sizeCanvas()) return
-            if (root.closest("[data-glass-over-scene]")) {
+            if (findSceneHost(root)) {
               if (applySceneBackdrop(true)) scheduleDraw()
               else waitForSceneImage()
               return

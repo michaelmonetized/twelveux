@@ -48,6 +48,10 @@ export function RegistryShowcase() {
   const glassInputItem = REGISTRY_ITEMS.find((item) => item.name === "glass-input")!
   const glassSwitchItem = REGISTRY_ITEMS.find((item) => item.name === "glass-switch")!
   const glassSheetItem = REGISTRY_ITEMS.find((item) => item.name === "glass-sheet")!
+  const glassPopoverItem = REGISTRY_ITEMS.find((item) => item.name === "glass-popover")!
+  const glassSelectItem = REGISTRY_ITEMS.find((item) => item.name === "glass-select")!
+  const glassTooltipItem = REGISTRY_ITEMS.find((item) => item.name === "glass-tooltip")!
+  const glassFormDrawerItem = REGISTRY_ITEMS.find((item) => item.name === "glass-form-drawer")!
   const glassItem = REGISTRY_ITEMS.find((item) => item.name === "glass")!
   const maxItem = REGISTRY_ITEMS.find((item) => item.name === "max")!
   const themeItem = REGISTRY_ITEMS.find((item) => item.name === "theme")!
@@ -85,7 +89,7 @@ export function RegistryShowcase() {
         </div>
       </div>
 
-      {/* Band 1: Drop-in Free Glass Primitives (3x3 balanced grid, zero extra WebGL contexts) */}
+      {/* Band 1: Drop-in Free Glass Primitives (4x3 balanced grid, zero extra WebGL contexts) */}
       <div className="grid gap-4">
         <div className="flex flex-col gap-3 rounded-2xl border border-primary/20 bg-background/60 p-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -625,7 +629,210 @@ export function RegistryShowcase() {
               label="Copy Glass Sheet install command"
             />
           </article>
+
+          {/* 10. GlassPopover */}
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-sans text-[19px] font-semibold text-foreground">
+                      {glassPopoverItem.title}
+                    </h4>
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      {glassPopoverItem.type}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
+                    {glassPopoverItem.summary}
+                  </p>
+                </div>
+                <Link
+                  href="/docs#item-glass-popover"
+                  className="inline-flex shrink-0 items-center gap-1 font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  <span>Docs</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-[#1d1c3a] via-[#13293d] to-[#1a1333] p-4">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-4 -top-4 size-24 rounded-full bg-[#cba6f7]/45 blur-sm"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-6 left-4 size-24 rounded-full bg-[#2ad4c9]/45 blur-sm"
+                />
+                <div className="relative space-y-2">
+                  <span className="inline-flex rounded-lg border border-white/25 bg-white/15 px-2.5 py-1 font-sans text-[11px] font-semibold text-white">
+                    Surface options ▾
+                  </span>
+                  <div className="rounded-xl border border-white/25 bg-black/72 p-2.5 text-white shadow-lg backdrop-blur-md">
+                    <p className="font-sans text-[11px] font-semibold">Anchored Popover</p>
+                    <p className="font-mono text-[10px] text-white/80">
+                      auto-flip · Esc · outside-click · 0 WebGL closed
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <CopyCommand
+              command={glassPopoverItem.installCommand}
+              label="Copy Glass Popover install command"
+            />
+          </article>
+
+          {/* 11. GlassSelect */}
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-sans text-[19px] font-semibold text-foreground">
+                      {glassSelectItem.title}
+                    </h4>
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      {glassSelectItem.type}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
+                    {glassSelectItem.summary}
+                  </p>
+                </div>
+                <Link
+                  href="/docs#item-glass-select"
+                  className="inline-flex shrink-0 items-center gap-1 font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  <span>Docs</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-tr from-[#132238] via-[#261a42] to-[#113338] p-4">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -left-4 -top-4 size-24 rounded-full bg-[#89b4fa]/45 blur-sm"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-6 right-4 size-24 rounded-full bg-[#a6e3a1]/40 blur-sm"
+                />
+                <div className="relative space-y-1.5">
+                  <div className="flex items-center justify-between rounded-xl border border-white/30 bg-black/72 px-3 py-2 font-sans text-[12px] text-white shadow backdrop-blur-md">
+                    <span>Liquid Prism (IOR 1.75)</span>
+                    <span aria-hidden="true" className="text-[10px] opacity-80">▾</span>
+                  </div>
+                  <p className="font-mono text-[10px] text-white/80">
+                    role=&quot;combobox&quot; · Arrow/Home/End/Typeahead · 44px
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <CopyCommand
+              command={glassSelectItem.installCommand}
+              label="Copy Glass Select install command"
+            />
+          </article>
+
+          {/* 12. GlassTooltip */}
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-background/80 p-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-sans text-[19px] font-semibold text-foreground">
+                      {glassTooltipItem.title}
+                    </h4>
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      {glassTooltipItem.type}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-sans text-[13px] leading-relaxed text-muted-foreground">
+                    {glassTooltipItem.summary}
+                  </p>
+                </div>
+                <Link
+                  href="/docs#item-glass-tooltip"
+                  className="inline-flex shrink-0 items-center gap-1 font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  <span>Docs</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-[#141e30] via-[#2b1742] to-[#0f2e34] p-4">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-4 top-0 size-24 rounded-full bg-[#94e2d5]/45 blur-sm"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-6 left-4 size-24 rounded-full bg-[#ff3d8b]/45 blur-sm"
+                />
+                <div className="relative flex flex-col items-start gap-2">
+                  <div className="rounded-xl border border-white/25 bg-black/82 px-3 py-1.5 font-sans text-[11px] font-medium text-white shadow backdrop-blur-md">
+                    role=&quot;tooltip&quot; · hoverable · Esc dismiss
+                  </div>
+                  <span className="rounded-lg border border-white/25 bg-white/10 px-2.5 py-1 font-mono text-[10px] text-white/90">
+                    aria-describedby · 0.0px CLS
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <CopyCommand
+              command={glassTooltipItem.installCommand}
+              label="Copy Glass Tooltip install command"
+            />
+          </article>
         </div>
+      </div>
+
+      {/* Starter Block Spotlight: GlassFormDrawer */}
+      <div className="grid gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            Starter Block (Copy-Paste &amp; shadcn add)
+          </h3>
+          <Link
+            href="/docs#live-demo"
+            className="inline-flex items-center gap-1 font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
+          >
+            <span>Try interactive Form+Drawer demo</span>
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+        <article className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/25 bg-background/85 p-5 lg:flex-row lg:items-center">
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <h4 className="font-sans text-[20px] font-semibold text-foreground">
+                {glassFormDrawerItem.title}
+              </h4>
+              <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                {glassFormDrawerItem.type}
+              </span>
+              <span className="rounded-full border border-[#a6e3a1]/30 bg-[#a6e3a1]/15 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#a6e3a1]">
+                Composes 6 primitives
+              </span>
+            </div>
+            <p className="max-w-2xl font-sans text-[13px] leading-relaxed text-muted-foreground">
+              {glassFormDrawerItem.summary}
+            </p>
+            <p className="font-mono text-[11px] text-white/75">
+              GlassSheet · GlassInput · GlassSelect · GlassSwitch · GlassButton · GlassBadge (staged inner fields · 0 nested WebGL)
+            </p>
+          </div>
+          <div className="flex w-full flex-col gap-2 lg:w-auto lg:min-w-[420px]">
+            <CopyCommand
+              command={glassFormDrawerItem.installCommand}
+              label="Copy Glass Form Drawer install command"
+            />
+          </div>
+        </article>
       </div>
 
       {/* Band 2: Core Engine, Type, Theme & Kit (2x2 balanced grid) */}
