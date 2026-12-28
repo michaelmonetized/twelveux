@@ -409,6 +409,55 @@
       ]
     },
     {
+      "name": "glass-command-palette",
+      "type": "registry:block",
+      "title": "Glass Command Palette",
+      "description": "Keyboard-driven liquid glass command palette starter block composing GlassDialog, GlassInput, GlassBadge, and GlassButton with ARIA combobox/listbox navigation, grouped case-insensitive search filtering, optional opt-in Cmd/Ctrl+K hotkey guard, and zero nested WebGL contexts.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://twelveux.vercel.app/r/glass-dialog.json",
+        "https://twelveux.vercel.app/r/glass-input.json",
+        "https://twelveux.vercel.app/r/glass-badge.json",
+        "https://twelveux.vercel.app/r/glass-button.json"
+      ],
+      "docs": "Import { GlassCommandPalette } from \"@/components/ui/blocks/glass-command-palette\". Composes GlassDialog, GlassInput (staged), GlassBadge (staged), and GlassButton with zero nested WebGL contexts. Pass enableHotkey to opt in to Cmd/Ctrl+K (automatically ignores typing inside inputs, textareas, selects, and contenteditable elements).",
+      "files": [
+        {
+          "path": "registry/twelveux/blocks/glass-command-palette.tsx",
+          "type": "registry:component",
+          "target": "components/ui/blocks/glass-command-palette.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-settings-shell",
+      "type": "registry:block",
+      "title": "Glass Settings Shell",
+      "description": "Multi-section liquid glass application settings starter block composing GlassCard, GlassTabs, GlassInput, GlassSelect, GlassSwitch, GlassButton, and GlassBadge across Profile, Appearance, Notifications, and Security sections with pure client state, >=44px mobile tap targets, and zero nested WebGL contexts.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://twelveux.vercel.app/r/glass-card.json",
+        "https://twelveux.vercel.app/r/glass-tabs.json",
+        "https://twelveux.vercel.app/r/glass-input.json",
+        "https://twelveux.vercel.app/r/glass-select.json",
+        "https://twelveux.vercel.app/r/glass-switch.json",
+        "https://twelveux.vercel.app/r/glass-button.json",
+        "https://twelveux.vercel.app/r/glass-badge.json"
+      ],
+      "docs": "Import { GlassSettingsShell } from \"@/components/ui/blocks/glass-settings-shell\". Composes GlassTabs, persistent GlassCard, staged inner GlassInput/GlassTextarea/GlassSelect/GlassSwitch/GlassBadge controls, and a sibling GlassButton footer bar with pure client-side state and zero nested WebGL contexts.",
+      "files": [
+        {
+          "path": "registry/twelveux/blocks/glass-settings-shell.tsx",
+          "type": "registry:component",
+          "target": "components/ui/blocks/glass-settings-shell.tsx"
+        }
+      ]
+    },
+    {
       "name": "og",
       "type": "registry:block",
       "title": "OG",

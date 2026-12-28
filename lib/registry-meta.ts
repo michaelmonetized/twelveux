@@ -20,10 +20,15 @@ export type GlassPrimitiveName =
   | "glass-select"
   | "glass-tooltip"
 
+export type StarterBlockName =
+  | "glass-form-drawer"
+  | "glass-command-palette"
+  | "glass-settings-shell"
+
 export type RegistryItemName =
   | "glass"
   | GlassPrimitiveName
-  | "glass-form-drawer"
+  | StarterBlockName
   | "theme"
   | "max"
   | "og"
@@ -679,6 +684,70 @@ export function WorkspaceSettingsAction() {
 }`,
   },
   {
+    name: "glass-command-palette",
+    title: "Glass Command Palette",
+    category: "block",
+    type: "registry:block",
+    summary:
+      "Keyboard-driven liquid glass command palette starter block composing GlassDialog, GlassInput, GlassBadge, and GlassButton with ARIA combobox/listbox navigation, grouped search filtering, optional opt-in Cmd/Ctrl+K hotkey guard, and zero nested WebGL contexts.",
+    registryUrl: `${SITE_URL}/r/glass-command-palette.json`,
+    installCommand: `npx shadcn@latest add ${SITE_URL}/r/glass-command-palette.json`,
+    namespaceCommand: "npx shadcn@latest add @twelveux/glass-command-palette",
+    installedTargets: ["components/ui/blocks/glass-command-palette.tsx"],
+    autoInstalls: [
+      "glass-dialog",
+      "glass-input",
+      "glass-badge",
+      "glass-button",
+    ],
+    usageSnippet: `import { GlassCommandPalette } from "@/components/ui/blocks/glass-command-palette"
+
+export function WorkspaceCommandTrigger() {
+  return (
+    <GlassCommandPalette
+      tone="dark"
+      enableHotkey
+      onSelect={(command) => {
+        console.log("Executed command", command.id)
+      }}
+    />
+  )
+}`,
+  },
+  {
+    name: "glass-settings-shell",
+    title: "Glass Settings Shell",
+    category: "block",
+    type: "registry:block",
+    summary:
+      "Multi-section liquid glass application settings starter block composing GlassCard, GlassTabs, GlassInput, GlassSelect, GlassSwitch, GlassButton, and GlassBadge across Profile, Appearance, Notifications, and Security sections with pure client state, >=44px tap targets, and zero nested WebGL contexts.",
+    registryUrl: `${SITE_URL}/r/glass-settings-shell.json`,
+    installCommand: `npx shadcn@latest add ${SITE_URL}/r/glass-settings-shell.json`,
+    namespaceCommand: "npx shadcn@latest add @twelveux/glass-settings-shell",
+    installedTargets: ["components/ui/blocks/glass-settings-shell.tsx"],
+    autoInstalls: [
+      "glass-card",
+      "glass-tabs",
+      "glass-input",
+      "glass-select",
+      "glass-switch",
+      "glass-button",
+      "glass-badge",
+    ],
+    usageSnippet: `import { GlassSettingsShell } from "@/components/ui/blocks/glass-settings-shell"
+
+export function WorkspaceSettingsView() {
+  return (
+    <GlassSettingsShell
+      tone="surface"
+      onSave={(values) => {
+        console.log("Saved local preferences", values)
+      }}
+    />
+  )
+}`,
+  },
+  {
     name: "glass",
     title: "Glass",
     category: "core",
@@ -773,6 +842,11 @@ export function Showcase() {
 export const GLASS_PRIMITIVE_ITEMS = REGISTRY_ITEMS.filter(
   (item): item is RegistryItemMeta & { name: GlassPrimitiveName } =>
     item.category === "primitive"
+)
+
+export const STARTER_BLOCK_ITEMS = REGISTRY_ITEMS.filter(
+  (item): item is RegistryItemMeta & { name: StarterBlockName } =>
+    item.category === "block"
 )
 
 export const ALL_PRIMITIVES_INSTALL_CMD = `npx shadcn@latest add ${GLASS_PRIMITIVE_ITEMS.map((item) => item.registryUrl).join(" ")}`

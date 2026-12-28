@@ -1,6 +1,6 @@
 # twelveux
 
-A hosted [shadcn/ui](https://ui.shadcn.com) registry with WebGL liquid **Glass**, 12 drop-in free glass primitives (**GlassCard**, **GlassNav**, **GlassButton**, **GlassDialog**, **GlassTabs**, **GlassBadge**, **GlassInput**, **GlassSwitch**, **GlassSheet**, **GlassPopover**, **GlassSelect**, **GlassTooltip**), the **GlassFormDrawer** starter block, the **Max** typeface, the **twelveux** Catppuccin phi theme, and the **OG / Glass Kit** control showcase.
+A hosted [shadcn/ui](https://ui.shadcn.com) registry with WebGL liquid **Glass**, 12 drop-in free glass primitives (**GlassCard**, **GlassNav**, **GlassButton**, **GlassDialog**, **GlassTabs**, **GlassBadge**, **GlassInput**, **GlassSwitch**, **GlassSheet**, **GlassPopover**, **GlassSelect**, **GlassTooltip**), 3 composed starter blocks (**GlassFormDrawer**, **GlassCommandPalette**, **GlassSettingsShell**), the **Max** typeface, the **twelveux** Catppuccin phi theme, and the **OG / Glass Kit** control showcase.
 
 - **Playground:** https://twelveux.vercel.app
 - **Docs & API:** https://twelveux.vercel.app/docs
@@ -31,7 +31,9 @@ npx shadcn@latest add \
   https://twelveux.vercel.app/r/glass-select.json \
   https://twelveux.vercel.app/r/glass-tooltip.json
 
-# Or install the composed Form+Drawer starter block (auto-installs 6 primitives + glass)
+# Or install the composed starter blocks (auto-install their Glass primitives + glass)
+npx shadcn@latest add https://twelveux.vercel.app/r/glass-command-palette.json
+npx shadcn@latest add https://twelveux.vercel.app/r/glass-settings-shell.json
 npx shadcn@latest add https://twelveux.vercel.app/r/glass-form-drawer.json
 
 # Or install individual items
@@ -48,13 +50,15 @@ npx shadcn@latest add https://twelveux.vercel.app/r/glass-popover.json
 npx shadcn@latest add https://twelveux.vercel.app/r/glass-select.json
 npx shadcn@latest add https://twelveux.vercel.app/r/glass-tooltip.json
 npx shadcn@latest add https://twelveux.vercel.app/r/glass-form-drawer.json
+npx shadcn@latest add https://twelveux.vercel.app/r/glass-command-palette.json
+npx shadcn@latest add https://twelveux.vercel.app/r/glass-settings-shell.json
 npx shadcn@latest add https://twelveux.vercel.app/r/glass.json
 npx shadcn@latest add https://twelveux.vercel.app/r/theme.json
 npx shadcn@latest add https://twelveux.vercel.app/r/max.json
 npx shadcn@latest add https://twelveux.vercel.app/r/og.json
 ```
 
-> All 12 glass primitives and `og` automatically install `glass`, `glass-form-drawer` automatically installs `glass-sheet`, `glass-input`, `glass-select`, `glass-switch`, `glass-button`, and `glass-badge`, and `theme` automatically installs `max`. Existing `glass` users upgrading to `glass-dialog`, `glass-sheet`, `glass-popover`, `glass-select`, or `glass-tooltip` should pass `--overwrite` so `components/ui/glass/capture.ts` and `use-glass.ts` receive portal opt-out support.
+> All 12 glass primitives and `og` automatically install `glass`, `glass-form-drawer` automatically installs `glass-sheet`, `glass-input`, `glass-select`, `glass-switch`, `glass-button`, and `glass-badge`, `glass-command-palette` automatically installs `glass-dialog`, `glass-input`, `glass-badge`, and `glass-button`, `glass-settings-shell` automatically installs `glass-card`, `glass-tabs`, `glass-input`, `glass-select`, `glass-switch`, `glass-button`, and `glass-badge`, and `theme` automatically installs `max`. Existing `glass` users upgrading to `glass-dialog`, `glass-sheet`, `glass-popover`, `glass-select`, or `glass-tooltip` should pass `--overwrite` so `components/ui/glass/capture.ts` and `use-glass.ts` receive portal opt-out support.
 
 ### Optional `@twelveux` namespace
 
@@ -84,14 +88,14 @@ npx shadcn@latest add \
   @twelveux/glass-popover \
   @twelveux/glass-select \
   @twelveux/glass-tooltip
-npx shadcn@latest add @twelveux/glass-form-drawer
+npx shadcn@latest add @twelveux/glass-form-drawer @twelveux/glass-command-palette @twelveux/glass-settings-shell
 npx shadcn@latest add @twelveux/glass
 npx shadcn@latest add @twelveux/theme
 npx shadcn@latest add @twelveux/max
 npx shadcn@latest add @twelveux/og
 ```
 
-## Registry Items (17 Free Items)
+## Registry Items (19 Free Items)
 
 | Item | Type | Installed files | Notes |
 | --- | --- | --- | --- |
@@ -108,6 +112,8 @@ npx shadcn@latest add @twelveux/og
 | `glass-select` | `registry:ui` | `components/ui/glass-select.tsx` | Accessible select combobox & portaled listbox with `ArrowUp`/`ArrowDown`/`Home`/`End`/`Enter`/`Space`/`Escape` + typeahead nav, `htmlFor`/`id` label association, `aria-invalid`/disabled states, `>=44px` mobile tap targets, and `staged` mode. Auto-installs `glass` + `lucide-react`. |
 | `glass-tooltip` | `registry:ui` | `components/ui/glass-tooltip.tsx` | Accessible WCAG 1.4.13 hoverable, dismissible tooltip with `role="tooltip"`, merged `aria-describedby`, hover + keyboard `focus`/`blur`, Escape dismiss, 0 WebGL contexts while closed, and `0.0px` CLS. Auto-installs `glass` + `@radix-ui/react-slot`. |
 | `glass-form-drawer` | `registry:block` | `components/ui/blocks/glass-form-drawer.tsx` | Copy-paste Form+Drawer starter block composing `glass-sheet`, `glass-input`, `glass-select`, `glass-switch`, `glass-button`, and `glass-badge` with staged inner fields (0 nested WebGL contexts). |
+| `glass-command-palette` | `registry:block` | `components/ui/blocks/glass-command-palette.tsx` | Keyboard-driven command palette starter block composing `glass-dialog`, `glass-input`, `glass-badge`, and `glass-button` with ARIA `combobox`/`listbox` nav, grouped filtering, opt-in `Cmd/Ctrl+K` guard, and 0 nested WebGL contexts. |
+| `glass-settings-shell` | `registry:block` | `components/ui/blocks/glass-settings-shell.tsx` | Multi-section settings shell starter block composing `glass-card`, `glass-tabs`, `glass-input`, `glass-select`, `glass-switch`, `glass-button`, and `glass-badge` (Profile, Appearance, Notifications, Security) with pure client state and 0 nested WebGL contexts. |
 | `glass` | `registry:ui` | `components/ui/glass/*` | Official pen.dev `glass.glsl`, `Glass`, `GlassText`, and shared `GlassStage`. Installs `html-to-image`. |
 | `theme` | `registry:theme` | `styles/twelveux-theme.css` (+ `styles/max.css`) | Phi type & spacing scale + Catppuccin Latte (light) & Mocha (dark) tokens for Tailwind CSS v4. |
 | `max` | `registry:style` | `styles/max.css` | Max typeface via CORS-enabled hosted WOFF faces across 8 weights (`100`–`700` and `900`), roman & italic. |
@@ -207,7 +213,7 @@ export function Hero() {
 
         <div className="flex flex-wrap items-center gap-3">
           <GlassBadge variant="success" dot pulse>
-            17 Free Registry Items
+            19 Free Registry Items
           </GlassBadge>
           <GlassSheet>
             <GlassSheetTrigger asChild>

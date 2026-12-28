@@ -45,6 +45,9 @@ import {
   GlassDialogTrigger,
 } from "@/registry/twelveux/glass-dialog";
 import {
+  GlassCommandPalette,
+} from "@/registry/twelveux/blocks/glass-command-palette";
+import {
   GlassFormDrawer,
 } from "@/registry/twelveux/blocks/glass-form-drawer";
 import {
@@ -193,7 +196,7 @@ export function Playground({ waitlistEnabled }: { waitlistEnabled: boolean }) {
                     Glass &amp; the twelveux registry
                   </h1>
                   <p className="mt-1 max-w-2xl font-sans text-[14px] leading-relaxed text-white/75">
-                    Real pen.dev WebGL liquid glass, 12 drop-in Glass primitives, a Form+Drawer starter block, Max typeface, and Catppuccin phi theme — installable with{" "}
+                    Real pen.dev WebGL liquid glass, 12 drop-in Glass primitives, 3 composed starter blocks (Command Palette, Settings Shell &amp; Form Drawer), Max typeface, and Catppuccin phi theme — installable with{" "}
                     <code className="font-mono text-[12px] text-white/95">shadcn add</code>.
                   </p>
                 </div>
@@ -237,7 +240,7 @@ export function Playground({ waitlistEnabled }: { waitlistEnabled: boolean }) {
 
       <footer className="relative z-10 bg-background">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-white/10 px-4 py-6 font-sans text-[12px] leading-relaxed text-muted-foreground md:px-6">
-          <p>twelveux — hosted shadcn/ui registry (12 Glass primitives, Form+Drawer block, Glass, Max, Theme, OG)</p>
+          <p>twelveux — hosted shadcn/ui registry (12 Glass primitives, Command Palette, Settings Shell, Form Drawer, Glass, Max, Theme, OG)</p>
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/docs" className="hover:text-foreground">
               Docs
@@ -338,7 +341,7 @@ function Scene({ settings }: { settings: GlassSettings }) {
             It sits on everything.
           </GlassCardTitle>
           <GlassCardDescription className="max-w-[32ch] text-[13px] md:text-[15px]">
-            Official glass.glsl wrapper with 12 composable primitives (including Popover, Select &amp; Tooltip) plus a Form+Drawer starter block. Move your pointer to shift specular light.
+            Official glass.glsl wrapper with 12 composable primitives plus 3 starter blocks (Command Palette, Settings Shell &amp; Form Drawer). Move your pointer to shift specular light.
           </GlassCardDescription>
         </GlassCardHeader>
         <GlassCardFooter>
@@ -457,7 +460,12 @@ function Controls({
 }
 
 type DemoTab = "overview" | "overlays" | "forms" | "tokens";
-type InstallTarget = "all" | GlassPrimitiveName | "glass-form-drawer";
+type InstallTarget =
+  | "all"
+  | GlassPrimitiveName
+  | "glass-form-drawer"
+  | "glass-command-palette"
+  | "glass-settings-shell";
 
 const PRIMITIVE_TAB_COPY: Record<
   DemoTab,
@@ -465,19 +473,19 @@ const PRIMITIVE_TAB_COPY: Record<
 > = {
   overview: {
     label: "Overview",
-    eyebrow: "12 FREE GLASS PRIMITIVES + BLOCK",
+    eyebrow: "12 FREE GLASS PRIMITIVES + 3 BLOCKS",
     title: "Drop-in liquid glass primitives.",
-    body: "Card, Nav, Button, Dialog, Tabs, Badge, Input, Switch, Sheet, Popover, Select, and Tooltip — plus the GlassFormDrawer starter block with zero new npm dependencies.",
-    pill: "17 free items",
+    body: "Card, Nav, Button, Dialog, Tabs, Badge, Input, Switch, Sheet, Popover, Select, and Tooltip — plus Command Palette, Settings Shell, and Form Drawer starter blocks with zero new npm dependencies.",
+    pill: "19 free items",
     docsHash: "/docs#items",
   },
   overlays: {
-    label: "Wave 4 Overlays",
-    eyebrow: "WAVE 4 PRIMITIVES & STARTER BLOCK",
-    title: "Popover, Select, Tooltip & Form Drawer.",
-    body: "Anchored refractive overlays with 0 WebGL contexts while closed, full keyboard listbox nav, WCAG 1.4.13 hover/focus tooltips, and a composed Form+Drawer starter block.",
-    pill: "Wave 4",
-    docsHash: "/docs#live-demo",
+    label: "Overlays & Blocks",
+    eyebrow: "WAVE 4–5 OVERLAYS & STARTER BLOCKS",
+    title: "Popover, Select, Command Palette & Drawer.",
+    body: "Anchored refractive overlays with 0 WebGL contexts while closed, ARIA combobox command palette, multi-section settings shell, and composed Form+Drawer starter block.",
+    pill: "Wave 5",
+    docsHash: "/docs#wave5-demo",
   },
   forms: {
     label: "Input & Switch",
@@ -504,6 +512,8 @@ const FORM_PANEL_TONE_CLASSES: Record<GlassTabsTone, string> = {
 };
 
 const FORM_DRAWER_ITEM = REGISTRY_ITEMS.find((item) => item.name === "glass-form-drawer")!;
+const COMMAND_PALETTE_ITEM = REGISTRY_ITEMS.find((item) => item.name === "glass-command-palette")!;
+const SETTINGS_SHELL_ITEM = REGISTRY_ITEMS.find((item) => item.name === "glass-settings-shell")!;
 
 const INSTALL_TARGETS: Array<{ id: InstallTarget; label: string; command: string }> = [
   {
@@ -516,6 +526,16 @@ const INSTALL_TARGETS: Array<{ id: InstallTarget; label: string; command: string
     label: item.title.replace("Glass ", ""),
     command: item.installCommand,
   })),
+  {
+    id: "glass-command-palette",
+    label: "Command Palette",
+    command: COMMAND_PALETTE_ITEM.installCommand,
+  },
+  {
+    id: "glass-settings-shell",
+    label: "Settings Shell",
+    command: SETTINGS_SHELL_ITEM.installCommand,
+  },
   {
     id: "glass-form-drawer",
     label: "Form Drawer",
@@ -595,7 +615,7 @@ function PrimitivesShowcase() {
   <GlassTabs defaultValue="${activeTab}" tone="${tabsTone}">
     <GlassTabsList aria-label="Showcase views">
       <GlassTabsTrigger value="overview">Overview</GlassTabsTrigger>
-      <GlassTabsTrigger value="overlays">Wave 4 Overlays</GlassTabsTrigger>
+      <GlassTabsTrigger value="overlays">Overlays &amp; Blocks</GlassTabsTrigger>
       <GlassTabsTrigger value="forms">Input & Switch</GlassTabsTrigger>
       <GlassTabsTrigger value="tokens">Tokens</GlassTabsTrigger>
     </GlassTabsList>
@@ -838,6 +858,18 @@ ${tabPanelJsx}
                         </button>
                       }
                     />
+
+                    <GlassCommandPalette
+                      tone={tabsTone}
+                      trigger={
+                        <button
+                          type="button"
+                          className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-current/25 bg-current/10 px-3.5 py-1.5 font-sans text-[12px] font-semibold text-current transition-colors hover:bg-current/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+                        >
+                          Command Palette
+                        </button>
+                      }
+                    />
                   </div>
                 </div>
               </GlassTabsContent>
@@ -989,7 +1021,7 @@ ${tabPanelJsx}
                   </Link>
                 </div>
                 <p className="max-w-xs rounded-xl bg-black/60 px-3 py-1.5 font-sans text-[12px] leading-relaxed text-white/90 backdrop-blur-sm lg:text-right">
-                  Try Wave 4 Overlays (Popover, Select, Tooltip &amp; Form Drawer), open GlassDialog/GlassSheet, or dismiss &amp; restore GlassBadge.
+                  Try Overlays &amp; Blocks (Command Palette, Form Drawer, Popover, Select &amp; Tooltip), open GlassDialog/GlassSheet, or visit Docs for GlassSettingsShell + Mocha/Latte preview.
                 </p>
               </div>
             </div>

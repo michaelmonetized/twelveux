@@ -61,7 +61,7 @@ export function CopyCommand({
   return (
     <div
       className={cn(
-        "flex min-w-0 items-center gap-2 rounded-xl border border-white/15 bg-black/35 text-white/90",
+        "flex min-w-0 items-center gap-2 rounded-xl border border-white/15 bg-black/35 text-white/90 [[data-docs-preview-theme=light]_&]:border-input [[data-docs-preview-theme=light]_&]:bg-[#181825] [[data-docs-preview-theme=light]_&]:text-[#cdd6f4]",
         compact ? "rounded-full px-3 py-1.5" : "px-3.5 py-2",
         className
       )}
@@ -79,7 +79,7 @@ export function CopyCommand({
         onClick={() => void copy()}
         aria-label={label ?? `Copy command: ${command}`}
         className={cn(
-          "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-sans text-[11px] font-medium text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+          "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-sans text-[11px] font-medium text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [[data-docs-preview-theme=light]_&]:border-[#6c7086] [[data-docs-preview-theme=light]_&]:bg-[#313244] [[data-docs-preview-theme=light]_&]:text-[#cdd6f4] [[data-docs-preview-theme=light]_&]:hover:bg-[#45475a] [[data-docs-preview-theme=light]_&]:focus-visible:outline-[#89b4fa]",
           compact && !touchTarget && "min-h-6 rounded-full px-2.5 py-0.5",
           touchTarget && "min-h-11 min-w-11 justify-center px-3.5 text-[12px]"
         )}
@@ -127,7 +127,7 @@ export function CopySnippetButton({
         aria-label={label}
         onClick={() => void copy()}
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1 font-sans text-[12px] font-medium text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+          "inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1 font-sans text-[12px] font-medium text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [[data-docs-preview-theme=light]_&]:border-input [[data-docs-preview-theme=light]_&]:bg-secondary [[data-docs-preview-theme=light]_&]:text-secondary-foreground [[data-docs-preview-theme=light]_&]:hover:bg-muted",
           className
         )}
       >

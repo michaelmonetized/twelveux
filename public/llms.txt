@@ -1,6 +1,6 @@
 # twelveux
 
-> Free hosted shadcn/ui registry featuring pen.dev WebGL liquid glass (`glass.glsl`), 12 drop-in refractive Glass primitives, the copy-paste `glass-form-drawer` starter block, the hosted Max typeface, the Catppuccin Latte & Mocha phi Tailwind CSS v4 theme, and the OG / Glass Kit control showcase.
+> Free hosted shadcn/ui registry featuring pen.dev WebGL liquid glass (`glass.glsl`), 12 drop-in refractive Glass primitives, 3 copy-paste starter blocks (`glass-form-drawer`, `glass-command-palette`, `glass-settings-shell`), the hosted Max typeface, the Catppuccin Latte & Mocha phi Tailwind CSS v4 theme, and the OG / Glass Kit control showcase.
 
 ## Quickstart
 
@@ -27,9 +27,9 @@
 }
 ```
 
-## Registry Items (17 Free Items)
+## Registry Items (19 Free Items)
 
-All 12 glass primitives and `og` automatically install `glass`. `glass-form-drawer` automatically installs `glass-sheet`, `glass-input`, `glass-select`, `glass-switch`, `glass-button`, and `glass-badge`. `theme` automatically installs `max`.
+All 12 glass primitives and `og` automatically install `glass`. `glass-form-drawer` automatically installs `glass-sheet`, `glass-input`, `glass-select`, `glass-switch`, `glass-button`, and `glass-badge`. `glass-command-palette` automatically installs `glass-dialog`, `glass-input`, `glass-badge`, and `glass-button`. `glass-settings-shell` automatically installs `glass-card`, `glass-tabs`, `glass-input`, `glass-select`, `glass-switch`, `glass-button`, and `glass-badge`. `theme` automatically installs `max`.
 
 1. **glass-card** (`registry:ui`) — Composable liquid glass card with 4 tones (`dark`, `light`, `surface`, `clear`) and header/title/description/action/content/footer slots.
    - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-card.json`
@@ -70,16 +70,22 @@ All 12 glass primitives and `og` automatically install `glass`. `glass-form-draw
 13. **glass-form-drawer** (`registry:block`) — Copy-paste Form+Drawer starter block composing `glass-sheet`, `glass-input`, `glass-select`, `glass-switch`, `glass-button`, and `glass-badge` with client-side validation, polite live status announcements, and zero nested WebGL contexts.
     - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-form-drawer.json`
     - Namespace: `npx shadcn@latest add @twelveux/glass-form-drawer`
-14. **glass** (`registry:ui`) — Core pen.dev WebGL liquid glass shader (`glass.glsl`) exporting `Glass`, `GlassText`, and shared `GlassStage`.
+14. **glass-command-palette** (`registry:block`) — Keyboard-driven liquid glass command palette starter block composing `glass-dialog`, `glass-input`, `glass-badge`, and `glass-button` with ARIA `combobox`/`listbox` navigation, grouped case-insensitive search filtering, optional opt-in `Cmd/Ctrl+K` hotkey guard, and zero nested WebGL contexts.
+    - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-command-palette.json`
+    - Namespace: `npx shadcn@latest add @twelveux/glass-command-palette`
+15. **glass-settings-shell** (`registry:block`) — Multi-section liquid glass application settings starter block composing `glass-card`, `glass-tabs`, `glass-input`, `glass-select`, `glass-switch`, `glass-button`, and `glass-badge` across Profile, Appearance, Notifications, and Security sections with pure client state, `>=44px` tap targets, `0.0px` CLS tab switching, and zero nested WebGL contexts.
+    - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass-settings-shell.json`
+    - Namespace: `npx shadcn@latest add @twelveux/glass-settings-shell`
+16. **glass** (`registry:ui`) — Core pen.dev WebGL liquid glass shader (`glass.glsl`) exporting `Glass`, `GlassText`, and shared `GlassStage`.
     - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/glass.json`
     - Namespace: `npx shadcn@latest add @twelveux/glass`
-15. **theme** (`registry:theme`) — Phi type and spacing scale with Catppuccin Latte (light) and Mocha (dark) semantic tokens for Tailwind CSS v4.
+17. **theme** (`registry:theme`) — Phi type and spacing scale with Catppuccin Latte (light) and Mocha (dark) semantic tokens for Tailwind CSS v4.
     - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/theme.json`
     - Namespace: `npx shadcn@latest add @twelveux/theme`
-16. **max** (`registry:style`) — Hosted CORS-enabled Max typeface WOFF faces across 8 weights (`100`–`700` and `900`), roman and italic.
+18. **max** (`registry:style`) — Hosted CORS-enabled Max typeface WOFF faces across 8 weights (`100`–`700` and `900`), roman and italic.
     - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/max.json`
     - Namespace: `npx shadcn@latest add @twelveux/max`
-17. **og** (`registry:block`) — Interactive 2009–2012 twelve.ux chrome and live `GlassStage` lens control kit showcase.
+19. **og** (`registry:block`) — Interactive 2009–2012 twelve.ux chrome and live `GlassStage` lens control kit showcase.
     - Direct: `npx shadcn@latest add https://twelveux.vercel.app/r/og.json`
     - Namespace: `npx shadcn@latest add @twelveux/og`
 

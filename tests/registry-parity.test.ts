@@ -85,15 +85,25 @@ describe("registry build parity and integrity", () => {
   const rootRegistry = readJson<RegistryIndex>("registry.json")
   const publicRegistry = readJson<RegistryIndex>("public/r/registry.json")
 
-  it("uses canonical live site URL, has 17 items, and matches public/r/registry.json", () => {
+  it("uses canonical live site URL, has 19 items, and matches public/r/registry.json", () => {
     expect(rootRegistry.homepage).toBe(SITE_URL)
-    expect(rootRegistry.items).toHaveLength(17)
-    expect(REGISTRY_ITEMS).toHaveLength(17)
+    expect(rootRegistry.items).toHaveLength(19)
+    expect(REGISTRY_ITEMS).toHaveLength(19)
     expect(GLASS_PRIMITIVE_ITEMS).toHaveLength(12)
     expect(publicRegistry).toEqual(rootRegistry)
     expect(rootRegistry.items.map((item) => item.name).sort()).toEqual(
       REGISTRY_ITEMS.map((item) => item.name).sort()
     )
+
+    // Verify exact public/r/*.json filename set parity (catches stale/orphan outputs)
+    const publicRFiles = readdirSync(join(ROOT, "public/r"))
+      .filter((entry) => entry.endsWith(".json"))
+      .sort()
+    const expectedRFiles = [
+      "registry.json",
+      ...rootRegistry.items.map((item) => `${item.name}.json`),
+    ].sort()
+    expect(publicRFiles).toEqual(expectedRFiles)
 
     const formDrawer = rootRegistry.items.find((item) => item.name === "glass-form-drawer")
     expect(formDrawer?.type).toBe("registry:block")
@@ -104,6 +114,33 @@ describe("registry build parity and integrity", () => {
       `${SITE_URL}/r/glass-select.json`,
       `${SITE_URL}/r/glass-sheet.json`,
       `${SITE_URL}/r/glass-switch.json`,
+    ])
+
+    const commandPalette = rootRegistry.items.find(
+      (item) => item.name === "glass-command-palette"
+    )
+    expect(commandPalette?.type).toBe("registry:block")
+    expect(commandPalette?.dependencies).toEqual(["lucide-react"])
+    expect(commandPalette?.registryDependencies?.slice().sort()).toEqual([
+      `${SITE_URL}/r/glass-badge.json`,
+      `${SITE_URL}/r/glass-button.json`,
+      `${SITE_URL}/r/glass-dialog.json`,
+      `${SITE_URL}/r/glass-input.json`,
+    ])
+
+    const settingsShell = rootRegistry.items.find(
+      (item) => item.name === "glass-settings-shell"
+    )
+    expect(settingsShell?.type).toBe("registry:block")
+    expect(settingsShell?.dependencies).toEqual(["lucide-react"])
+    expect(settingsShell?.registryDependencies?.slice().sort()).toEqual([
+      `${SITE_URL}/r/glass-badge.json`,
+      `${SITE_URL}/r/glass-button.json`,
+      `${SITE_URL}/r/glass-card.json`,
+      `${SITE_URL}/r/glass-input.json`,
+      `${SITE_URL}/r/glass-select.json`,
+      `${SITE_URL}/r/glass-switch.json`,
+      `${SITE_URL}/r/glass-tabs.json`,
     ])
   })
 
@@ -357,12 +394,13 @@ describe("registry build parity and integrity", () => {
 })
 
 describe("llms.txt parity, JSON-LD XSS safety, and static OG/Twitter PNG routes", () => {
-  it("keeps public/llms.txt in parity with all 17 registry items and core routes", () => {
+  it("keeps public/llms.txt in parity with all 19 registry items and core routes", () => {
     const llmsPath = join(ROOT, "public/llms.txt")
     expect(existsSync(llmsPath)).toBe(true)
     const content = readFileSync(llmsPath, "utf8")
 
     expect(content).toContain("# twelveux")
+    expect(content).toContain("## Registry Items (19 Free Items)")
     expect(content).toContain(SITE_URL)
     expect(content).toContain(`${SITE_URL}/docs`)
     expect(content).toContain(`${SITE_URL}/kit`)
@@ -370,6 +408,11 @@ describe("llms.txt parity, JSON-LD XSS safety, and static OG/Twitter PNG routes"
     expect(content).toContain(REGISTRY_INDEX_URL)
     expect(content).toContain(REPO_URL)
     expect(content).toContain("@twelveux")
+    expect(rootOgRoute.alt).toContain("19")
+    expect(rootTwitterRoute.alt).toContain("19")
+    expect(docsOgRoute.alt).toContain("19")
+    expect(docsTwitterRoute.alt).toContain("19")
+    expect(JSON.stringify(buildDocsJsonLd())).toContain("19 free")
 
     for (const item of REGISTRY_ITEMS) {
       expect(content, `public/llms.txt missing item name ${item.name}`).toContain(item.name)

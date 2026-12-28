@@ -3,8 +3,7 @@ import Link from "next/link"
 import { ArrowLeft, ExternalLink } from "lucide-react"
 
 import { CopyCommand, CopySnippetButton } from "@/components/copy-command"
-import { DocsWave3Showcase } from "@/components/docs-wave3-showcase"
-import { DocsWave4Showcase } from "@/components/docs-wave4-showcase"
+import { DocsThemePreviewShell } from "@/components/docs-theme-preview-shell"
 import { WaitlistSection } from "@/components/waitlist-section"
 import { buildDocsJsonLd, serializeJsonLd } from "@/lib/json-ld"
 import {
@@ -24,7 +23,7 @@ import { GLASS_DEFAULTS, GLASS_TEXT_DEFAULTS } from "@/registry/twelveux/glass/d
 export const metadata: Metadata = {
   title: "Docs & Quickstart",
   description:
-    "Install all 17 twelveux shadcn/ui registry items (Glass, 12 Glass primitives including Popover, Select, and Tooltip, GlassFormDrawer starter block, Max typeface, Catppuccin phi theme, and OG / Glass Kit) via direct live URLs or @twelveux namespace.",
+    "Install all 19 twelveux shadcn/ui registry items (Glass, 12 Glass primitives, 3 composed starter blocks including GlassCommandPalette, GlassSettingsShell, and GlassFormDrawer, Max typeface, Catppuccin phi theme, and OG / Glass Kit) via direct live URLs or @twelveux namespace.",
   alternates: {
     canonical: "/docs",
   },
@@ -33,14 +32,14 @@ export const metadata: Metadata = {
     siteName: "twelveux",
     title: "Docs & Quickstart | twelveux",
     description:
-      "Install all 17 twelveux shadcn/ui registry items including GlassPopover, GlassSelect, GlassTooltip, and the GlassFormDrawer starter block via direct URLs or @twelveux namespace.",
+      "Install all 19 twelveux shadcn/ui registry items including GlassCommandPalette, GlassSettingsShell, GlassFormDrawer, and all 12 Glass primitives via direct URLs or @twelveux namespace.",
     url: `${SITE_URL}/docs`,
   },
   twitter: {
     card: "summary_large_image",
     title: "Docs & Quickstart | twelveux",
     description:
-      "Install all 17 twelveux shadcn/ui registry items including GlassPopover, GlassSelect, GlassTooltip, and GlassFormDrawer via direct live URLs or @twelveux namespace.",
+      "Install all 19 twelveux shadcn/ui registry items including GlassCommandPalette, GlassSettingsShell, GlassFormDrawer, and 12 Glass primitives via direct live URLs or @twelveux namespace.",
   },
 }
 
@@ -176,6 +175,20 @@ const PRIMITIVE_PROPS_ROWS = [
     notes:
       'Copy-paste registry:block composing GlassSheet, GlassInput, GlassTextarea, GlassLabel, GlassSelect, GlassSwitch, GlassButton, and GlassBadge. Inner form controls use staged mode so no nested WebGL contexts mount inside the drawer, and polite status announcements mount outside the sheet.',
   },
+  {
+    component: "GlassCommandPalette (Starter Block)",
+    props:
+      'open · defaultOpen · onOpenChange · commands?: GlassCommandItem[] · onSelect?: (command) => void · tone?: GlassDialogTone · title · description · searchLabel · searchPlaceholder · emptyMessage · triggerLabel · trigger?: ReactElement | null · enableHotkey?: boolean · closeOnSelect?: boolean · container?: HTMLElement | null',
+    notes:
+      'Keyboard-driven registry:block composing GlassDialog, GlassInput (staged), GlassBadge (staged), and GlassButton with ARIA combobox/listbox navigation, grouped case-insensitive filtering, empty-state reset, opt-in Cmd/Ctrl+K hotkey guard (ignores inputs/textareas/selects/contenteditable), and zero nested WebGL contexts.',
+  },
+  {
+    component: "GlassSettingsShell (Starter Block)",
+    props:
+      'tone?: "dark" | "light" | "surface" · defaultSection?: "profile" | "appearance" | "notifications" | "security" · defaultValues?: Partial<GlassSettingsValues> · onSave?: (values) => void · onReset?: (values) => void · container?: HTMLElement | null',
+    notes:
+      'Multi-section registry:block composing GlassTabs, persistent GlassCard, staged GlassInput/GlassTextarea/GlassSelect/GlassSwitch/GlassBadge controls, and a sibling GlassButton footer bar with pure client-side state, cross-tab validation focus, >=44px mobile tap targets, 0.0px CLS tab switching, and zero nested WebGL contexts.',
+  },
 ] as const
 
 export default function DocsPage() {
@@ -209,7 +222,10 @@ export default function DocsPage() {
               Quickstart
             </a>
             <a href="#live-demo" className="text-muted-foreground hover:text-foreground">
-              Live Demo
+              Theme Preview
+            </a>
+            <a href="#wave5-demo" className="text-muted-foreground hover:text-foreground">
+              Wave 5 Blocks
             </a>
             <a href="#items" className="text-muted-foreground hover:text-foreground">
               Items ({REGISTRY_ITEMS.length})
@@ -371,8 +387,8 @@ export default function DocsPage() {
               Add the <code className="font-mono text-[12px]">@twelveux</code> registry entry to your
               project&apos;s <code className="font-mono text-[12px]">components.json</code> to use short
               names like{" "}
-              <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass-select</code>{" "}
-              or <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass-form-drawer</code>:
+              <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass-command-palette</code>{" "}
+              or <code className="font-mono text-[12px]">npx shadcn@latest add @twelveux/glass-settings-shell</code>:
             </p>
             <pre className="overflow-x-auto rounded-xl border border-white/10 bg-background p-4 font-mono text-[12px] leading-relaxed text-foreground">
               <code>{NAMESPACE_CONFIG_SNIPPET}</code>
@@ -380,9 +396,7 @@ export default function DocsPage() {
           </div>
         </section>
 
-        <DocsWave4Showcase />
-
-        <DocsWave3Showcase />
+        <DocsThemePreviewShell />
 
         <section id="items" aria-labelledby="items-heading" className="grid min-w-0 grid-cols-1 gap-6">
           <div className="space-y-3">
@@ -490,6 +504,35 @@ export default function DocsPage() {
                         <code className="font-mono text-[11px]">glass</code>). Inner form fields
                         run in <code className="font-mono text-[11px]">staged</code> mode so the
                         drawer never nests WebGL contexts.
+                      </p>
+                    ) : null}
+                    {item.name === "glass-command-palette" ? (
+                      <p className="pt-1 font-sans text-[12px] leading-relaxed text-muted-foreground">
+                        Automatically installs{" "}
+                        <code className="font-mono text-[11px]">glass-dialog</code>,{" "}
+                        <code className="font-mono text-[11px]">glass-input</code>,{" "}
+                        <code className="font-mono text-[11px]">glass-badge</code>, and{" "}
+                        <code className="font-mono text-[11px]">glass-button</code> (plus{" "}
+                        <code className="font-mono text-[11px]">glass</code>). Uses{" "}
+                        <code className="font-mono text-[11px]">staged</code> search &amp; badge
+                        controls inside the dialog and an opt-in{" "}
+                        <code className="font-mono text-[11px]">enableHotkey</code> prop for
+                        input-safe <code className="font-mono text-[11px]">Cmd/Ctrl+K</code>.
+                      </p>
+                    ) : null}
+                    {item.name === "glass-settings-shell" ? (
+                      <p className="pt-1 font-sans text-[12px] leading-relaxed text-muted-foreground">
+                        Automatically installs{" "}
+                        <code className="font-mono text-[11px]">glass-card</code>,{" "}
+                        <code className="font-mono text-[11px]">glass-tabs</code>,{" "}
+                        <code className="font-mono text-[11px]">glass-input</code>,{" "}
+                        <code className="font-mono text-[11px]">glass-select</code>,{" "}
+                        <code className="font-mono text-[11px]">glass-switch</code>,{" "}
+                        <code className="font-mono text-[11px]">glass-button</code>, and{" "}
+                        <code className="font-mono text-[11px]">glass-badge</code> (plus{" "}
+                        <code className="font-mono text-[11px]">glass</code>). Pure client-side
+                        state across Profile, Appearance, Notifications, and Security with zero
+                        nested WebGL contexts.
                       </p>
                     ) : null}
                     {item.name === "max" ? (

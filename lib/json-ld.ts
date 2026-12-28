@@ -33,7 +33,7 @@ export function buildHomeJsonLd(): Record<string, unknown> {
         operatingSystem: "Web",
         isAccessibleForFree: true,
         description:
-          "Interactive WebGL liquid glass playground and free hosted shadcn/ui registry featuring 12 drop-in Glass primitives, the GlassFormDrawer starter block, Glass core, Max typeface, Catppuccin phi theme, and OG / Glass Kit.",
+          "Interactive WebGL liquid glass playground and free hosted shadcn/ui registry featuring 12 drop-in Glass primitives, 3 composed starter blocks (GlassFormDrawer, GlassCommandPalette, GlassSettingsShell), Glass core, Max typeface, Catppuccin phi theme, and OG / Glass Kit.",
         author: AUTHOR,
       },
       {
@@ -63,7 +63,7 @@ export function buildDocsJsonLd(): Record<string, unknown> {
         isAccessibleForFree: true,
         author: AUTHOR,
         description:
-          "Installation guide, props reference, optical shader presets, and interactive demos for all 17 free twelveux shadcn/ui registry items.",
+          "Installation guide, interactive Catppuccin Mocha/Latte theme preview, props reference, optical shader presets, and live demos for all 19 free twelveux shadcn/ui registry items.",
       },
       {
         "@type": "BreadcrumbList",

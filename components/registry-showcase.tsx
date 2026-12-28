@@ -52,6 +52,8 @@ export function RegistryShowcase() {
   const glassSelectItem = REGISTRY_ITEMS.find((item) => item.name === "glass-select")!
   const glassTooltipItem = REGISTRY_ITEMS.find((item) => item.name === "glass-tooltip")!
   const glassFormDrawerItem = REGISTRY_ITEMS.find((item) => item.name === "glass-form-drawer")!
+  const glassCommandPaletteItem = REGISTRY_ITEMS.find((item) => item.name === "glass-command-palette")!
+  const glassSettingsShellItem = REGISTRY_ITEMS.find((item) => item.name === "glass-settings-shell")!
   const glassItem = REGISTRY_ITEMS.find((item) => item.name === "glass")!
   const maxItem = REGISTRY_ITEMS.find((item) => item.name === "max")!
   const themeItem = REGISTRY_ITEMS.find((item) => item.name === "theme")!
@@ -792,47 +794,83 @@ export function RegistryShowcase() {
         </div>
       </div>
 
-      {/* Starter Block Spotlight: GlassFormDrawer */}
+      {/* Starter Blocks Spotlight (3 composed registry:block items, zero WebGL canvases) */}
       <div className="grid gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            Starter Block (Copy-Paste &amp; shadcn add)
+            Starter Blocks (3 Copy-Paste &amp; shadcn add Blocks)
           </h3>
           <Link
-            href="/docs#live-demo"
+            href="/docs#wave5-demo"
             className="inline-flex items-center gap-1 font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
           >
-            <span>Try interactive Form+Drawer demo</span>
+            <span>Try interactive Wave 5 blocks + theme preview</span>
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>
-        <article className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/25 bg-background/85 p-5 lg:flex-row lg:items-center">
-          <div className="min-w-0 flex-1 space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <h4 className="font-sans text-[20px] font-semibold text-foreground">
-                {glassFormDrawerItem.title}
-              </h4>
-              <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-                {glassFormDrawerItem.type}
-              </span>
-              <span className="rounded-full border border-[#a6e3a1]/30 bg-[#a6e3a1]/15 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#a6e3a1]">
-                Composes 6 primitives
-              </span>
-            </div>
-            <p className="max-w-2xl font-sans text-[13px] leading-relaxed text-muted-foreground">
-              {glassFormDrawerItem.summary}
-            </p>
-            <p className="font-mono text-[11px] text-white/75">
-              GlassSheet · GlassInput · GlassSelect · GlassSwitch · GlassButton · GlassBadge (staged inner fields · 0 nested WebGL)
-            </p>
-          </div>
-          <div className="flex w-full flex-col gap-2 lg:w-auto lg:min-w-[420px]">
-            <CopyCommand
-              command={glassFormDrawerItem.installCommand}
-              label="Copy Glass Form Drawer install command"
-            />
-          </div>
-        </article>
+        <div className="grid gap-5 lg:grid-cols-3">
+          {[
+            {
+              item: glassCommandPaletteItem,
+              badge: "Composes 4 primitives",
+              composition:
+                "GlassDialog · GlassInput · GlassBadge · GlassButton (staged search · opt-in ⌘K)",
+              docsHash: "/docs#item-glass-command-palette",
+            },
+            {
+              item: glassSettingsShellItem,
+              badge: "Composes 7 primitives",
+              composition:
+                "GlassCard · GlassTabs · GlassInput · GlassSelect · GlassSwitch · GlassButton · GlassBadge",
+              docsHash: "/docs#item-glass-settings-shell",
+            },
+            {
+              item: glassFormDrawerItem,
+              badge: "Composes 6 primitives",
+              composition:
+                "GlassSheet · GlassInput · GlassSelect · GlassSwitch · GlassButton · GlassBadge",
+              docsHash: "/docs#item-glass-form-drawer",
+            },
+          ].map(({ item, badge, composition, docsHash }) => (
+            <article
+              key={item.name}
+              className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/25 bg-background/85 p-5"
+            >
+              <div className="min-w-0 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-sans text-[19px] font-semibold text-foreground">
+                      {item.title}
+                    </h4>
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      {item.type}
+                    </span>
+                  </div>
+                  <Link
+                    href={docsHash}
+                    className="inline-flex shrink-0 items-center gap-1 font-sans text-[12px] font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    <span>Docs</span>
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+                <span className="inline-flex rounded-full border border-[#a6e3a1]/30 bg-[#a6e3a1]/15 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#a6e3a1]">
+                  {badge}
+                </span>
+                <p className="font-sans text-[13px] leading-relaxed text-muted-foreground">
+                  {item.summary}
+                </p>
+                <p className="font-mono text-[11px] leading-relaxed text-white/75">
+                  {composition}
+                </p>
+              </div>
+              <CopyCommand
+                command={item.installCommand}
+                label={`Copy ${item.title} install command`}
+              />
+            </article>
+          ))}
+        </div>
       </div>
 
       {/* Band 2: Core Engine, Type, Theme & Kit (2x2 balanced grid) */}

@@ -39,7 +39,9 @@ vi.mock("html-to-image", () => ({
     toCanvasMock(...(args as [HTMLElement, { pixelRatio?: number; filter?: (node: Node) => boolean }?])),
 }))
 
+import { GlassCommandPalette } from "./blocks/glass-command-palette"
 import { GlassFormDrawer } from "./blocks/glass-form-drawer"
+import { GlassSettingsShell } from "./blocks/glass-settings-shell"
 import { GLASS_BADGE_DEFAULTS, GlassBadge } from "./glass-badge"
 import { GLASS_BUTTON_DEFAULTS, GlassButton } from "./glass-button"
 import {
@@ -2155,5 +2157,330 @@ describe("GlassFormDrawer starter block", () => {
       await new Promise((resolve) => setTimeout(resolve, 0))
     })
     expect(screen.getByRole("status").textContent).toContain("Saved settings for glass-lab (canary)")
+  })
+})
+
+describe("GlassCommandPalette starter block", () => {
+  it("opens via trigger with initial focus on combobox, zero nested active Glass, full keyboard nav (Arrow/Home/End/Enter/Escape), grouped case-insensitive filtering, empty state reset, and WebGL fallback", async () => {
+    const onSelect = vi.fn()
+    render(<GlassCommandPalette onSelect={onSelect} />)
+
+    // Closed: 1 WebGL context (default GlassButton trigger), dialog unmounted
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole("dialog")).toBeNull()
+
+    const trigger = screen.getByRole("button", { name: /open command palette/i })
+    fireEvent.click(trigger)
+
+    const dialog = screen.getByRole("dialog", { name: "Command palette" })
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(2)
+    // Strictly 1 non-staged Glass surface inside the dialog (GlassDialogContent itself; GlassInput & GlassBadge are staged)
+    expect(
+      dialog.querySelectorAll("[data-slot='glass']:not([data-staged='true'])")
+    ).toHaveLength(1)
+
+    // Dedicated >=44px close button
+    const closeBtn = screen.getByRole("button", { name: "Close command palette" })
+    expect(closeBtn.className).toContain("size-11")
+
+    const combobox = screen.getByRole("combobox", { name: "Search commands" }) as HTMLInputElement
+    expect(document.activeElement).toBe(combobox)
+    const listbox = screen.getByRole("listbox", { name: "Available commands" })
+    expect(combobox.getAttribute("aria-controls")).toBe(listbox.id)
+    expect(combobox.getAttribute("aria-expanded")).toBe("true")
+
+    const options = screen.getAllByRole("option")
+    expect(options.length).toBeGreaterThan(5)
+    expect(combobox.getAttribute("aria-activedescendant")).toBe(options[0].id)
+
+    // ArrowDown moves to second option
+    fireEvent.keyDown(combobox, { key: "ArrowDown" })
+    expect(combobox.getAttribute("aria-activedescendant")).toBe(options[1].id)
+
+    // End jumps to last ENABLED option (skips disabled last option "Experimental Caustics Pass")
+    fireEvent.keyDown(combobox, { key: "End" })
+    const lastEnabled = options[options.length - 2]
+    expect(lastEnabled.getAttribute("aria-disabled")).toBeNull()
+    expect(combobox.getAttribute("aria-activedescendant")).toBe(lastEnabled.id)
+
+    // ArrowDown from last enabled wraps to first enabled (skipping disabled)
+    fireEvent.keyDown(combobox, { key: "ArrowDown" })
+    expect(combobox.getAttribute("aria-activedescendant")).toBe(options[0].id)
+
+    // ArrowUp wraps back to last enabled
+    fireEvent.keyDown(combobox, { key: "ArrowUp" })
+    expect(combobox.getAttribute("aria-activedescendant")).toBe(lastEnabled.id)
+
+    // Home jumps to first enabled when query is empty
+    fireEvent.keyDown(combobox, { key: "Home" })
+    expect(combobox.getAttribute("aria-activedescendant")).toBe(options[0].id)
+
+    // Live case-insensitive filtering across groups + keywords
+    fireEvent.change(combobox, { target: { value: "LATTE" } })
+    const filteredOptions = screen.getAllByRole("option")
+    expect(filteredOptions).toHaveLength(1)
+    expect(filteredOptions[0].textContent).toContain("Preview Catppuccin Latte")
+
+    // Empty state: omits listbox, clears aria-controls & aria-activedescendant, Clear button refocuses input
+    fireEvent.change(combobox, { target: { value: "nonexistent-xyz-cmd" } })
+    expect(screen.queryByRole("listbox")).toBeNull()
+    expect(combobox.getAttribute("aria-expanded")).toBe("false")
+    expect(combobox.getAttribute("aria-controls")).toBeNull()
+    expect(combobox.getAttribute("aria-activedescendant")).toBeNull()
+    expect(
+      document.querySelector("[data-slot='glass-command-empty']")?.textContent
+    ).toContain('No commands match "nonexistent-xyz-cmd"')
+
+    const clearBtn = screen.getByRole("button", { name: "Clear search" })
+    expect(clearBtn.className).toContain("min-h-11")
+    fireEvent.click(clearBtn)
+    expect(combobox.value).toBe("")
+    expect(document.activeElement).toBe(combobox)
+    expect(screen.getByRole("listbox")).toBeTruthy()
+
+    // Filter + Enter executes active command, closes dialog, and announces in outer polite live region
+    fireEvent.change(combobox, { target: { value: "glassstage" } })
+    fireEvent.keyDown(combobox, { key: "Enter" })
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 25))
+    })
+    expect(onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "nav-kit", label: "Inspect GlassStage Kit" })
+    )
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getByRole("status").textContent).toContain("Executed command: Inspect GlassStage Kit")
+
+    // Reopen verifies query reset & Escape dismisses cleanly
+    fireEvent.click(trigger)
+    const reopenedInput = screen.getByRole("combobox", { name: "Search commands" }) as HTMLInputElement
+    expect(reopenedInput.value).toBe("")
+    fireEvent.keyDown(reopenedInput, { key: "Escape" })
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(screen.queryByRole("dialog")).toBeNull()
+
+    // WebGL-unavailable fallback
+    cleanup()
+    createGlassRendererMock.mockImplementation(() => {
+      throw new Error("WebGL unavailable")
+    })
+    render(<GlassCommandPalette defaultOpen />)
+    expect(
+      document
+        .querySelector("[data-glass-primitive='dialog']")
+        ?.getAttribute("data-glass-fallback")
+    ).toBe("true")
+  })
+
+  it("keeps Cmd/Ctrl+K off by default and when opted in ignores typing inside input, textarea, select, and nested contenteditable", () => {
+    // Off by default
+    render(<GlassCommandPalette />)
+    fireEvent.keyDown(window, { key: "k", metaKey: true })
+    expect(screen.queryByRole("dialog")).toBeNull()
+
+    // Opt-in enabled + trigger={null}
+    cleanup()
+    render(
+      <div>
+        <input aria-label="External input" />
+        <textarea aria-label="External textarea" />
+        <select aria-label="External select">
+          <option value="a">A</option>
+        </select>
+        <div contentEditable suppressContentEditableWarning data-testid="editable-host">
+          <span data-testid="editable-child">Editable span</span>
+        </div>
+        <button type="button">Outside button</button>
+        <GlassCommandPalette enableHotkey trigger={null} />
+      </div>
+    )
+
+    // No default trigger rendered when trigger={null}
+    expect(screen.queryByRole("button", { name: /open command palette/i })).toBeNull()
+
+    // Ignored inside input, textarea, select, and nested contenteditable
+    fireEvent.keyDown(screen.getByLabelText("External input"), { key: "k", metaKey: true })
+    fireEvent.keyDown(screen.getByLabelText("External textarea"), { key: "k", ctrlKey: true })
+    fireEvent.keyDown(screen.getByLabelText("External select"), { key: "k", metaKey: true })
+    const editableChild = screen.getByTestId("editable-child")
+    Object.defineProperty(editableChild, "isContentEditable", { value: true, configurable: true })
+    fireEvent.keyDown(editableChild, { key: "k", metaKey: true })
+    expect(screen.queryByRole("dialog")).toBeNull()
+
+    // Opens cleanly from a non-editable element and toggles closed on repeat Cmd+K
+    const outsideBtn = screen.getByRole("button", { name: "Outside button" })
+    outsideBtn.focus()
+    fireEvent.keyDown(outsideBtn, { key: "k", metaKey: true })
+    expect(screen.getByRole("dialog", { name: "Command palette" })).toBeTruthy()
+
+    fireEvent.keyDown(window, { key: "k", metaKey: true })
+    expect(screen.queryByRole("dialog")).toBeNull()
+
+    // Blocked while an open Radix GlassSheet ([role="dialog"][data-state="open"], no aria-modal) is active
+    cleanup()
+    render(
+      <div>
+        <GlassSheet defaultOpen>
+          <GlassSheetContent>
+            <GlassSheetHeader>
+              <GlassSheetTitle>Open sheet</GlassSheetTitle>
+              <GlassSheetDescription>Blocks Cmd+K stacking</GlassSheetDescription>
+            </GlassSheetHeader>
+          </GlassSheetContent>
+        </GlassSheet>
+        <GlassCommandPalette enableHotkey trigger={null} />
+      </div>
+    )
+    fireEvent.keyDown(window, { key: "k", metaKey: true })
+    expect(screen.queryByRole("dialog", { name: "Command palette" })).toBeNull()
+  })
+
+  it("navigates interleaved non-contiguous groups in rendered visual order, sizes inline clear button >=44px, and announces inside open dialog when closeOnSelect is false", () => {
+    const onSelect = vi.fn()
+    render(
+      <GlassCommandPalette
+        defaultOpen
+        closeOnSelect={false}
+        onSelect={onSelect}
+        commands={[
+          { id: "nav-1", label: "Nav First", group: "Nav" },
+          { id: "act-1", label: "Action Middle", group: "Actions" },
+          { id: "nav-2", label: "Nav Second", group: "Nav" },
+        ]}
+      />
+    )
+
+    const combobox = screen.getByRole("combobox", { name: "Search commands" })
+    const options = screen.getAllByRole("option")
+    // Visual render order groups Nav items together before Actions
+    expect(options.map((o) => o.textContent)).toEqual([
+      "Nav First",
+      "Nav Second",
+      "Action Middle",
+    ])
+    expect(combobox.getAttribute("aria-activedescendant")).toBe(options[0].id)
+
+    fireEvent.keyDown(combobox, { key: "ArrowDown" })
+    expect(combobox.getAttribute("aria-activedescendant")).toBe(options[1].id)
+
+    fireEvent.keyDown(combobox, { key: "End" })
+    expect(combobox.getAttribute("aria-activedescendant")).toBe(options[2].id)
+
+    // Inline clear button uses >=44px size-11 class
+    fireEvent.change(combobox, { target: { value: "Nav" } })
+    const inlineClear = screen.getByRole("button", { name: "Clear search query" })
+    expect(inlineClear.className).toContain("size-11")
+    fireEvent.click(inlineClear)
+
+    // Executing with closeOnSelect={false} keeps dialog open and updates inner dialog live region
+    fireEvent.keyDown(combobox, { key: "Enter" })
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "nav-1" }))
+    const dialog = screen.getByRole("dialog", { name: "Command palette" })
+    const innerStatus = dialog.querySelector("[role='status']")
+    expect(innerStatus?.textContent).toContain("Executed command: Nav First")
+  })
+})
+
+describe("GlassSettingsShell starter block", () => {
+  it("renders all 4 sections with constant 3-context non-nested WebGL budget, handles cross-tab validation focus, saves/resets pure client state, and supports WebGL fallback", async () => {
+    const onSave = vi.fn()
+    const onReset = vi.fn()
+    const { container } = render(
+      <GlassSettingsShell onSave={onSave} onReset={onReset} />
+    )
+
+    // Strictly 3 sibling non-staged Glass instances (GlassTabsList + persistent GlassCard + sibling Save GlassButton)
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(3)
+    expect(
+      container.querySelectorAll("[data-slot='glass']:not([data-staged='true'])")
+    ).toHaveLength(3)
+    // Zero nested non-staged Glass inside another non-staged Glass
+    expect(
+      container.querySelectorAll(
+        "[data-slot='glass']:not([data-staged='true']) [data-slot='glass']:not([data-staged='true'])"
+      )
+    ).toHaveLength(0)
+
+    // All 4 section tabs render with >=44px tap targets and strictly zero billing tab
+    const profileTab = screen.getByRole("tab", { name: /profile/i })
+    const appearanceTab = screen.getByRole("tab", { name: /appearance/i })
+    const notificationsTab = screen.getByRole("tab", { name: /notifications/i })
+    const securityTab = screen.getByRole("tab", { name: /security/i })
+    for (const tab of [profileTab, appearanceTab, notificationsTab, securityTab]) {
+      expect(tab.className).toContain("min-h-11")
+    }
+    expect(screen.queryByRole("tab", { name: /billing/i })).toBeNull()
+
+    // Edit Profile display name to empty, switch to Security tab -> WebGL count must NOT grow across tabs!
+    const displayNameInput = screen.getByLabelText("Display name") as HTMLInputElement
+    fireEvent.change(displayNameInput, { target: { value: "   " } })
+    expect(screen.getByText("Unsaved changes")).toBeTruthy()
+
+    fireEvent.mouseDown(appearanceTab)
+    fireEvent.click(appearanceTab)
+    expect(screen.getByRole("switch", { name: "Live WebGL refraction" })).toBeTruthy()
+
+    fireEvent.mouseDown(notificationsTab)
+    fireEvent.click(notificationsTab)
+    expect(screen.getByRole("switch", { name: "Registry release notes" })).toBeTruthy()
+
+    fireEvent.mouseDown(securityTab)
+    fireEvent.click(securityTab)
+    expect(screen.getByLabelText("Trusted device label")).toBeTruthy()
+    expect(createGlassRendererMock).toHaveBeenCalledTimes(3)
+
+    // Click Save from Security tab -> cross-tab validation switches back to Profile and focuses Display name post-commit
+    fireEvent.click(screen.getByRole("button", { name: "Save settings" }))
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(onSave).not.toHaveBeenCalled()
+    expect(screen.getByRole("alert").textContent).toContain("Enter a display name")
+    const refocusedInput = screen.getByLabelText("Display name") as HTMLInputElement
+    expect(refocusedInput.getAttribute("aria-invalid")).toBe("true")
+    expect(document.activeElement).toBe(refocusedInput)
+
+    // Fix Display name, toggle switches across sections, and save twice (verifying distinct announcements)
+    fireEvent.change(refocusedInput, { target: { value: "Jordan Lee" } })
+    fireEvent.mouseDown(appearanceTab)
+    fireEvent.click(appearanceTab)
+    const refractionSwitch = screen.getByRole("switch", { name: "Live WebGL refraction" })
+    fireEvent.click(refractionSwitch)
+    expect(refractionSwitch.getAttribute("aria-checked")).toBe("false")
+
+    fireEvent.click(screen.getByRole("button", { name: "Save settings" }))
+    expect(onSave).toHaveBeenCalledTimes(1)
+    expect(onSave).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        displayName: "Jordan Lee",
+        liveRefraction: false,
+      })
+    )
+    expect(screen.getByRole("status").textContent).toBe("Saved settings for Jordan Lee.")
+    expect(screen.getByText("Saved")).toBeTruthy()
+
+    // Duplicate save produces a fresh status announcement string
+    fireEvent.click(screen.getByRole("button", { name: "Save settings" }))
+    expect(screen.getByRole("status").textContent).toBe("Saved settings for Jordan Lee (save #2).")
+
+    // Reset restores defaults and announces reset
+    const resetBtn = screen.getByRole("button", { name: /reset defaults/i })
+    expect(resetBtn.className).toContain("min-h-11")
+    fireEvent.click(resetBtn)
+    expect(onReset).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole("status").textContent).toContain("Restored default settings")
+
+    // WebGL-unavailable fallback
+    cleanup()
+    createGlassRendererMock.mockImplementation(() => {
+      throw new Error("WebGL unavailable")
+    })
+    const { container: fallbackContainer } = render(<GlassSettingsShell />)
+    expect(
+      fallbackContainer
+        .querySelector("[data-glass-primitive='card']")
+        ?.getAttribute("data-glass-fallback")
+    ).toBe("true")
   })
 })

@@ -35,7 +35,7 @@ import {
 const PANEL_TONE_CLASSES: Record<GlassSelectTone, string> = {
   dark: "border-white/15 bg-black/62 text-white",
   light: "border-slate-900/15 bg-white/88 text-slate-900",
-  surface: "border-border bg-card/94 text-card-foreground",
+  surface: "border-border bg-card/96 text-card-foreground",
 }
 
 const MUTED_TONE_CLASSES: Record<GlassSelectTone, string> = {
@@ -58,7 +58,14 @@ const WAVE4_ITEMS = REGISTRY_ITEMS.filter(
     item.name === "glass-form-drawer"
 )
 
-export function DocsWave4Showcase() {
+export type DocsWave4ShowcaseProps = {
+  previewTheme?: "dark" | "light"
+  portalContainer?: HTMLElement | null
+}
+
+export function DocsWave4Showcase({
+  portalContainer,
+}: DocsWave4ShowcaseProps = {}) {
   const [tone, setTone] = React.useState<GlassSelectTone>("dark")
   const [preset, setPreset] = React.useState("liquid-prism")
   const [selectInvalid, setSelectInvalid] = React.useState(false)
@@ -77,9 +84,9 @@ export function DocsWave4Showcase() {
 
   return (
     <section
-      id="live-demo"
+      id="wave4-demo"
       aria-labelledby="wave4-demo-heading"
-      className="grid min-w-0 grid-cols-1 gap-6 rounded-[24px] border border-white/10 bg-card p-5 md:p-7"
+      className="grid min-w-0 grid-cols-1 gap-6 rounded-[24px] border border-border bg-card p-5 text-card-foreground md:p-7"
     >
       <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
@@ -112,8 +119,8 @@ export function DocsWave4Showcase() {
               onClick={() => setTone(nextTone)}
               className={
                 tone === nextTone
-                  ? "inline-flex min-h-11 items-center rounded-xl bg-primary px-3.5 py-2 font-mono text-[12px] font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary forced-colors:underline"
-                  : "inline-flex min-h-11 items-center rounded-xl border border-white/15 bg-background px-3.5 py-2 font-mono text-[12px] text-foreground hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  ? "inline-flex min-h-11 cursor-pointer items-center rounded-xl bg-primary px-3.5 py-2 font-mono text-[12px] font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring forced-colors:underline"
+                  : "inline-flex min-h-11 cursor-pointer items-center rounded-xl border border-input bg-background px-3.5 py-2 font-mono text-[12px] text-foreground hover:bg-secondary/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               }
             >
               {nextTone}
@@ -125,7 +132,7 @@ export function DocsWave4Showcase() {
       {/* Live photo scene container: strictly <=2 WebGL contexts closed (GlassSelectTrigger + GlassFormDrawer trigger) */}
       <div
         data-glass-over-scene
-        className="relative isolate overflow-hidden rounded-[22px] border border-white/10"
+        className="relative isolate overflow-hidden rounded-[22px] border border-border"
       >
         <img
           data-glass-scene
@@ -193,7 +200,7 @@ export function DocsWave4Showcase() {
                 >
                   <GlassSelectValue placeholder="Choose a glass preset" />
                 </GlassSelectTrigger>
-                <GlassSelectContent tone={tone}>
+                <GlassSelectContent tone={tone} container={portalContainer}>
                   <GlassSelectGroup>
                     <GlassSelectLabel>Free shader presets</GlassSelectLabel>
                     <GlassSelectItem value="liquid-prism">Liquid Prism (IOR 1.75)</GlassSelectItem>
@@ -238,7 +245,7 @@ export function DocsWave4Showcase() {
                     <SlidersHorizontal className="size-4" aria-hidden="true" />
                     <span>Open GlassPopover</span>
                   </GlassPopoverTrigger>
-                  <GlassPopoverContent tone={tone} side="bottom" align="start">
+                  <GlassPopoverContent tone={tone} side="bottom" align="start" container={portalContainer}>
                     <div className="space-y-1">
                       <p className="font-sans text-[14px] font-semibold">
                         Anchored surface density
@@ -277,7 +284,7 @@ export function DocsWave4Showcase() {
                     <Info className="size-4" aria-hidden="true" />
                     <span>Hover or focus tooltip</span>
                   </GlassTooltipTrigger>
-                  <GlassTooltipContent side="top" tone={tone}>
+                  <GlassTooltipContent side="top" tone={tone} container={portalContainer}>
                     WCAG 1.4.13 hoverable tooltip · 0.0px CLS · press Escape to dismiss.
                   </GlassTooltipContent>
                 </GlassTooltip>
@@ -332,6 +339,7 @@ export function DocsWave4Showcase() {
               <GlassFormDrawer
                 side="right"
                 tone={tone}
+                container={portalContainer}
                 triggerLabel="Launch GlassFormDrawer"
                 onSubmit={(values) => setLastSaved(values)}
               />
@@ -348,7 +356,7 @@ export function DocsWave4Showcase() {
         {WAVE4_ITEMS.map((item) => (
           <div
             key={item.name}
-            className="grid min-w-0 grid-cols-1 gap-2.5 rounded-2xl border border-white/10 bg-background/80 p-4"
+            className="grid min-w-0 grid-cols-1 gap-2.5 rounded-2xl border border-border bg-background p-4"
           >
             <div className="flex items-center justify-between gap-2">
               <a
